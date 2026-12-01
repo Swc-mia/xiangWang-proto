@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>我的 · 湘旺槟榔</title>
+<script src="../../assets/components/miniapp-shell.js"></script><script src="../../assets/common.js"></script><script src="../../assets/account.js"></script>
+<script src="../../assets/site-config.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/order-samples.js"></script>
+<link rel="stylesheet" href="../../assets/components/miniapp-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" href="../../assets/brand/wang-mark.svg">
+<style data-page-styles>
+*{box-sizing:border-box}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.my-page{min-height:100dvh;background:radial-gradient(90% 70% at 0% 0%,rgba(217,48,42,.10) 0%,rgba(217,48,42,0) 65%) top/100% 340px no-repeat,radial-gradient(80% 70% at 100% 0%,rgba(197,154,85,.30) 0%,rgba(197,154,85,0) 72%) top/100% 340px no-repeat,linear-gradient(180deg,#FFFFFF 0%,#F5F5F5 340px) top/100% 340px no-repeat,#F5F5F5!important}
+.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* 顶部：浅红氛围 + 大 Logo 水印 */
+.my-hero{position:relative;padding:0 16px 18px;overflow:hidden}
+.my-hero:after{content:"";position:absolute;right:-26px;top:-18px;width:170px;height:240px;background:url(../../assets/brand/wang-mark.svg) center/contain no-repeat;opacity:.06;pointer-events:none}
+.my-hero__bar{position:relative;z-index:1;display:flex;justify-content:flex-end;align-items:center;gap:12px;height:44px;padding-top:6px;margin-right:-9px}
+.my-setting{display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;background:none;color:var(--xw-text);font-size:21px}
+.my-capsule{display:flex;align-items:center;width:88px;height:32px;margin:0;padding:0;border:1px solid #E5E5E5;border-radius:16px;background:rgba(255,255,255,.75);color:var(--xw-text)}
+.my-capsule>span{display:grid;place-items:center;flex:1;height:100%}.my-capsule>i{width:1px;height:16px;background:#E5E5E5}.my-capsule svg{width:22px;height:22px}
+.my-profile{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 0;padding:0;border:0;background:none;color:inherit;text-align:left}
+.my-profile img{flex:none;width:62px;height:62px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 2px 12px rgba(31,29,27,.08)}
+.my-profile__copy{min-width:0}
+.my-profile__copy strong{display:flex;align-items:center;gap:4px;overflow:hidden;font-size:19px;font-weight:600;line-height:26px;white-space:nowrap}
+.my-profile__copy strong .i{font-size:14px;color:var(--xw-text-2)}
+.my-profile__copy small{display:block;margin-top:2px;color:var(--xw-text-2);font-size:12px;line-height:18px}
+.my-body{position:relative;padding:0 12px}
+.my-card{margin-bottom:10px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(31,29,27,.05)}
+/* 黑金店员配送卡 */
+.staff-entry{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:12px 14px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2B2825 0%,#161514 100%);border:1px solid rgba(197,154,85,.35)}
+.staff-entry>.i{font-size:22px;color:#E2C48E}
+.staff-entry b{display:block;font-size:14px;font-weight:500;color:#E2C48E}
+.staff-entry small{display:block;font-size:11px;color:rgba(255,255,255,.6)}
+.staff-entry .n{margin-left:auto;font-family:var(--van-price-font);font-size:24px;line-height:1;color:#fff}
+.staff-entry .u{font-size:11px;color:rgba(255,255,255,.6)}
+/* 我的订单 */
+.order-card{padding:4px 14px 0}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+.card-head b{font-size:15px;font-weight:600}
+.card-head a{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--xw-text-2)}
+.card-head a .i{font-size:13px}
+.order-stat{display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0 14px;text-align:center}
+.order-stat a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--xw-text-2)}
+.order-stat a .i{font-size:24px;color:var(--xw-text)}
+.order-stat em{position:absolute;top:-4px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border:1.5px solid #fff;border-radius:8px;background:var(--xw-primary);color:#fff;font-size:10px;font-style:normal;font-weight:600;line-height:13px;text-align:center}
+/* 功能列表 */
+.flist{padding:0 14px}
+.flist a{display:flex;align-items:center;gap:10px;padding:14px 0;font-size:15px;color:var(--xw-text)}
+.flist a+a{border-top:1px solid #EEEEEE}
+.flist a>.i:first-child{font-size:19px}
+.flist a>.i:last-child{margin-left:auto;font-size:15px;color:var(--xw-text-3)}
+/* 品牌故事：后台上传封面 */
+.my-story{margin:18px 0 0}.my-story h2{margin:0 0 10px;font-size:17px;font-weight:600}
+.my-story__cover{display:block;overflow:hidden;border-radius:16px;background:#EEEEEE}.my-story__cover img{display:block;width:100%;height:auto}
+.my-foot{margin:24px 0 8px;color:var(--xw-text-3);font-size:10px;letter-spacing:2px;text-align:center}
+/* 胶囊菜单弹窗 */
+.my-menu .van-dialog__header{padding-bottom:4px}
+.my-menu .van-cell-group{margin:8px 0 12px;background:transparent}.my-menu .van-cell{background:transparent;font-size:var(--xw-font-aux)}
+</style>
+</head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="4" y="6.5" width="16" height="12" rx="2"/><path d="M4 10h16M15.5 14.2h1.5"/></symbol>
+<symbol id="i-scooter" viewBox="0 0 24 24"><circle cx="6.5" cy="17" r="2.2"/><circle cx="17.5" cy="17" r="2.2"/><path d="M8.7 17h6.6l1.7-6.5H19M14 6.5h2.5l.5 4M9 13.5h5"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4.5 9.5 6 5h12l1.5 4.5M4.5 9.5h15M4.5 9.5c0 1.5 1.2 2.5 2.6 2.5s2.5-1 2.5-2.5c0 1.5 1.1 2.5 2.4 2.5s2.4-1 2.4-2.5c0 1.5 1.1 2.5 2.5 2.5s2.6-1 2.6-2.5M6 12v7.5h12V12M10 19.5v-4h4v4"/></symbol>
+<symbol id="i-done" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16.5" rx="2"/><path d="m9 12.2 2.2 2.2 4-4.2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.4-7.5-9.6A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+<symbol id="i-service" viewBox="0 0 24 24"><path d="M5 13.5V12a7 7 0 0 1 14 0v1.5"/><rect x="4" y="13" width="3.5" height="5.5" rx="1.2"/><rect x="16.5" y="13" width="3.5" height="5.5" rx="1.2"/><path d="M18.5 18.5c0 1.3-1.6 2.2-4.5 2.2"/></symbol>
+</svg>
+<main class="xw-page my-page">
+<section class="my-hero">
+  <div class="my-hero__bar"><a class="my-setting" href="settings.html" aria-label="设置"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></a><button class="my-capsule" id="personalMenu" type="button" aria-label="小程序菜单" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="1.7"/></svg></span><i aria-hidden="true"></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/></svg></span></button></div>
+  <button class="my-profile" id="profileEntry" type="button" aria-label="编辑个人资料"><img id="profileAvatar" src="../../assets/brand/avatar-default.svg" alt="头像"><span class="my-profile__copy"><strong><span id="profileNickname">用户2068</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></strong><small id="profileHint"></small></span></button>
+</section>
+<div class="my-body">
+  <!-- 店员配送：被后台账号选为「配送员小程序账号」的用户才显示；顾客看不到 -->
+  <a class="staff-entry" id="staffEntry" href="staff-delivery.html" hidden><svg class="i" aria-hidden="true"><use href="#i-scooter"/></svg><span><b>店员配送</b></span><span class="n" id="staffCount">0</span><span class="u" id="staffUnit">单待送达</span></a>
+  <section class="my-card order-card" aria-label="我的订单">
+    <div class="card-head"><b>我的订单</b><a href="orders.html" data-account-link>全部<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div>
+    <nav class="order-stat">
+      <a href="orders.html?type=takeaway&amp;status=pending" data-account-link><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg>待付款<em data-count="pending" hidden></em></a>
+      <a href="orders.html?type=takeaway&amp;status=delivering" data-account-link><svg class="i" aria-hidden="true"><use href="#i-scooter"/></svg>配送中<em data-count="delivering" hidden></em></a>
+      <a href="orders.html?type=pickup&amp;status=ready" data-account-link><svg class="i" aria-hidden="true"><use href="#i-store"/></svg>待自提<em data-count="ready" hidden></em></a>
+      <a href="orders.html?type=takeaway&amp;status=completed" data-account-link><svg class="i" aria-hidden="true"><use href="#i-done"/></svg>已完成</a>
+    </nav>
+  </section>
+  <nav class="my-card flist" aria-label="功能入口">
+    <a href="favorites.html" data-account-link><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>我的收藏<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+    <a href="shipping-address.html" data-account-link><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>我的地址<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+    <a href="customer-service.html"><svg class="i" aria-hidden="true"><use href="#i-service"/></svg>联系客服<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+  </nav>
+  <section class="my-story" aria-labelledby="storyTitle"><h2 id="storyTitle">品牌故事</h2><a class="my-story__cover" href="about-us.html" aria-label="了解湘旺槟榔品牌故事"><img id="brandStoryCover" src="../../assets/brand/brand-wide.svg" alt="湘旺槟榔品牌故事封面"></a></section>
+  <footer class="my-foot">湘旺槟榔 · XIANGWANG</footer>
+</div></main>
+<script>
+// 店员配送入口：被后台账号选为「配送员小程序账号」的用户才显示，并显示待送达（外卖配送中）单数；原型默认按店员显示，查看器可切换为普通顾客
+(() => {
+  const KEY = 'xw-staff-bound', entry = document.getElementById('staffEntry');
+  const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch (e) {} } };
+  function orders(){ try { return XWOrders.list(); } catch (e) { return []; } }
+  function render() {
+    entry.hidden = store.get(KEY) === '0';
+    const list = orders(), n = list.filter(o => o.type === 'takeaway' && o.status === 'delivering').length;
+    document.getElementById('staffCount').textContent = n;
+    document.getElementById('staffUnit').textContent = n ? '单待送达' : '暂无待送达';
+    document.querySelectorAll('[data-count]').forEach(el => { const c = list.filter(o => o.status === el.dataset.count).length; el.textContent = c > 99 ? '99+' : c; el.hidden = !c; });
+  }
+  render();
+  if (typeof registerStates === 'function') registerStates({ '店员身份': {
+    '店员（已设为配送员）': () => { store.set(KEY, '1'); render(); },
+    '普通顾客': () => { store.set(KEY, '0'); render(); }
+  } });
+})();
+</script>
+<dialog class="xw-dialog my-menu" id="menuDialog" aria-labelledby="menuTitle"><div class="van-dialog__header" id="menuTitle">湘旺槟榔</div><button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" id="closeMenu" type="button" aria-label="关闭菜单"><i class="van-icon van-icon-cross"></i></button><nav class="van-cell-group"><a class="van-cell van-cell--clickable" href="about-us.html"><span class="van-cell__title">关于我们</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a><a class="van-cell van-cell--clickable" href="customer-service.html"><span class="van-cell__title">联系客服</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a></nav></dialog>
+<script>
+(() => {
+ const account=XWAccount;
+ try{document.getElementById('brandStoryCover').src=SiteConfig.read().storyCover}catch(e){}
+ function render(){const user=account.profile(),logged=account.loggedIn();document.getElementById('profileAvatar').src=logged?user.avatar:'../../assets/brand/avatar-default.svg';document.getElementById('profileNickname').textContent=logged?user.nickname:'点击登录';const phone=String(user.phone||'');document.getElementById('profileHint').textContent=logged?(phone.length===11?phone.slice(0,3)+'****'+phone.slice(7):''):'微信快捷登录';document.getElementById('profileEntry').setAttribute('aria-label',logged?'编辑个人资料':'微信登录')}
+ document.getElementById('profileEntry').onclick=()=>account.requireLogin(()=>{location.href='profile.html'});
+ window.addEventListener('click',event=>{const link=event.target.closest('[data-account-link]');if(link&&!account.loggedIn()){event.preventDefault();event.stopImmediatePropagation();account.requireLogin(()=>{location.href=link.getAttribute('href')})}},true);
+ document.getElementById('personalMenu').onclick=()=>document.getElementById('menuDialog').showModal();document.getElementById('closeMenu').onclick=()=>document.getElementById('menuDialog').close();
+ window.addEventListener('xiangwang:profilechange',render);window.addEventListener('xiangwang:authchange',render);window.addEventListener('pageshow',render);render();
+})();
+</script></body></html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>订单详情 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .status-card{padding:24px}.status-top{display:flex;justify-content:space-between;gap:24px}
+    .status-line{display:flex;align-items:center;gap:10px}.status-line b{font-size:22px;line-height:30px;font-weight:500;color:var(--ant-primary-color)}.status-line b.done{color:var(--xw-text)}
+    .status-sub{margin-top:4px;color:var(--xw-text-2)}
+    .status-key{min-width:200px;padding:12px 16px;border-radius:12px;background:var(--ant-primary-2);text-align:right}.status-key span{display:block;color:var(--xw-text-2);font-size:12px}.status-key b{display:block;margin-top:2px;font-size:26px;line-height:34px;letter-spacing:4px;color:var(--ant-primary-color)}.status-key b.small{font-size:15px;letter-spacing:0}
+    .status-card .ant-steps{margin-top:20px;padding-top:20px;border-top:1px solid var(--xw-split)}
+    .xw-admin .ant-steps-item-finish .ant-steps-item-icon>.ant-steps-icon .ant-steps-icon-dot,.xw-admin .ant-steps-item-process .ant-steps-item-icon>.ant-steps-icon .ant-steps-icon-dot{background:var(--ant-primary-color)}
+    .xw-admin .ant-steps-item-finish>.ant-steps-item-container>.ant-steps-item-tail::after{background:var(--ant-primary-color)}
+    .xw-admin .ant-steps-item-description{font-size:12px}
+    .remark-bar{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:10px 14px;border-radius:12px;background:var(--xw-subtle)}.remark-bar>b{flex:none;font-weight:500}
+    .remark-view{flex:1;min-width:0;white-space:pre-wrap;word-break:break-all}.remark-view .ant-btn{margin-left:4px;vertical-align:-2px}
+    .remark-edit{flex:1;display:grid;gap:8px}.remark-edit div{display:flex;gap:8px}
+    .cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}.col{display:grid;gap:20px}
+    .goods{display:flex;align-items:center;gap:10px;color:var(--xw-text)}.goods img{flex:none;width:44px;height:44px;object-fit:contain;border-radius:8px;background:#F2F2F2}.goods:hover{color:var(--ant-primary-color)}
+    .amounts{display:grid;gap:8px;margin:16px 0 0 auto;max-width:280px}.amounts div{display:flex;justify-content:space-between}.amounts .total{padding-top:8px;border-top:1px solid var(--xw-split);font-size:16px;font-weight:500;color:var(--ant-primary-color)}.amounts .refund{color:var(--ant-primary-color)}
+    .xw-admin .ant-descriptions-item-label{color:var(--xw-text-2);width:96px;flex:none}.xw-admin .ant-descriptions-row>td{padding-bottom:10px}
+    .xw-admin .ant-timeline-item-head{border-color:var(--xw-border)}.xw-admin .ant-timeline-item:first-child .ant-timeline-item-head{border-color:var(--ant-primary-color);background:var(--ant-primary-color)}
+    .xw-admin .ant-timeline-item-content b{font-weight:500}.xw-admin .ant-timeline-item-content small{display:block;color:var(--xw-text-3);font-size:12px}
+    .pickup-code{font-size:22px;letter-spacing:4px;color:var(--ant-primary-color);font-weight:600}
+    .refund-items{display:grid;gap:8px}.refund-items .row{display:flex;align-items:center;gap:8px}.refund-items .row small{margin-left:auto;color:var(--xw-text-3)}.refund-items .row .ant-input{width:72px}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head"><div class="page-head-left"><button class="ant-btn back-btn" id="backBtn" type="button" aria-label="返回"></button><h1 class="page-title">订单详情</h1></div><div class="page-extra" id="actions"></div></div>
+    <div class="stack" id="stack">
+      <section class="glass-card status-card">
+        <div class="status-top"><div><div class="status-line"><b id="statusText"></b><span class="ant-tag" id="typeTag"></span><span class="ant-tag ant-tag-magenta" id="refundTag" hidden></span></div><div class="status-sub" id="statusSub"></div></div><div class="status-key" id="statusKey" hidden></div></div>
+        <div class="ant-steps ant-steps-horizontal ant-steps-label-vertical ant-steps-dot" id="steps"></div>
+        <div class="remark-bar"><b>商家备注</b><div class="remark-view" id="remarkView"><span id="remarkText"></span><button class="ant-btn ant-btn-text ant-btn-sm ant-btn-icon-only" id="editRemark" type="button" aria-label="编辑商家备注" title="编辑"></button></div></div>
+      </section>
+      <div class="cols">
+        <div class="col">
+          <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">商品信息</div></div></div><div class="ant-card-body">
+            <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:fixed">
+              <thead class="ant-table-thead"><tr><th class="ant-table-cell">商品</th><th class="ant-table-cell num" style="width:110px">成交单价</th><th class="ant-table-cell num" style="width:80px">数量</th><th class="ant-table-cell num" style="width:110px">小计</th></tr></thead><tbody class="ant-table-tbody" id="itemRows"></tbody></table></div></div></div></div>
+            <div class="ant-alert ant-alert-warning" id="buyerNote" style="margin-top:12px"><div class="ant-alert-content"><div class="ant-alert-message"></div></div></div>
+            <div class="amounts" id="amounts"></div>
+          </div></div>
+          <div class="ant-card" id="refundCard"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">退款记录</div></div></div><div class="ant-card-body">
+            <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:fixed">
+              <thead class="ant-table-thead"><tr><th class="ant-table-cell" style="width:140px">退款单号</th><th class="ant-table-cell">退款商品</th><th class="ant-table-cell num" style="width:90px">退款金额</th><th class="ant-table-cell" style="width:150px">原因 / 备注</th><th class="ant-table-cell" style="width:140px">登记人 / 时间</th><th class="ant-table-cell" style="width:68px">操作</th></tr></thead><tbody class="ant-table-tbody" id="refundRows"></tbody></table></div></div></div></div>
+          </div></div>
+        </div>
+        <div class="col">
+          <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title" id="deliveryTitle">收货信息</div><div class="ant-card-extra"><a id="editDelivery" role="button" hidden>修改</a></div></div></div><div class="ant-card-body"><div class="ant-descriptions"><div class="ant-descriptions-view"><table><tbody id="deliveryInfo"></tbody></table></div></div></div></div>
+          <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">订单信息</div></div></div><div class="ant-card-body"><div class="ant-descriptions"><div class="ant-descriptions-view"><table><tbody id="orderInfo"></tbody></table></div></div></div></div>
+          <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">操作记录</div></div></div><div class="ant-card-body"><ul class="ant-timeline" id="logs"></ul></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="ant-modal-root" id="refundModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:520px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title">登记退款</div></div>
+  <div class="ant-modal-body"><div class="ant-form ant-form-vertical">
+    <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">退款商品</label></div><div class="refund-items" id="refundItems"></div></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">退款金额</label></div><input class="ant-input" id="refundAmount" type="number" min="0.01" step="0.01"><div class="ant-form-item-extra" id="refundMax"></div></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">退款原因</label></div><select class="ant-input" id="refundReason"></select></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label>备注</label></div><input class="ant-input" id="refundNote" maxlength="50" placeholder="选填"></div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" id="confirmRefund" type="button">确认登记</button></div>
+</div></div></div></div>
+
+<div class="ant-modal-root" id="shipModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:480px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title">订单发货</div></div>
+  <div class="ant-modal-body"><div class="ant-form ant-form-vertical">
+    <div class="ant-form-item"><div class="ant-form-item-label"><label>发货商品</label></div><div id="shipItems" class="text-2"></div></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">快递公司</label></div><select class="ant-input" id="shipCompany"><option>顺丰速运</option><option>中通快递</option><option>圆通速递</option><option>韵达快递</option><option>京东物流</option></select></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">快递单号</label></div><input class="ant-input" id="shipNo" maxlength="30" placeholder="请输入快递单号"></div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" id="confirmShip" type="button">确认发货</button></div>
+</div></div></div></div>
+
+<div class="ant-modal-root" id="addrModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:480px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="addrTitle">修改收货信息</div></div>
+  <div class="ant-modal-body"><div class="ant-form ant-form-vertical">
+    <div id="addrReceiver">
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="addrName">收货人</label></div><input class="ant-input" id="addrName" maxlength="20" placeholder="请输入收货人"></div>
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="addrPhone">收货手机号</label></div><input class="ant-input" id="addrPhone" inputmode="tel" maxlength="11" placeholder="11 位手机号"></div>
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="addrAddress">收货地址</label></div><textarea class="ant-input" id="addrAddress" maxlength="100" rows="2" placeholder="省市区 + 详细地址" style="resize:none"></textarea></div>
+    </div>
+    <div class="ant-form-item" id="addrPickup"><div class="ant-form-item-label"><label class="ant-form-item-required" for="addrPickupPhone">预留电话</label></div><input class="ant-input" id="addrPickupPhone" inputmode="tel" maxlength="11" placeholder="11 位手机号"></div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" id="confirmAddr" type="button">保存</button></div>
+</div></div></div></div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/order-samples.js"></script>
+<script>
+// 订单详情：上方进度条 + 商家备注；左边商品、退款记录，右边收货信息、订单信息、操作记录时间轴；操作按钮在标题栏右侧
+(() => {
+  const $ = id => document.getElementById(id), O = XWOrders, A = XWAnt, esc = A.esc, money = O.money;
+  const params = new URLSearchParams(location.search);
+  const VIEW = { 'takeaway-delivering': '20261130789093', 'pickup-ready': '20261130871281', 'express-paid': '20261129979763', 'partial-refund': '20261129796088', 'full-refund': '20261127413986' };
+  let no = params.get('orderNo') || VIEW[params.get('view')] || '20261130789093';
+  $('backBtn').innerHTML = A.icon('left'); $('editRemark').innerHTML = A.icon('edit');
+  const row = (label, value) => `<tr class="ant-descriptions-row"><td class="ant-descriptions-item" colspan="1"><div class="ant-descriptions-item-container"><span class="ant-descriptions-item-label">${label}</span><span class="ant-descriptions-item-content">${value || '<span class="muted">—</span>'}</span></div></td></tr>`;
+
+  function render() {
+    const o = O.get(no);
+    if (!o) { $('stack').innerHTML = '<div class="glass-card" style="padding:48px;text-align:center">订单不存在</div>'; return; }
+    const SUB = { pending: '等待买家付款', delivering: '商品配送中', ready: '等待顾客到店自提', paid: '等待商家发货', shipped: '已发货，等待买家确认收货', completed: o.type === 'store' ? '到店购买，已收款' : '交易完成', canceled: o.cancelReason || '订单已取消' };
+    $('statusText').textContent = O.STATUS[o.status]; $('statusText').classList.toggle('done', ['completed', 'canceled'].includes(o.status));
+    $('typeTag').textContent = O.TYPES[o.type];
+    $('refundTag').hidden = !O.refunded(o); $('refundTag').textContent = O.refundLabel(o);
+    $('statusSub').textContent = SUB[o.status] + ' · ' + (o.paidAt ? '实付 ' : '应付 ') + money(o.total);
+    // 右上角只放快递单号；取货码在右侧「自提信息」里
+    const key = o.logistics ? `<span>${esc(o.logistics.company)}</span><b class="small">${esc(o.logistics.no)}</b>` : '';
+    $('statusKey').hidden = !key; $('statusKey').innerHTML = key;
+    // 进度条（Ant Design 点状步骤条）
+    const third = { takeaway: ['配送中', o.paidAt], pickup: ['待自提', o.paidAt], express: ['已发货', o.logistics && o.logistics.shippedAt] }[o.type];
+    const last = o.status === 'canceled' ? ['已取消', o.canceledAt] : [{ takeaway: '已送达', pickup: '已取货', express: '已收货', store: '已完成' }[o.type], o.completedAt];
+    // 到店：收款即完成，只有 到店收款 → 已完成（全额退款后为 已取消）
+    const steps = o.type === 'store' ? [['到店收款', o.paidAt], last]
+      : o.status === 'canceled' ? [['提交订单', o.createdAt], ...(o.paidAt ? [['支付成功', o.paidAt]] : []), last]
+      : [['提交订单', o.createdAt], ['支付成功', o.paidAt], third, last];
+    const cur = steps.reduce((idx, st, i) => (st[1] ? i : idx), 0);
+    $('steps').innerHTML = steps.map(([label, at], i) => `<div class="ant-steps-item ${i < cur ? 'ant-steps-item-finish' : i === cur ? 'ant-steps-item-process ant-steps-item-active' : 'ant-steps-item-wait'}"><div class="ant-steps-item-container"><div class="ant-steps-item-tail"></div><div class="ant-steps-item-icon"><span class="ant-steps-icon"><span class="ant-steps-icon-dot"></span></span></div><div class="ant-steps-item-content"><div class="ant-steps-item-title">${label}</div><div class="ant-steps-item-description">${i <= cur && at ? at : ''}</div></div></div></div>`).join('');
+    $('remarkText').textContent = o.remark || '—'; $('remarkText').className = o.remark ? '' : 'muted'; $('remarkView').hidden = false; document.querySelector('.remark-edit')?.remove();
+    // 商品
+    $('itemRows').innerHTML = o.items.map(i => `<tr class="ant-table-row"><td class="ant-table-cell"><a class="goods" href="product-form.html?mode=edit&id=${encodeURIComponent(i.sku)}"><img src="../../assets/brand/${i.image}" alt=""><span>${esc(i.name)}</span>${O.refundedQty(o, i.name) ? `<span class="ant-tag ant-tag-magenta">已退 ${O.refundedQty(o, i.name)} 件</span>` : ''}</a></td><td class="ant-table-cell num">${money(i.price)}</td><td class="ant-table-cell num">${i.qty}</td><td class="ant-table-cell num">${money(i.price * i.qty)}</td></tr>`).join('');
+    $('buyerNote').hidden = !o.buyerNote; $('buyerNote').querySelector('.ant-alert-message').textContent = '买家留言：' + (o.buyerNote || '');
+    const refunded = O.refunded(o);
+    $('amounts').innerHTML = `<div><span class="text-2">商品金额</span><span>${money(o.goodsTotal)}</span></div>${o.type === 'store' ? '' : `<div><span class="text-2">${o.type === 'express' ? '快递费' : '配送费'}</span><span>${money(o.deliveryFee)}</span></div>`}<div class="total"><span>${o.paidAt ? '实付金额' : '应付金额'}</span><span>${money(o.total)}</span></div>` + (refunded ? `<div class="refund"><span>已退款</span><span>-${money(refunded)}</span></div>` : '');
+    $('refundCard').hidden = !o.refunds.length;
+    $('refundRows').innerHTML = o.refunds.slice().reverse().map(r => `<tr class="ant-table-row"><td class="ant-table-cell">${r.no}</td><td class="ant-table-cell">${esc(O.refundItemsText(r))}</td><td class="ant-table-cell num">${money(r.amount)}</td><td class="ant-table-cell">${esc(r.reason)}${r.note ? `<small class="muted" style="display:block">${esc(r.note)}</small>` : ''}</td><td class="ant-table-cell">${esc(r.operator)}<small class="muted" style="display:block">${r.at}</small></td><td class="ant-table-cell"><a class="ant-btn-link danger" data-del-refund="${r.no}">删除</a></td></tr>`).join('');
+    // 右栏
+    if (o.type === 'store') { $('deliveryTitle').textContent = '到店信息'; $('deliveryInfo').innerHTML = row('购买方式', '到店购买') + row('门店', esc((o.store || O.STORE).name)) + row('收款方式', esc(o.payMethod || '')); }
+    else if (o.type === 'pickup') { $('deliveryTitle').textContent = '自提信息'; $('deliveryInfo').innerHTML = row('预留电话', esc(o.pickup.phone)) + row('取货码', o.pickup.code && o.status !== 'pending' ? `<b class="pickup-code">${o.pickup.code}</b>` : ''); }
+    else {
+      $('deliveryTitle').textContent = o.type === 'takeaway' ? '外卖收货信息' : '快递收货信息';
+      $('deliveryInfo').innerHTML = row('收货人', esc(o.receiver.name)) + row('收货手机号', esc(o.receiver.phone)) + row('收货地址', esc(o.receiver.address)) + (o.logistics ? row('快递公司', esc(o.logistics.company)) + row('快递单号', esc(o.logistics.no)) + row('发货时间', o.logistics.shippedAt) : '');
+    }
+    // 收货信息可修改：订单未完成、未取消且快递未发货（待付款、待发货、配送中、待自提）
+    $('editDelivery').hidden = o.type === 'store' || !['pending', 'paid', 'delivering', 'ready'].includes(o.status);
+    $('orderInfo').innerHTML = row('订单编号', o.no) + row('下单用户', o.user.id ? `<a href="user-detail.html?id=${o.user.id}">${esc(o.user.name)}（${o.user.id}）</a>` : esc(o.user.name)) + row('用户手机号', esc(o.user.phone)) + row('下单时间', o.createdAt) + row('订单来源', o.type === 'store' ? '到店收银' : o.source === 'admin' ? '后台录入' : '小程序') + row('支付时间', o.paidAt)
+      + (o.source === 'admin' ? row('收款方式', !o.payMethod ? '' : /收款$/.test(o.payMethod) ? esc(o.payMethod) : '线下收款 · ' + esc(o.payMethod)) + (o.payNote ? row('收款备注', esc(o.payNote)) : '') : row('微信支付单号', o.payNo))
+      + (o.completedAt ? row('完成时间', o.completedAt) : '') + (o.canceledAt ? row('取消时间', o.canceledAt) + row('取消原因', esc(o.cancelReason)) : '');
+    const logs = (o.logs || []).slice().reverse();
+    $('logs').innerHTML = logs.map((l, i) => `<li class="ant-timeline-item${i === logs.length - 1 ? ' ant-timeline-item-last' : ''}"><div class="ant-timeline-item-tail"></div><div class="ant-timeline-item-head ant-timeline-item-head-blue"></div><div class="ant-timeline-item-content"><b>${esc(l.action)}</b>${l.detail ? `<div>${esc(l.detail).split('，').join('<br>')}</div>` : ''}<small>${l.at} · ${esc(l.operator)}</small></div></li>`).join('');
+    // 操作按钮：快递待发货可发货，自提待自提可核销，外卖配送中可确认送达；已付款且还有可退金额时可登记退款
+    const acts = [];
+    if (o.paidAt && O.refundable(o) > 0) acts.push('<button class="ant-btn ant-btn-round" data-act="refund" type="button">登记退款</button>');
+    if (o.type === 'express' && o.status === 'paid') acts.push('<button class="ant-btn ant-btn-primary ant-btn-round" data-act="ship" type="button">发货</button>');
+    if (o.type === 'pickup' && o.status === 'ready') acts.push('<button class="ant-btn ant-btn-primary ant-btn-round" data-act="verify" type="button">核销取货码</button>');
+    if (o.type === 'takeaway' && o.status === 'delivering') acts.push('<button class="ant-btn ant-btn-primary ant-btn-round" data-act="arrive" type="button">确认送达</button>');
+    $('actions').innerHTML = acts.join('');
+  }
+
+  $('actions').onclick = e => {
+    const act = e.target.closest('[data-act]')?.dataset.act, o = O.get(no); if (!act || !o) return;
+    const left = i => i.qty - O.refundedQty(o, i.name), handOver = o.items.filter(i => left(i) > 0).map(i => i.name + ' ×' + left(i)).join('、');
+    if (act === 'refund') {
+      // 每个商品可退件数 = 购买件数 − 已退件数；勾选或改件数时按成交单价带出退款金额，可再手改
+      $('refundItems').innerHTML = o.items.map((i, idx) => { const n = left(i); return `<div class="row"><label class="ant-checkbox-wrapper${n ? '' : ' ant-checkbox-wrapper-disabled'}"><span class="ant-checkbox${n ? '' : ' ant-checkbox-disabled'}"><input type="checkbox" class="ant-checkbox-input" value="${idx}" ${n ? '' : 'disabled'}><span class="ant-checkbox-inner"></span></span><span>${esc(i.name)}</span></label><small>${n ? money(i.price) + '，可退 ' + n + ' 件' : '已全部退款'}</small><input class="ant-input" type="number" min="1" max="${n}" value="${n || 0}" data-qty="${idx}" ${n ? '' : 'disabled'} aria-label="退款件数"></div>`; }).join('');
+      $('refundAmount').value = ''; $('refundMax').textContent = '最多可退 ' + money(O.refundable(o)) + (O.refunded(o) ? '（已退 ' + money(O.refunded(o)) + '）' : '');
+      $('refundReason').innerHTML = '<option value="">请选择退款原因</option>' + O.REFUND_REASONS.map(r => `<option>${r}</option>`).join('');
+      $('refundNote').value = ''; A.openModal('refundModal');
+    }
+    if (act === 'ship') { $('shipItems').innerHTML = o.items.map(i => `<div${left(i) > 0 ? '' : ' style="text-decoration:line-through"'}>${esc(i.name)} ×${Math.max(0, left(i))}${O.refundedQty(o, i.name) ? '（已退 ' + O.refundedQty(o, i.name) + ' 件）' : ''}</div>`).join(''); $('shipNo').value = ''; A.openModal('shipModal'); }
+    if (act === 'verify') A.confirm({ title: '核销取货码', content: '确认顾客已到店取货？核销后订单完成。' + (handOver ? '交给顾客：' + handOver : ''), okText: '确认核销', onOk: () => { O.update(no, { status: 'completed', completedAt: O.now() }, { operator: 'admin', action: '核销取货码', detail: '取货码 ' + o.pickup.code }); A.message('已核销，订单完成'); render(); } });
+    if (act === 'arrive') A.confirm({ title: '确认送达', content: '确认商品已送达顾客？确认后订单完成。', okText: '确认送达', onOk: () => { O.update(no, { status: 'completed', completedAt: O.now() }, { operator: 'admin', action: '确认送达' }); A.message('已确认送达，订单完成'); render(); } });
+  };
+  // 复选框选中样式 + 自动带出退款金额
+  $('refundItems').addEventListener('change', e => { if (e.target.type === 'checkbox') e.target.parentElement.classList.toggle('ant-checkbox-checked', e.target.checked); });
+  $('refundItems').addEventListener('input', () => {
+    const o = O.get(no), sum = [...$('refundItems').querySelectorAll('input[type=checkbox]:checked')].reduce((s, c) => s + o.items[Number(c.value)].price * Number($('refundItems').querySelector(`[data-qty="${c.value}"]`).value || 0), 0);
+    $('refundAmount').value = sum ? Math.min(sum, O.refundable(o)) : '';
+  });
+  $('confirmRefund').onclick = () => {
+    const o = O.get(no), picked = [...$('refundItems').querySelectorAll('input[type=checkbox]:checked')].map(c => { const i = o.items[Number(c.value)]; return { name: i.name, qty: Number($('refundItems').querySelector(`[data-qty="${c.value}"]`).value), left: i.qty - O.refundedQty(o, i.name) }; });
+    const amount = Math.round(Number($('refundAmount').value) * 100) / 100, reason = $('refundReason').value, max = O.refundable(o);
+    if (!picked.length) return A.message('请选择退款商品', 'warning');
+    if (picked.some(p => !(Number.isInteger(p.qty) && p.qty >= 1 && p.qty <= p.left))) return A.message('退款件数不能超过可退件数', 'warning');
+    if (!(amount > 0)) return A.message('请输入退款金额', 'warning');
+    if (amount > max) return A.message('退款金额不能超过可退金额 ' + money(max), 'warning');
+    if (!reason) return A.message('请选择退款原因', 'warning');
+    const submit = () => { const after = O.addRefund(no, { items: picked.map(p => ({ name: p.name, qty: p.qty })), amount, reason, note: $('refundNote').value.trim() }); A.closeModal('refundModal'); A.message(after.status === 'canceled' && o.status !== 'canceled' ? '已登记退款，订单已自动取消' : '已登记退款'); render(); };
+    // 未完成的订单退满实付金额：订单自动取消，先二次确认；商品已发出的提醒门店追回
+    if (amount < max || ['completed', 'canceled'].includes(o.status)) return submit();
+    A.confirm({ title: '全额退款', content: '退款后订单将自动取消。' + (['delivering', 'shipped'].includes(o.status) ? '商品已发出，请联系' + (o.status === 'delivering' ? '骑手带回' : '顾客退回或拦截快递') + '。' : ''), okText: '确认退款', danger: true, onOk: submit });
+  };
+  $('refundRows').onclick = e => {
+    const refundNo = e.target.closest('[data-del-refund]')?.dataset.delRefund, o = O.get(no); if (!refundNo) return;
+    A.confirm({ title: '删除退款记录', content: '确认删除退款记录 ' + refundNo + '？' + (o.cancelReason === '已全额退款' ? '删除后订单不再是全额退款，将恢复为' + O.STATUS[o.statusBeforeRefund] + '。' : ''), okText: '删除', danger: true, onOk: () => { O.deleteRefund(no, refundNo); A.message('已删除'); render(); } });
+  };
+  $('confirmShip').onclick = () => {
+    const trackNo = $('shipNo').value.trim(); if (!trackNo) return A.message('请输入快递单号', 'warning');
+    O.update(no, { status: 'shipped', logistics: { company: $('shipCompany').value, no: trackNo, shippedAt: O.now() } }, { operator: 'admin', action: '订单发货', detail: $('shipCompany').value + ' ' + trackNo });
+    A.closeModal('shipModal'); A.message('已发货'); render();
+  };
+  // 修改收货信息：外卖、快递改收货人 / 手机号 / 地址，自提改预留电话；外卖配送中保存前提醒同步告知骑手
+  $('editDelivery').onclick = () => {
+    const o = O.get(no), pickup = o.type === 'pickup';
+    $('addrTitle').textContent = pickup ? '修改自提信息' : '修改收货信息';
+    $('addrReceiver').hidden = pickup; $('addrPickup').hidden = !pickup;
+    // 后台录入的订单收货信息、预留电话选填，小程序订单必填
+    document.querySelectorAll('#addrModal label').forEach(l => l.classList.toggle('ant-form-item-required', o.source !== 'admin'));
+    if (pickup) $('addrPickupPhone').value = o.pickup.phone || '';
+    else { $('addrName').value = o.receiver.name || ''; $('addrPhone').value = o.receiver.phone || ''; $('addrAddress').value = o.receiver.address || ''; }
+    A.openModal('addrModal');
+  };
+  $('confirmAddr').onclick = () => {
+    const o = O.get(no), pickup = o.type === 'pickup', phoneOk = v => /^1\d{10}$/.test(v);
+    const next = pickup ? { phone: $('addrPickupPhone').value.trim() } : { name: $('addrName').value.trim(), phone: $('addrPhone').value.trim(), address: $('addrAddress').value.trim() };
+    const optional = o.source === 'admin';
+    if (pickup && !(optional && !next.phone) && !phoneOk(next.phone)) return A.message('请输入 11 位预留电话', 'warning');
+    if (!pickup && !optional && !next.name) return A.message('请输入收货人', 'warning');
+    if (!pickup && !(optional && !next.phone) && !phoneOk(next.phone)) return A.message('请输入 11 位收货手机号', 'warning');
+    if (!pickup && !optional && !next.address) return A.message('请输入收货地址', 'warning');
+    // 操作记录写明改了什么，如「收货手机号：186… → 177…」
+    const old = pickup ? o.pickup : o.receiver, LABEL = pickup ? { phone: '预留电话' } : { name: '收货人', phone: '收货手机号', address: '收货地址' };
+    const diff = Object.keys(LABEL).filter(k => (old[k] || '') !== next[k]).map(k => LABEL[k] + '：' + (old[k] || '无') + ' → ' + (next[k] || '无'));
+    if (!diff.length) { A.closeModal('addrModal'); return A.message('收货信息未修改', 'info'); }
+    const save = () => {
+      O.update(no, pickup ? { pickup: Object.assign({}, o.pickup, next) } : { receiver: next }, { operator: 'admin', action: '修改收货信息', detail: diff.join('，') });
+      A.closeModal('addrModal'); A.message('收货信息已修改'); render();
+    };
+    if (o.type === 'takeaway' && o.status === 'delivering') return A.confirm({ title: '修改收货信息', content: '订单配送中，请同步告知骑手。', okText: '确认修改', onOk: save });
+    save();
+  };
+  // 商家备注：点小笔原地编辑，输入框随内容变高，保存 / 取消
+  $('editRemark').onclick = () => {
+    const old = O.get(no).remark || '', box = document.createElement('div');
+    box.className = 'remark-edit';
+    box.innerHTML = '<textarea class="ant-input" maxlength="200" rows="1" placeholder="仅后台可见" style="resize:none;overflow:hidden"></textarea><div><button class="ant-btn ant-btn-primary ant-btn-sm" data-save type="button">保存</button><button class="ant-btn ant-btn-sm" data-cancel type="button">取消</button></div>';
+    const input = box.querySelector('textarea'), grow = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 2 + 'px'; };
+    input.value = old; input.oninput = grow; $('remarkView').hidden = true; $('remarkView').after(box); grow(); input.focus();
+    box.querySelector('[data-cancel]').onclick = render;
+    box.querySelector('[data-save]').onclick = () => { const remark = input.value.trim(); if (remark !== old) { O.update(no, { remark }, { operator: 'admin', action: '修改商家备注', detail: remark || '清空备注' }); A.message('备注已保存'); } render(); };
+  };
+  $('backBtn').onclick = () => history.length > 1 ? history.back() : (location.href = 'order-list.html');
+  render();
+  if (params.get('refund')) setTimeout(() => document.querySelector('[data-act="refund"]')?.click(), 0);
+  if (typeof registerStates === 'function') registerStates({ '订单': { '当前订单': render, '外卖-配送中': () => { no = VIEW['takeaway-delivering']; render(); }, '自提-待自提': () => { no = VIEW['pickup-ready']; render(); }, '快递-待发货': () => { no = VIEW['express-paid']; render(); }, '部分退款': () => { no = VIEW['partial-refund']; render(); }, '全额退款': () => { no = VIEW['full-refund']; render(); } } });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+<head><script src="../../assets/sku-pricing.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>湘旺槟榔 · 首页</title>
+  <script src="../../assets/components/miniapp-shell.js"></script>
+  <script src="../../assets/components/product-selector.js"></script>
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/common.js"></script>
+  <link rel="stylesheet" href="../../assets/components/miniapp-shell.css">
+  <link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css">
+  <link rel="stylesheet" href="../../assets/brand.css">
+  <link rel="stylesheet" href="../../assets/components/product-selector.css">
+  <link rel="stylesheet" href="../../assets/xw-vant.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style data-page-styles>
+    *{box-sizing:border-box}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+    .home-page{width:min(100%,390px);margin:auto;background:#FFFFFF}
+    .home-header{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}.home-brand{display:flex;align-items:center;gap:7px;color:var(--xw-primary);font-size:18px;font-weight:700;letter-spacing:2px}.home-brand img{width:32px;height:38px;object-fit:contain}
+    .miniapp-capsule{height:32px;width:88px;display:flex;align-items:center;border:1px solid #E5E5E5;border-radius:16px;background:#FFFFFFcc;flex:none;color:#1F1D1B}.miniapp-capsule button{display:grid;place-items:center;height:30px;padding:0;border:0;background:none;color:inherit}.capsule-more{width:48px}.capsule-close{width:38px}.capsule-divider{width:1px;height:16px;background:#E5E5E5}.miniapp-capsule svg{width:23px;height:23px}
+    .home-banner{display:block;position:relative;height:184px;margin:0 16px;overflow:hidden;background:var(--xw-cream);border-radius:12px;touch-action:pan-y}.banner-track{display:flex;height:100%;transition:transform .45s ease}.banner-slide{position:relative;display:block;flex:0 0 100%;min-width:0;height:100%;padding:0;border:0;text-align:left;background:var(--xw-cream);color:var(--xw-primary);overflow:hidden}.banner-slide>img{display:block;width:100%;height:100%;object-fit:cover}.banner-link{position:absolute;bottom:24px;right:14px;display:flex;align-items:center;gap:5px;color:var(--xw-primary);font-size:12px}.banner-link span{display:grid;place-items:center;width:17px;height:17px;border:1px solid #DDDDDD;border-radius:50%}.banner-slide.banner-editorial{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 28px;background:var(--xw-tint)}.banner-copy{position:relative;z-index:1;flex:none}.banner-copy small{display:block;font:10px/1.5 Arial,sans-serif;letter-spacing:2px;opacity:.6}.banner-copy strong{display:block;margin-top:8px;font-size:20px;font-weight:700;letter-spacing:1px}.banner-copy em{display:block;margin-top:12px;font-size:12px;font-style:normal}.banner-editorial>img{width:125px;height:152px;object-fit:contain;mix-blend-mode:multiply}.banner-editorial.banner-story{background:#F5F5F5}.banner-editorial.banner-story>img{width:84px;height:116px;margin-right:6px}.banner-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:5px}.banner-dots button{width:18px;height:14px;padding:4px 3px;border:0;background:none;display:grid;place-items:center}.banner-dots button:after{content:"";width:5px;height:5px;background:#CCCCCC;border-radius:5px;transition:width .2s}.banner-dots button[aria-current="true"]:after{width:14px;background:var(--xw-primary)}
+    .announcement{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);height:44px;margin:12px 16px 0;padding:0 12px;border:0;border-radius:12px;text-align:left;background:var(--xw-surface);color:var(--xw-primary)}.announcement-label{display:flex;align-items:center;gap:6px;flex:none;padding-right:10px;border-right:1px solid var(--xw-border)}.announcement-label .van-icon{font-size:16px}.announcement-label b{font-size:12px;font-weight:600;letter-spacing:1px;white-space:nowrap}.announcement-window{display:block;min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(to right,#000 0%,#000 94%,transparent 100%)}.announcement-track{display:flex;align-items:center;width:max-content;gap:32px;white-space:nowrap;font-size:14px;line-height:20px;color:var(--xw-muted)}.announcement-track>span{flex:none}.announcement.is-scrolling .announcement-track{animation:announcement-scroll var(--announcement-duration,16s) linear infinite}.announcement:hover .announcement-track,.announcement:focus-visible .announcement-track{animation-play-state:paused}.announcement-arrow{flex:none;color:var(--xw-text-3);font-size:14px}
+    @keyframes announcement-scroll{0%,8%{transform:translateX(0)}92%,100%{transform:translateX(var(--announcement-distance))}}
+    .miniapp-exit{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--xw-page);color:var(--xw-muted);font-size:14px}.miniapp-exit img{width:70px;height:80px}.miniapp-exit .van-button{min-width:140px;margin-top:12px}.miniapp-closed .miniapp-tabbar{display:none}
+    @media(prefers-reduced-motion:reduce){.announcement.is-scrolling .announcement-track{animation:none}.banner-track{transition:none}}
+    .recommendations{padding:24px 16px 0}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section-heading .xw-section-title{font-size:17px;font-weight:600;line-height:24px}.section-heading .xw-text-button{font-size:13px;color:var(--xw-text-2)}.section-heading small{display:none}
+    .recommend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.product-card{min-width:0;padding:0;text-align:left;overflow:visible;border:0;border-radius:0;background:transparent;color:var(--xw-text)}.product-image{display:block;aspect-ratio:1/1;border-radius:12px;background:#F7F7F7}.product-image img{display:block;width:100%;height:100%;object-fit:contain;padding:10%;box-sizing:border-box}.product-copy{display:block;padding:8px 2px 0}.product-copy strong{display:block;overflow:hidden;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;text-overflow:ellipsis}.product-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:4px}.product-bottom .xw-price{font-size:19px}.product-add{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--xw-primary);color:#fff;font-size:15px}
+    .brand-story{margin:28px 16px 0}.story-cover{display:block;overflow:hidden;border-radius:16px;background:#F7F7F7}.story-cover img{display:block;width:100%;height:auto}.home-footer{display:none}
+    .home-dialog .van-dialog__message{padding-bottom:24px;text-align:left;line-height:22px}.home-dialog .van-cell-group{margin:12px 0 8px}.home-dialog .van-cell{font-size:var(--xw-font-aux)}
+    @media(max-width:340px){.home-header{height:56px}.home-banner{height:160px}.recommend-grid{gap:9px}.product-copy{padding:8px 2px 0}.product-copy strong{font-size:13px}}
+    /* v2：通栏 Banner + 黑金公告条压住 Banner 底部 + 首页承接渐变 */
+    .home-page{position:relative;background:#FFFFFF!important;padding-bottom:8px}
+    .home-header{position:absolute;top:0;left:0;right:0;z-index:5;justify-content:flex-end}
+    .home-header .home-brand{display:none}
+    .home-banner{height:300px!important;margin:0!important;border-radius:0!important;background:#EEEEEE}
+    .banner-dots{bottom:30px}
+    .banner-dots button:after{background:rgba(255,255,255,.6)}
+    .banner-dots button[aria-current="true"]:after{background:#fff}
+    .announcement{position:relative;z-index:2;width:calc(100% - 24px)!important;margin:-22px 12px 0!important;padding:0 14px!important;border-radius:14px!important;background:linear-gradient(135deg,#2B2825 0%,#161514 100%)!important;border:1px solid rgba(197,154,85,.35)!important;box-shadow:0 8px 20px rgba(22,21,20,.18)}
+    .announcement-label{padding-right:0!important;border-right:0!important;color:#E2C48E}
+    .announcement-label .van-icon{font-size:18px!important}
+    .announcement-label b{display:none}
+    .announcement-track{color:rgba(255,255,255,.85)!important;font-size:13px!important}
+    .announcement-window{mask-image:linear-gradient(to right,#000 0%,#000 92%,transparent 100%)}
+    .announcement-arrow{color:#E2C48E!important}
+    .recommendations{padding-top:24px!important}
+    .product-image{position:relative;overflow:hidden}
+  </style>
+</head>
+<body>
+  <main class="home-page">
+    <header class="home-header"><a class="home-brand" href="home.html" aria-label="湘旺槟榔首页"><img src="../../assets/brand/wang-mark.svg" alt="旺字果印"><span>湘旺槟榔</span></a><div class="miniapp-capsule" role="group" aria-label="小程序菜单"><button class="capsule-more" id="miniappMore" type="button" aria-label="小程序更多菜单" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="1.7"/></svg></button><span class="capsule-divider" aria-hidden="true"></span><button class="capsule-close" id="miniappClose" type="button" aria-label="关闭小程序"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/></svg></button></div></header>
+    <section class="home-banner" id="homeBanner" role="region" aria-roledescription="轮播图" aria-label="品牌精选">
+      <div class="banner-track" id="bannerTrack">
+        <a class="banner-slide" href="about-us.html" aria-label="了解湘旺槟榔"><img src="../../assets/brand/brand-wide.svg" alt="湘旺槟榔 · 旺字果印"><span class="banner-link">认识湘旺<span>↗</span></span></a>
+        <button class="banner-slide banner-editorial" type="button" id="bannerProducts" aria-label="浏览推荐商品" inert aria-hidden="true"><span class="banner-copy"><small>XIANGWANG SELECTION</small><strong>发现湘旺好物</strong><em>浏览推荐商品 ↗</em></span><img src="../../assets/brand/areca-select.svg" alt="湘旺槟榔精选款包装示意"></button>
+        <a class="banner-slide banner-editorial banner-story" href="about-us.html" aria-label="阅读湘旺品牌故事" inert aria-hidden="true"><span class="banner-copy"><small>OUR BRAND STORY</small><strong>一枚果印<br>认识湘旺</strong><em>走近我们的品牌 ↗</em></span><img src="../../assets/brand/wang-mark.svg" alt="旺字果印"></a>
+      </div>
+      <div class="banner-dots" aria-label="切换 Banner"><button type="button" data-slide="0" aria-label="第1张 Banner" aria-current="true"></button><button type="button" data-slide="1" aria-label="第2张 Banner" aria-current="false"></button><button type="button" data-slide="2" aria-label="第3张 Banner" aria-current="false"></button></div>
+    </section>
+    <button class="announcement" id="announcement" type="button" aria-haspopup="dialog"><span class="announcement-label"><i class="van-icon van-icon-volume-o" aria-hidden="true"></i><b>公告</b></span><span class="announcement-window" id="announcementWindow"><span class="announcement-track" id="announcementTrack"><span id="announcementText">新品与店铺活动将通过本公告发布，敬请关注湘旺槟榔最新动态。</span><span id="announcementRepeat" aria-hidden="true" hidden></span></span></span><i class="announcement-arrow van-icon van-icon-arrow" aria-hidden="true"></i></button>
+    <section class="recommendations" aria-labelledby="recommendTitle"><div class="section-heading"><div><h2 class="xw-section-title" id="recommendTitle">推荐商品</h2></div><a class="xw-text-button xw-text-button--muted" href="purchase.html">全部<i class="van-icon van-icon-arrow" aria-hidden="true"></i></a></div><div class="recommend-grid" id="recommendGrid"></div></section>
+    <section class="brand-story" aria-labelledby="storyTitle"><div class="section-heading"><h2 class="xw-section-title" id="storyTitle">品牌故事</h2></div><a class="story-cover" href="about-us.html" aria-label="了解湘旺槟榔品牌故事"><img id="brandStoryCover" src="../../assets/brand/brand-wide.svg" alt="湘旺槟榔品牌故事封面"></a></section>
+    <footer class="home-footer">湘旺槟榔 · XIANGWANG</footer>
+  </main>
+  <dialog class="home-dialog xw-dialog" id="announcementDialog" aria-labelledby="announcementTitle"><div class="van-dialog__header" id="announcementTitle">品牌公告</div><button class="dialog-close xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" aria-label="关闭公告"><i class="van-icon van-icon-cross"></i></button><p class="van-dialog__message van-dialog__message--has-title">新品与店铺活动将通过本公告发布，敬请关注湘旺槟榔最新动态。</p></dialog>
+  <dialog class="home-dialog xw-dialog" id="miniappMenu" aria-labelledby="miniappMenuTitle"><div class="van-dialog__header" id="miniappMenuTitle">湘旺槟榔</div><button class="dialog-close xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" aria-label="关闭菜单"><i class="van-icon van-icon-cross"></i></button><nav class="van-cell-group miniapp-menu-links"><a class="van-cell van-cell--clickable" href="about-us.html"><span class="van-cell__title">关于湘旺槟榔</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a><a class="van-cell van-cell--clickable" href="customer-service.html"><span class="van-cell__title">联系客服</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a><a class="van-cell van-cell--clickable" href="agreements.html"><span class="van-cell__title">用户协议与隐私政策</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a></nav></dialog>
+  <section class="miniapp-exit" id="miniappExit" hidden aria-label="小程序已关闭"><img src="../../assets/brand/wang-mark.svg" alt="湘旺槟榔"><p>小程序已关闭</p><button class="van-button van-button--primary van-button--normal van-button--round" type="button" id="reopenMiniapp"><span class="van-button__text">重新打开</span></button></section>
+  <div class="van-toast van-toast--middle van-toast--text xw-toast" id="homeToast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const site=SiteConfig.read();
+      document.getElementById('announcementText').textContent=site.announcement;
+      document.querySelector('#announcementDialog p').textContent=site.announcement;
+      document.getElementById('brandStoryCover').src=site.storyCover;
+      if(site.banners.length){
+        const track=document.getElementById('bannerTrack'),dots=document.querySelector('.banner-dots');track.replaceChildren();dots.replaceChildren();
+        site.banners.forEach((src,index)=>{const slide=document.createElement('a');slide.className='banner-slide';slide.href='about-us.html';slide.inert=index!==0;slide.setAttribute('aria-hidden',String(index!==0));const image=document.createElement('img');image.src=src;image.alt='湘旺槟榔品牌推荐 '+(index+1);slide.append(image);track.append(slide);const dot=document.createElement('button');dot.type='button';dot.dataset.slide=String(index);dot.setAttribute('aria-label','第'+(index+1)+'张 Banner');dot.setAttribute('aria-current',String(index===0));dots.append(dot)});
+      }
+      // 槟榔商品与包装为原型示例，正式上架时替换为已确认的商品资料。
+      // 推荐商品：后台「系统配置 → 推荐商品」选择并排序，按顺序展示；没有推荐商品时不显示这一栏
+      const products = SiteConfig.read().recommend.filter(id => SkuPricing.catalog.some(p => p.id === id)).map(id => SkuPricing.productById(id));
+      const grid = document.getElementById('recommendGrid');
+      document.querySelector('.recommendations').hidden = !products.length;
+      grid.innerHTML = products.map(p => `<button class="product-card" type="button" data-product="${p.id}" aria-haspopup="dialog" aria-label="选购${p.name}"><span class="product-image"><img src="../../assets/brand/${p.image}" alt="${p.name}包装示意">${SkuPricing.stockBadge(p)}</span><span class="product-copy"><strong>${p.name}</strong><span class="product-bottom"><span class="xw-price">${SkuPricing.money(SkuPricing.quote(p,1).unitPrice)}</span><span class="product-add" aria-hidden="true"><i class="van-icon van-icon-plus"></i></span></span></span></button>`).join('');
+      let toastTimer;
+      function showMessage(text) {
+        const toast = document.getElementById('homeToast');
+        toast.textContent = text; toast.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+      grid.addEventListener('click', event => {
+        const button = event.target.closest('[data-product]');
+        if (!button) return;
+        const p = products.find(item => item.id === button.dataset.product);
+        ProductSelector.open(p,item=>{try{SkuPricing.addCart(item);showMessage('已加入购物车')}catch(error){showMessage(error.message);return false}});
+      });
+      const announcementDialog = document.getElementById('announcementDialog');
+      document.getElementById('announcement').onclick = () => announcementDialog.showModal();
+      document.querySelectorAll('.home-dialog').forEach(dialog => {
+        dialog.querySelector('.dialog-close').onclick = () => dialog.close();
+        dialog.addEventListener('click', event => { const r = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientY < r.top || event.clientY > r.bottom || event.clientX < r.left || event.clientX > r.right)) dialog.close(); });
+      });
+      const notice = document.getElementById('announcement');
+      const viewport = document.getElementById('announcementWindow');
+      const text = document.getElementById('announcementText');
+      const repeat = document.getElementById('announcementRepeat');
+      function updateAnnouncement() {
+        const overflow = text.scrollWidth > viewport.clientWidth + 1;
+        repeat.textContent = text.textContent;
+        repeat.hidden = !overflow;
+        notice.classList.toggle('is-scrolling', overflow);
+        notice.style.setProperty('--announcement-distance', -(text.scrollWidth + 32) + 'px');
+        notice.style.setProperty('--announcement-duration', Math.max(12, (text.scrollWidth + 32) / 26) + 's');
+      }
+      const noticeResize = new ResizeObserver(updateAnnouncement);
+      noticeResize.observe(viewport); noticeResize.observe(text);
+      document.fonts.ready.then(updateAnnouncement);
+
+      const banner = document.getElementById('homeBanner');
+      const track = document.getElementById('bannerTrack');
+      const slides = [...track.children];
+      const dots = [...banner.querySelectorAll('[data-slide]')];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0, pointerX = null, swiped = false;
+      function showBanner(next) {
+        index = (next + slides.length) % slides.length;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        slides.forEach((slide, i) => { slide.inert = i !== index; slide.setAttribute('aria-hidden', String(i !== index)); });
+        dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+      }
+      dots.forEach(dot => dot.onclick = () => showBanner(Number(dot.dataset.slide)));
+      setInterval(() => {
+        if (!document.hidden && !reducedMotion.matches && pointerX === null && !banner.matches(':focus-within') && !document.querySelector('dialog[open],.product-selector-sheet.open') && !document.body.classList.contains('miniapp-closed')) showBanner(index + 1);
+      }, 4000);
+      banner.addEventListener('pointerdown', event => { pointerX = event.clientX; swiped = false; });
+      window.addEventListener('pointerup', event => {
+        if (pointerX !== null && Math.abs(event.clientX - pointerX) > 40) { showBanner(index + (event.clientX < pointerX ? 1 : -1)); swiped = true; }
+        pointerX = null;
+      });
+      window.addEventListener('pointercancel', () => { pointerX = null; });
+      window.addEventListener('click', event => { if (swiped && banner.contains(event.target)) { event.preventDefault(); event.stopImmediatePropagation(); swiped = false; } }, true);
+      document.getElementById('bannerProducts')?.addEventListener('click', () => document.getElementById('recommendTitle').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'}));
+      document.getElementById('miniappMore').onclick = () => document.getElementById('miniappMenu').showModal();
+      const exit = document.getElementById('miniappExit');
+      document.getElementById('miniappClose').onclick = () => {
+        document.body.classList.add('miniapp-closed'); exit.hidden = false;
+        document.querySelector('main').inert = true;
+        document.getElementById('reopenMiniapp').focus();
+      };
+      document.getElementById('reopenMiniapp').onclick = () => {
+        document.body.classList.remove('miniapp-closed'); exit.hidden = true;
+        document.querySelector('main').inert = false;
+        document.getElementById('miniappMore').focus();
+      };
+    })();
+  </script>
+</body>
+</html>

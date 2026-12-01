@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>商品分析 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .range-card{padding:16px 24px}
+    .row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+    .ant-card-head-title{display:flex;align-items:center}
+    .xw-admin .ant-table-thead>tr>th .info{vertical-align:-2px}
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle}
+    .rank{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--xw-muted);color:var(--xw-text-2);font-size:12px}.rank.first{background:var(--ant-primary-2);color:var(--ant-primary-color);font-weight:500}
+    .slow-tools{position:relative;display:flex;align-items:center;gap:8px;color:var(--xw-text-2)}.slow-tools .ant-btn{display:inline-flex;align-items:center;gap:6px}
+    .slow-pop{position:absolute;right:0;left:auto!important;top:36px!important;z-index:20;width:300px;padding:12px;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(57,45,44,.14)}.slow-presets{display:flex;flex-wrap:wrap;gap:6px}.slow-presets .ant-btn.on{border-color:var(--ant-primary-color);color:var(--ant-primary-color)}
+    .slow-custom{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--xw-split);font-size:13px}.slow-tools .ant-input{width:72px;text-align:center}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head"><h1 class="page-title">商品分析</h1></div>
+    <div class="stack">
+      <section class="glass-card range-card" id="range"></section>
+      <div class="kpis" id="kpis"></div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">商品排行<i class="info" data-tip="所选时间内每个商品的销售情况，点表头排序，点商品进编辑页。">?</i></div><div class="ant-card-extra"><button class="ant-btn" id="exportBtn" type="button"></button></div></div></div><div class="ant-card-body">
+        <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table id="rankTable" style="table-layout:fixed">
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell" style="width:72px">排名</th><th class="ant-table-cell">商品</th><th class="ant-table-cell" style="width:110px">品类</th><th class="ant-table-cell num desc" data-sort="qty" style="width:110px">销量（件）</th><th class="ant-table-cell num" data-sort="amount" style="width:110px">销售额</th><th class="ant-table-cell num" data-sort="buyers" style="width:120px">下单人数<i class="info" data-tip="购买过该商品的用户数。">?</i></th><th class="ant-table-cell num" data-sort="refundQty" style="width:110px">退款件数</th><th class="ant-table-cell num" data-sort="refundRate" style="width:110px">退款率<i class="info" data-tip="退款件数 ÷ 销量。">?</i></th></tr></thead><tbody class="ant-table-tbody" id="rankRows"></tbody>
+        </table></div></div></div><ul id="rankPager"></ul></div>
+      </div></div>
+      <div class="row-2">
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">品类销售额<i class="info" data-tip="各品类商品的成交价 × 件数合计及占比，不扣退款。">?</i></div></div></div><div class="ant-card-body chart-body" id="cats"></div></div>
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">退款原因<i class="info" data-tip="所选时间内付款的订单，按登记退款时选的原因统计笔数。">?</i></div></div></div><div class="ant-card-body chart-body" id="reasons"></div></div>
+      </div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">滞销商品<i class="info" id="slowTip" data-tip="在售但最近 30 天没有卖出的商品，天数点右侧按钮设置，和上方时间筛选无关。">?</i></div><div class="ant-card-extra"><div class="slow-tools"><input type="hidden" id="slowDays" value="30"><button class="ant-btn ant-btn-sm" id="slowBtn" type="button"><span id="slowLabel">最近 30 天零销量</span><span data-icon="down"></span></button><div class="ant-dropdown slow-pop" id="slowPop" hidden><div class="slow-presets"><button class="ant-btn ant-btn-sm" type="button" data-days="7">7 天</button><button class="ant-btn ant-btn-sm" type="button" data-days="15">15 天</button><button class="ant-btn ant-btn-sm" type="button" data-days="30">30 天</button><button class="ant-btn ant-btn-sm" type="button" data-days="60">60 天</button><button class="ant-btn ant-btn-sm" type="button" data-days="90">90 天</button></div><div class="slow-custom">自定义<input class="ant-input" id="slowCustom" type="number" min="1" max="90" placeholder="1–90">天<button class="ant-btn ant-btn-primary ant-btn-sm" id="slowOk" type="button">确定</button></div></div></div></div></div></div><div class="ant-card-body">
+        <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:fixed">
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell">商品</th><th class="ant-table-cell" style="width:140px">品类</th><th class="ant-table-cell num" style="width:120px">售价</th><th class="ant-table-cell" style="width:120px">操作</th></tr></thead><tbody class="ant-table-tbody" id="slowRows"></tbody>
+        </table></div></div></div></div>
+      </div></div>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/analytics-samples.js"></script><script src="../../assets/admin-charts.js"></script>
+<script>
+// 商品分析：什么好卖、什么不好卖、什么常被退；多件订单占比和平均每单件数用来看阶梯价效果
+(() => {
+  const A = XWAnalytics, C = XWCharts, $ = id => document.getElementById(id), esc = C.esc;
+  let data, sortKey = 'qty', sortDir = 'desc';
+  $('exportBtn').innerHTML = XWAnt.icon('export') + '<span>导出</span>';
+  const edit = p => `product-form.html?mode=edit&id=${p.code}`;
+  function renderRank() {
+    const rows = data.products.slice().sort((a, b) => (sortDir === 'desc' ? b[sortKey] - a[sortKey] : a[sortKey] - b[sortKey])).map((p, i) => ({ ...p, rankNo: i + 1 }));
+    C.pager($('rankPager'), rows, page => { $('rankRows').innerHTML = page.map(p => `<tr class="ant-table-row"><td class="ant-table-cell"><span class="rank ${p.rankNo <= 3 ? 'first' : ''}">${p.rankNo}</span></td><td class="ant-table-cell"><a class="goods" href="${edit(p)}">${esc(p.name)}</a></td><td class="ant-table-cell">${esc(p.category)}</td><td class="ant-table-cell num">${p.qty}</td><td class="ant-table-cell num">${C.yuan(p.amount)}</td><td class="ant-table-cell num">${p.buyers}</td><td class="ant-table-cell num ${p.refundQty ? '' : 'muted'}">${p.refundQty}</td><td class="ant-table-cell num ${p.refundQty ? '' : 'muted'}">${C.pct(p.refundRate)}</td></tr>`).join(''); });
+  }
+  C.sortable($('rankTable'), (k, d) => { sortKey = k; sortDir = d; renderRank(); });
+  C.rangeBar($('range'), '30d', (from, to) => {
+    data = A.query(from, to); const p = A.query(...A.previous(from, to));
+    const sum = (q, f) => q.products.reduce((s, x) => s + f(x), 0), moving = q => q.products.filter(x => x.qty).length;
+    $('kpis').innerHTML = C.kpi('销量', sum(data, x => x.qty), sum(p, x => x.qty), v => C.count(v) + ' 件', false, '所选时间内已付款订单的商品件数合计，含之后退款的件数。')
+      + C.kpi('商品销售额', sum(data, x => x.amount), sum(p, x => x.amount), C.yuan, false, '商品成交价 × 件数合计，不扣退款、不含运费。')
+      + C.kpi('动销商品', moving(data), moving(p), v => v + ' / ' + data.products.length, false, '所选时间内有销量的商品数 / 在售商品总数。')
+      + C.kpi('平均每单件数', data.avgItems, p.avgItems, v => v.toFixed(1) + ' 件', false, '商品总件数 ÷ 订单数。')
+      + C.kpi('多件订单占比', data.multiShare, p.multiShare, C.pct, false, '一单买 2 件及以上的订单 ÷ 订单数，用来看阶梯价有没有带动多买。')
+      + C.kpi('退款件数', sum(data, x => x.refundQty), sum(p, x => x.refundQty), v => C.count(v) + ' 件', true, '登记退款时填写的退款件数合计。');
+    renderRank(); renderSlow();
+    C.hbars($('cats'), { items: data.categories.map(c => ({ name: c.name, value: c.amount })), fmt: C.yuan });
+    C.hbars($('reasons'), { items: data.reasons.map(r => ({ name: r.name, value: r.count })), fmt: v => v + ' 笔' });
+  });
+  // 滞销商品：最近 N 天（截至今天）零销量，N 可自定义
+  function renderSlow() {
+    const n = Math.max(1, Math.min(90, Math.round(Number($('slowDays').value) || 30)));
+    const slow = A.query(A.addDays(A.END, 1 - n), A.END).products.filter(x => !x.qty);
+    $('slowRows').innerHTML = slow.map(x => `<tr class="ant-table-row"><td class="ant-table-cell"><a class="goods" href="${edit(x)}">${esc(x.name)}</a></td><td class="ant-table-cell">${esc(x.category)}</td><td class="ant-table-cell num">¥${x.price}</td><td class="ant-table-cell"><a href="${edit(x)}">去编辑</a></td></tr>`).join('') || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="4">暂无滞销商品</td></tr>';
+  }
+  // 滞销天数：点按钮弹出设置，可选 7/15/30/60/90 天或自定义 1–90 天
+  document.querySelectorAll('.slow-tools [data-icon]').forEach(el => el.innerHTML = XWAnt.icon(el.dataset.icon));
+  const setSlow = n => { $('slowDays').value = n; $('slowLabel').textContent = `最近 ${n} 天零销量`; $('slowTip').dataset.tip = `在售但最近 ${n} 天没有卖出的商品，天数点右侧按钮设置，和上方时间筛选无关。`; $('slowPop').hidden = true; document.querySelectorAll('[data-days]').forEach(b => b.classList.toggle('on', Number(b.dataset.days) === n)); renderSlow(); };
+  $('slowBtn').onclick = e => { e.stopPropagation(); $('slowPop').hidden = !$('slowPop').hidden; };
+  $('slowPop').onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-days]'); if (b) setSlow(Number(b.dataset.days)); };
+  $('slowOk').onclick = () => { const n = Math.round(Number($('slowCustom').value)); if (!(n >= 1 && n <= 90)) return XWAnt.message('请输入 1–90 之间的天数', 'warning'); setSlow(n); };
+  document.addEventListener('click', () => { $('slowPop').hidden = true; });
+  document.querySelector('[data-days="30"]').classList.add('on');
+  $('exportBtn').onclick = () => C.csv(`商品排行_${data.from}_${data.to}.csv`, [['商品', '品类', '销量（件）', '销售额', '下单人数', '退款件数', '退款率'], ...data.products.slice().sort((a, b) => b.qty - a.qty).map(p => [p.name, p.category, p.qty, p.amount, p.buyers, p.refundQty, C.pct(p.refundRate)])]);
+})();
+</script>
+</body>
+</html>

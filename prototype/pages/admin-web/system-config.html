@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>系统配置 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 通用补充（建议并入 xw-antd.css）：禁用态的危险链接按钮 */
+    .xw-admin .ant-btn-link.danger[disabled]{color:var(--xw-text-3);cursor:not-allowed}
+    /* 页面 */
+    .form-grid{display:grid;gap:16px 24px}.form-grid .ant-form-item{margin-bottom:0}
+    .cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    /* 图片格：点击更换，悬停显示「更换图片」 */
+    .tiles{display:flex;flex-wrap:wrap;gap:12px}
+    .tile{position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid var(--xw-border);border-radius:12px;background:#faf6ef;cursor:pointer}
+    .tile.wide{width:224px;height:126px}.tile.long{width:126px;height:230px}.tile.square{width:126px;height:126px}
+    .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tile.long img,.tile.square img{object-fit:contain}
+    .tile input[type=file]{display:none!important}
+    .tile .mask{position:absolute;inset:auto 0 0;padding:4px 0;background:rgba(57,45,44,.6);color:#fff;font-size:12px;text-align:center;opacity:0;transition:opacity .15s}.tile:hover .mask{opacity:1}
+    .tile .remove{position:absolute;top:6px;right:6px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(57,45,44,.7);color:#fff;font-size:14px;line-height:22px;cursor:pointer}.tile .remove:hover{background:var(--ant-error-color)}
+    .tile.add{border-style:dashed;background:var(--xw-subtle);color:var(--xw-text-2);font:inherit;align-content:center;gap:6px}.tile.add:hover{border-color:var(--ant-primary-color);color:var(--ant-primary-color)}
+    .tile.add *{pointer-events:none}.tile.add .anticon{font-size:20px}
+    .tile .no{position:absolute;top:6px;left:6px;padding:0 6px;border-radius:4px;background:rgba(57,45,44,.7);color:#fff;font-size:12px;line-height:20px}
+    .textarea-wrap{position:relative}.textarea-wrap .ant-input{min-height:96px;padding-bottom:24px;resize:vertical}.textarea-wrap span{position:absolute;right:12px;bottom:6px;color:var(--xw-text-3);font-size:12px}
+    .phone-row{display:flex;align-items:center;gap:12px}.phone-row+.phone-row{margin-top:8px}.phone-row .ant-input{flex:1;min-width:0}
+    .qr-item{display:grid;gap:8px}
+    .xw-admin .ant-switch{flex:none}
+    .remind-switches{display:grid;grid-template-columns:repeat(5,max-content);gap:12px 32px;margin-bottom:8px}
+    .remind-item{display:flex;align-items:center;gap:10px;height:32px}
+    .xw-admin .stack-item{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:0}
+    .xw-admin .stack-item .ant-form-item-label{padding:0;line-height:22px}
+    .xw-admin .repeat-input{width:200px}.xw-admin .repeat-input .ant-input{text-align:center}.volume-row{display:flex;align-items:center;gap:12px;height:32px}.volume-row input{width:240px;accent-color:var(--ant-primary-color)}
+    .remind-tip{margin-bottom:20px;color:var(--xw-text-3);font-size:12px}
+    .repeat-input{width:220px}.repeat-input .ant-input{text-align:right}
+    .volume-row{display:flex;align-items:center;gap:12px;height:32px}.volume-row input{flex:1;max-width:240px;accent-color:var(--ant-primary-color)}.volume-row span{width:32px;color:var(--xw-text-2)}
+    /* 推荐商品：搜索选择（同录入订单）+ 排序表格 */
+    .search-box{position:relative;max-width:480px;margin-bottom:12px}
+    .search-box .ant-input-affix-wrapper{display:flex;align-items:center;height:36px;padding:0 11px;border:1px solid var(--xw-border);border-radius:8px;background:#fff;transition:border-color .2s,box-shadow .2s}
+    .search-box .ant-input-affix-wrapper:hover{border-color:var(--ant-primary-color-hover)}
+    .search-box .ant-input-affix-wrapper-focused{border-color:var(--ant-primary-color-hover);box-shadow:0 0 0 2px var(--ant-primary-color-outline)}
+    .search-box .ant-input-prefix{margin-right:8px;color:var(--xw-text-3)}
+    .search-box input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--xw-text);font-size:14px}
+    .xw-admin .search-drop{top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:320px;padding:4px;overflow-y:auto;border-radius:10px;background:#fff;box-shadow:0 6px 16px rgba(57,45,44,.12),0 3px 6px -4px rgba(57,45,44,.12)}
+    .search-drop .ant-select-item-option{display:flex;align-items:center;gap:12px;min-height:auto;padding:8px 10px;border-radius:8px;cursor:pointer;line-height:20px}
+    .search-drop .ant-select-item-option-active{background:var(--ant-primary-1)}
+    .search-drop .ant-select-item-option-disabled{cursor:default;opacity:.55}
+    .search-drop .opt-main{flex:1;min-width:0}.search-drop .opt-main b{display:block;font-weight:500;color:var(--xw-text)}
+    .search-drop .opt-sub{display:block;color:var(--xw-text-3);font-size:12px}
+    .search-drop .opt-side{flex:none;color:var(--ant-primary-color);font-size:13px}
+    .search-drop .ant-select-item-empty{padding:16px;color:var(--xw-text-3);text-align:center}
+    .goods-img{flex:none;width:40px;height:40px;object-fit:contain;border-radius:8px;background:#f4ebdd}
+    .line-goods{display:flex;align-items:center;gap:10px;min-width:0}.line-goods span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .xw-admin .recommend-table .ant-table-tbody>tr>td{vertical-align:middle;padding:10px 16px;border-radius:0}
+    .xw-admin .recommend-table .ant-table-tbody>tr.ant-table-row:hover>td{background:transparent}
+    .xw-admin .recommend-table tr.dragging>td{background:var(--ant-primary-1)!important}
+    .drag-handle{cursor:grab;color:var(--xw-text-3)}.drag-handle:active{cursor:grabbing}
+    .sort-no{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:8px;border-radius:6px;background:var(--xw-subtle);color:var(--xw-text-2);font-size:12px}
+    .row-ops{display:flex;gap:12px;white-space:nowrap}.row-ops .ant-btn-link{height:auto;padding:0}
+    .recommend-count{margin-left:8px;color:var(--xw-text-3);font-size:13px;font-weight:400}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head sticky-actions"><h1 class="page-title">系统配置</h1><div class="page-extra"><button class="ant-btn ant-btn-round" id="cancelBtn" type="button">取消</button><button class="ant-btn ant-btn-primary ant-btn-round" id="saveBtn" type="button">保存</button></div></div>
+    <div class="stack config-stack">
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">小程序首页</div></div></div><div class="ant-card-body">
+        <div class="ant-form ant-form-vertical form-grid">
+          <div class="ant-form-item"><div class="ant-form-item-label"><label>轮播图</label></div><div class="tiles" id="banners"></div></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label for="announcement">公告</label></div><div class="textarea-wrap"><textarea class="ant-input" id="announcement" maxlength="300"></textarea><span id="announcementCount">0/300</span></div></div>
+        </div>
+      </div></div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">推荐商品<span class="recommend-count" id="recommendCount"></span></div></div></div><div class="ant-card-body">
+        <div class="search-box" id="goodsBox"><span class="ant-input-affix-wrapper"><span class="ant-input-prefix" id="goodsIcon"></span><input id="goodsInput" autocomplete="off" placeholder="搜索商品名称，点一下即加入"></span><div class="ant-select-dropdown search-drop" id="goodsDrop" hidden></div></div>
+        <div class="ant-table-wrapper recommend-table"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:fixed">
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell" style="width:96px">排序</th><th class="ant-table-cell">商品</th><th class="ant-table-cell" style="width:140px">品类</th><th class="ant-table-cell num" style="width:120px">售价</th><th class="ant-table-cell" style="width:200px">操作</th></tr></thead>
+          <tbody class="ant-table-tbody" id="recommendRows"></tbody>
+        </table></div></div></div></div>
+      </div></div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">关于我们</div></div></div><div class="ant-card-body">
+        <div class="ant-form ant-form-vertical form-grid cols-2">
+          <div class="ant-form-item"><div class="ant-form-item-label"><label>品牌故事封面</label></div><div class="tiles"><label class="tile wide"><img id="storyCover" alt="品牌故事封面"><span class="mask">更换图片</span><input type="file" id="storyUpload" accept="image/png,image/jpeg,image/webp"></label></div></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label>品牌介绍长图</label></div><div class="tiles"><label class="tile long"><img id="aboutImage" alt="品牌介绍长图"><span class="mask">更换图片</span><input type="file" id="aboutUpload" accept="image/png,image/jpeg,image/webp"></label></div></div>
+        </div>
+      </div></div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">联系客服</div></div></div><div class="ant-card-body">
+        <div class="ant-form ant-form-vertical form-grid cols-3">
+          <div class="ant-form-item"><div class="ant-form-item-label"><label for="serviceHours">营业时间</label></div><input class="ant-input" id="serviceHours" maxlength="30" placeholder="如：每天 09:00–22:00"></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label>客服电话</label></div><div id="phones"></div></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label>客服二维码</label></div><div class="tiles" id="qrs"></div></div>
+        </div>
+      </div></div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">提醒设置</div></div></div><div class="ant-card-body">
+        <div class="remind-switches"><div class="remind-item"><button class="ant-switch" data-remind="newOrder" data-name="新订单提醒" type="button" role="switch" aria-checked="false" aria-label="新订单提醒"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>新订单提醒</div><div class="remind-item"><button class="ant-switch" data-remind="takeawayTimeout" data-name="外卖超时提醒" type="button" role="switch" aria-checked="false" aria-label="外卖超时提醒"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>外卖超时提醒</div><div class="remind-item"><button class="ant-switch" data-remind="pickupTimeout" data-name="自提超时提醒" type="button" role="switch" aria-checked="false" aria-label="自提超时提醒"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>自提超时提醒</div><div class="remind-item"><button class="ant-switch" data-remind="expressTimeout" data-name="快递超时提醒" type="button" role="switch" aria-checked="false" aria-label="快递超时提醒"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>快递超时提醒</div><div class="remind-item"><button class="ant-switch" data-remind="lowStock" data-name="库存预警提醒" type="button" role="switch" aria-checked="false" aria-label="库存预警提醒"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>库存预警提醒</div></div>
+        
+        <div class="ant-form ant-form-vertical form-grid cols-3">
+          <div class="ant-form-item stack-item"><div class="ant-form-item-label"><label for="repeatMinutes">未处理时重复提醒间隔</label></div><span class="ant-input-group-wrapper repeat-input"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">每</span><input class="ant-input" id="repeatMinutes" type="number" min="1" step="1"><span class="ant-input-group-addon">分钟</span></span></span></div>
+          <div class="ant-form-item stack-item"><div class="ant-form-item-label"><label for="volume">播报音量</label></div><div class="volume-row"><input id="volume" type="range" min="0" max="100" step="1"><span id="volumeText"></span></div></div>
+          <div class="ant-form-item stack-item"><div class="ant-form-item-label"><label>营业时间外不播报</label></div><div class="remind-item"><button class="ant-switch" data-remind="quietOutsideHours" data-name="营业时间外不播报" type="button" role="switch" aria-checked="false" aria-label="营业时间外不播报"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button></div></div>
+        </div>
+      </div></div>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/site-config.js"></script><script src="../../assets/sku-pricing.js"></script>
+<script>
+// 系统配置：小程序首页（轮播图、公告）、推荐商品（选择 + 排序）、关于我们（品牌故事封面、长图）、联系客服（营业时间、电话、二维码）、提醒设置（后台语音提醒），一个保存按钮统一保存
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt, esc = A.esc, PLACEHOLDER = '../../assets/brand/brand-wide.svg';
+  let config = SiteConfig.read(), reading = 0;
+  if (!config.banners.length) config.banners = [PLACEHOLDER];
+  // 读取本地图片（原型存 base64；正式环境上传 OSS 后保存地址）
+  function readImage(input, done) {
+    const file = input.files[0]; if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { input.value = ''; return A.message('请选择 5MB 以内的 JPG、PNG 或 WEBP 图片', 'warning'); }
+    reading++; const reader = new FileReader();
+    reader.onload = () => { reading--; input.value = ''; done(reader.result); };
+    reader.onerror = () => { reading--; A.message('图片读取失败，请重试', 'error'); };
+    reader.readAsDataURL(file);
+  }
+  function renderBanners() {
+    $('banners').innerHTML = config.banners.map((src, i) => `<label class="tile wide"><img src="${src}" alt="轮播图 ${i + 1}"><span class="no">${i + 1}</span><span class="mask">更换图片</span><input type="file" data-banner="${i}" accept="image/png,image/jpeg,image/webp">${config.banners.length > 1 ? `<button class="remove" data-remove-banner="${i}" type="button" aria-label="删除">×</button>` : ''}</label>`).join('')
+      + (config.banners.length < 5 ? `<button class="tile wide add" id="addBanner" type="button">${A.icon('plus')}<span>添加图片</span></button>` : '');
+  }
+  function renderContacts() {
+    const { phones, qrs } = config.contact;
+    // 客服电话固定两个输入框，至少填一个
+    while (phones.length < 2) phones.push({ label: '客服热线' + (phones.length + 1), number: '' });
+    $('phones').innerHTML = phones.map((p, i) => `<div class="phone-row"><input class="ant-input" data-phone-number="${i}" type="tel" placeholder="请输入联系方式" value="${esc(p.number)}"></div>`).join('');
+    $('qrs').innerHTML = qrs.map((q, i) => `<div class="qr-item"><label class="tile square"><img src="${q.image}" alt="${esc(q.label)}"><span class="mask">更换图片</span><input type="file" data-qr="${i}" accept="image/png,image/jpeg,image/webp">${qrs.length > 1 ? `<button class="remove" data-remove-qr="${i}" type="button" aria-label="删除">×</button>` : ''}</label></div>`).join('')
+      + (qrs.length < 2 ? `<div class="qr-item"><button class="tile square add" id="addQr" type="button">${A.icon('plus')}<span>添加二维码</span></button></div>` : '');
+  }
+  function renderReminders() {
+    const r = config.reminders;
+    document.querySelectorAll('[data-remind]').forEach(b => { const on = r[b.dataset.remind]; b.classList.toggle('ant-switch-checked', on); b.setAttribute('aria-checked', String(on)); });
+    $('repeatMinutes').value = r.repeatMinutes; $('volume').value = r.volume; $('volumeText').textContent = r.volume;
+  }
+  // ---------- 推荐商品：搜索点选加入（同录入订单），拖动或上移 / 下移调整顺序，最多 10 个 ----------
+  const S = SkuPricing, MAX = 10, CATEGORY = { hecheng: '和成天下', gouqi: '枸杞槟榔', kouweiwang: '口味王', xiangwang: '湘旺槟榔' };
+  const products = S.catalog.map(p => S.productById(p.id)), byId = id => products.find(p => p.id === id);
+  const norm = v => String(v || '').replace(/[·\s]/g, '').toLowerCase();
+  const priceText = p => { const q = S.quote(p, 1); return A.esc('¥' + q.basePrice); };
+  $('goodsIcon').innerHTML = A.icon('search');
+  function renderRecommend() {
+    const list = config.recommend.filter(byId);
+    $('recommendCount').textContent = list.length + ' / ' + MAX;
+    $('recommendRows').innerHTML = list.map((id, i) => { const p = byId(id); return `<tr class="ant-table-row" draggable="true" data-id="${id}"><td class="ant-table-cell"><span class="drag-handle" title="拖动排序"><span class="anticon"><svg width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg></span></span><span class="sort-no">${i + 1}</span></td>`
+      + `<td class="ant-table-cell"><div class="line-goods"><img class="goods-img" src="../../assets/brand/${p.image}" alt=""><span title="${esc(p.name)}">${esc(p.name)}</span></div></td><td class="ant-table-cell">${esc(CATEGORY[p.category] || '')}</td><td class="ant-table-cell num">${priceText(p)}</td>`
+      + `<td class="ant-table-cell"><div class="row-ops"><button class="ant-btn ant-btn-link" data-move="${i}" data-dir="-1" type="button" ${i ? '' : 'disabled'}>上移</button><button class="ant-btn ant-btn-link" data-move="${i}" data-dir="1" type="button" ${i < list.length - 1 ? '' : 'disabled'}>下移</button><button class="ant-btn ant-btn-link danger" data-remove-recommend="${id}" type="button">移除</button></div></td></tr>`; }).join('')
+      || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="5">还没有推荐商品，小程序不显示「推荐商品」</td></tr>';
+  }
+  // 搜索下拉：聚焦即列出全部商品，输入名称 / 品类筛选；已加入的置灰；↑↓ 选择、回车加入、Esc 收起
+  (() => {
+    const box = $('goodsBox'), input = $('goodsInput'), drop = $('goodsDrop'), wrap = box.querySelector('.ant-input-affix-wrapper');
+    let items = [], active = 0;
+    const draw = () => {
+      const q = input.value.trim();
+      items = products.filter(p => q.split(/[·\s]+/).every(k => norm(p.name + (CATEGORY[p.category] || '')).includes(norm(k))));
+      active = Math.min(active, Math.max(0, items.length - 1));
+      drop.innerHTML = items.length ? items.map((p, i) => { const added = config.recommend.includes(p.id); return `<div class="ant-select-item ant-select-item-option${i === active ? ' ant-select-item-option-active' : ''}${added ? ' ant-select-item-option-disabled' : ''}" data-i="${i}"><img class="goods-img" src="../../assets/brand/${p.image}" alt=""><span class="opt-main"><b>${esc(p.name)}</b><span class="opt-sub">${esc(CATEGORY[p.category] || '')}${added ? ' · 已加入' : ''}</span></span><span class="opt-side">${priceText(p)}</span></div>`; }).join('') : '<div class="ant-select-item-empty">没有匹配的商品</div>';
+      drop.hidden = false;
+    };
+    const close = () => { drop.hidden = true; wrap.classList.remove('ant-input-affix-wrapper-focused'); };
+    const pick = p => {
+      if (!p || config.recommend.includes(p.id)) return;
+      if (config.recommend.length >= MAX) return A.message('最多推荐 ' + MAX + ' 个商品', 'warning');
+      config.recommend.push(p.id); renderRecommend(); draw();
+    };
+    input.addEventListener('focus', () => { wrap.classList.add('ant-input-affix-wrapper-focused'); draw(); });
+    input.addEventListener('input', () => { active = 0; draw(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') return close();
+      if (drop.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length); draw(); }
+      if (e.key === 'Enter') { e.preventDefault(); pick(items[active]); }
+    });
+    drop.addEventListener('mousedown', e => e.preventDefault());
+    drop.addEventListener('click', e => { const o = e.target.closest('[data-i]'); if (o) { active = Number(o.dataset.i); pick(items[active]); } });
+    document.addEventListener('mousedown', e => { if (!box.contains(e.target)) close(); });
+  })();
+  // 排序：上移 / 下移、移除；整行可拖动到目标位置
+  $('recommendRows').addEventListener('click', e => {
+    const mv = e.target.closest('[data-move]'), rm = e.target.closest('[data-remove-recommend]');
+    if (mv) { const i = Number(mv.dataset.move), j = i + Number(mv.dataset.dir), r = config.recommend; [r[i], r[j]] = [r[j], r[i]]; renderRecommend(); }
+    if (rm) { config.recommend = config.recommend.filter(id => id !== rm.dataset.removeRecommend); renderRecommend(); }
+  });
+  let dragId = '';
+  $('recommendRows').addEventListener('dragstart', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; dragId = tr.dataset.id; tr.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+  $('recommendRows').addEventListener('dragover', e => { if (dragId && e.target.closest('tr[data-id]')) e.preventDefault(); });
+  $('recommendRows').addEventListener('drop', e => {
+    const tr = e.target.closest('tr[data-id]'); if (!dragId || !tr || tr.dataset.id === dragId) return;
+    e.preventDefault(); const r = config.recommend.filter(id => id !== dragId); r.splice(r.indexOf(tr.dataset.id) + (config.recommend.indexOf(dragId) < config.recommend.indexOf(tr.dataset.id) ? 1 : 0), 0, dragId);
+    config.recommend = r; renderRecommend();
+  });
+  $('recommendRows').addEventListener('dragend', () => { dragId = ''; renderRecommend(); });
+
+  function render() {
+    renderBanners(); renderContacts(); renderReminders(); renderRecommend();
+    $('announcement').value = config.announcement; $('announcementCount').textContent = config.announcement.length + '/300';
+    $('serviceHours').value = config.serviceHours; $('storyCover').src = config.storyCover; $('aboutImage').src = config.aboutImage;
+  }
+  document.querySelector('.config-stack').addEventListener('click', e => {
+    const t = e.target;
+    if (t.dataset.removeBanner) { e.preventDefault(); config.banners.splice(Number(t.dataset.removeBanner), 1); renderBanners(); }
+    if (t.id === 'addBanner') { config.banners.push(PLACEHOLDER); renderBanners(); }
+    if (t.dataset.removeQr) { e.preventDefault(); config.contact.qrs.splice(Number(t.dataset.removeQr), 1); renderContacts(); }
+    // 提醒开关：切换前二次确认，取消则保持原状
+    const sw = t.closest('[data-remind]');
+    if (sw) {
+      const key = sw.dataset.remind, name = sw.dataset.name, next = !config.reminders[key];
+      const when = { newOrder: '有新订单时', takeawayTimeout: '外卖订单超时未送达时', pickupTimeout: '自提订单超时未取货时', expressTimeout: '快递订单超时未发货时', lowStock: '商品库存低于预警值时' }[key];
+      const content = key === 'quietOutsideHours' ? (next ? '开启后营业时间外不语音播报，保存后生效。' : '关闭后营业时间外也会语音播报，保存后生效。') : (next ? `开启后${when}后台语音播报，保存后生效。` : `关闭后${when}不再语音播报，保存后生效。`);
+      A.confirm({ title: (next ? '开启' : '关闭') + name, content, okText: next ? '确认开启' : '确认关闭', danger: !next, onOk: () => { config.reminders[key] = next; renderReminders(); } });
+    }
+    if (t.id === 'addQr') { config.contact.qrs.push({ label: '微信客服' + (config.contact.qrs.length + 1), image: '../../assets/wechat-service-qr.png' }); renderContacts(); }
+  });
+  document.querySelector('.config-stack').addEventListener('input', e => {
+    const t = e.target, d = t.dataset;
+    if (t.id === 'serviceHours') config.serviceHours = t.value;
+    if (t.id === 'announcement') { config.announcement = t.value; $('announcementCount').textContent = t.value.length + '/300'; }
+    if (d.phoneNumber) config.contact.phones[d.phoneNumber].number = t.value.trim();
+    if (t.id === 'repeatMinutes') config.reminders.repeatMinutes = Number(t.value);
+    if (t.id === 'volume') { config.reminders.volume = Number(t.value); $('volumeText').textContent = t.value; }
+  });
+  document.querySelector('.config-stack').addEventListener('change', e => {
+    const t = e.target, d = t.dataset;
+    if (d.banner) readImage(t, v => { config.banners[d.banner] = v; renderBanners(); });
+    if (d.qr) readImage(t, v => { config.contact.qrs[d.qr].image = v; renderContacts(); });
+    if (t.id === 'storyUpload') readImage(t, v => { config.storyCover = v; $('storyCover').src = v; });
+    if (t.id === 'aboutUpload') readImage(t, v => { config.aboutImage = v; $('aboutImage').src = v; });
+  });
+  $('saveBtn').onclick = () => {
+    if (reading) return A.message('图片读取中，请稍后保存', 'warning');
+    if (!config.contact.phones.some(p => p.number)) return A.message('请至少填写一个客服电话', 'warning');
+    if (config.contact.phones.some(p => p.number && !SiteConfig.validPhone(p.number))) return A.message('请填写有效的客服电话', 'warning');
+    if (config.contact.qrs.some(q => !SiteConfig.imageSource(q.image))) return A.message('请上传客服二维码', 'warning');
+    if (!Number.isInteger(config.reminders.repeatMinutes) || config.reminders.repeatMinutes < 1) return A.message('重复提醒间隔请填写正整数分钟', 'warning');
+    config.announcement = config.announcement.trim(); config.serviceHours = config.serviceHours.trim();
+    try { SiteConfig.save(config); A.message('已保存'); } catch (e) { A.message('保存失败，请缩小图片后重试', 'error'); }
+  };
+  // 取消：放弃未保存的修改，恢复到上次保存的配置
+  $('cancelBtn').onclick = () => { config = SiteConfig.read(); if (!config.banners.length) config.banners = [PLACEHOLDER]; render(); A.message('已取消修改', 'info'); };
+  render();
+})();
+</script>
+</body>
+</html>

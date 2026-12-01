@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>加载中</title>
+<link rel="stylesheet" href="../../assets/components/euhory-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><style data-page-styles>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--xw-page);color:var(--xw-text);font-family:var(--van-base-font)}
+html body main.app{width:min(100%,390px);min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--xw-gradient-soft)!important}
+/* 品牌标识 + Vant 加载圈，居中略偏上 */
+.loading-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding-bottom:64px}
+.loading-mark{width:72px;height:84px;object-fit:contain}
+:root{--h5-status:0px!important;--h5-shell:48px!important}.h5-site-header{top:0!important}
+</style><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg"></head>
+<body data-h5-source-id="82"><header class="h5-site-header" data-h5-shell></header>
+
+<section class="h5-overlay" id="h5Account" data-h5-account-shell></section>
+<main class="app">
+  <section class="loading-stage" aria-live="polite" aria-label="页面加载中">
+    <img class="loading-mark" src="../../assets/brand/wang-mark.svg" alt="湘旺槟榔">
+    <div class="van-loading van-loading--circular" role="status"><span class="van-loading__spinner van-loading__spinner--circular"><svg class="van-loading__circular" viewBox="25 25 50 50"><circle cx="50" cy="50" r="20" fill="none"></circle></svg></span><span class="van-loading__text">加载中…</span></div>
+  </section>
+</main>
+
+<script src="../../assets/components/euhory-shell.js"></script><script src="../../assets/common.js"></script><script>(()=>{const next=new URLSearchParams(location.search).get('next')||'';if(!/^purchase\.html(?:\?.*)?$/.test(next))return;setTimeout(()=>location.replace(next),2000)})();</script></body></html>

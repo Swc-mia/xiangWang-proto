@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>品类管理 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle}
+    .category-name{font-weight:500}
+    .sort-input.ant-input{width:96px}
+    .row-actions{display:flex;gap:16px;white-space:nowrap}
+    .row-actions a{cursor:pointer}
+    .xw-admin .ant-form-item-extra{margin-top:4px;color:var(--xw-text-3);font-size:12px}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><h1 class="page-title">品类管理</h1><div class="page-extra"><button class="ant-btn ant-btn-primary ant-btn-round" id="addCategory" type="button">新增品类</button></div></div>
+    <section class="glass-card list-card">
+      <div class="filter-row inline">
+        <div class="filter-grid">
+          <select class="ant-input" id="catalogFilter" aria-label="品类状态"><option value="">全部状态</option><option value="enabled">已启用</option><option value="disabled">已停用</option></select>
+          <div class="filter-actions"><button class="ant-btn" id="resetBtn" type="button">重置</button><button class="ant-btn ant-btn-primary" id="searchBtn" type="button">查询</button></div>
+        </div>
+      </div>
+      <div class="scroll-body ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content">
+        <table style="table-layout:fixed"><colgroup><col><col style="width:160px"><col style="width:140px"><col style="width:140px"></colgroup>
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell">品类名称</th><th class="ant-table-cell">排序</th><th class="ant-table-cell">启用状态</th><th class="ant-table-cell">操作</th></tr></thead>
+          <tbody class="ant-table-tbody" id="catalogRows"></tbody>
+        </table>
+      </div></div></div></div><ul id="pager"></ul>
+    </section>
+  </main>
+</div>
+
+<div class="ant-modal-root" id="editModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:480px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="modalTitle">新增品类</div></div>
+  <form id="categoryForm" novalidate>
+    <div class="ant-modal-body"><div class="ant-form ant-form-vertical">
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="modalName">品类名称</label></div><input class="ant-input" id="modalName" maxlength="30" placeholder="请输入品类名称"></div>
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="modalSort">排序</label></div><input class="ant-input" id="modalSort" type="number" min="1" step="1" value="1"><div class="ant-form-item-extra">数值越小，展示越靠前</div></div>
+      <div class="ant-form-item"><div class="ant-form-item-label"><label for="modalStatus">状态</label></div><select class="ant-input" id="modalStatus"><option value="enabled">启用</option><option value="disabled">停用</option></select></div>
+    </div></div>
+    <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" type="submit">保存</button></div>
+  </form>
+</div></div></div></div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/product-categories.js"></script>
+<script>
+// 品类管理：排序直接在列表填写，失焦或回车保存；启用状态是单独的开关列，切换前二次确认；删除前检查品类下是否有商品
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt, escape = ProductCategories.escape;
+  let editingId = null;
+  const switchHtml = (on, attr, label) => `<button class="ant-switch${on ? ' ant-switch-checked' : ''}" ${attr} type="button" role="switch" aria-checked="${on}" aria-label="${label}"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>`;
+
+  function render() {
+    const filter = $('catalogFilter').value;
+    const rows = ProductCategories.list().filter(item => !filter || item.enabled === (filter === 'enabled'));
+    A.pager($('pager'), rows, page => {
+      $('catalogRows').innerHTML = page.map(item => `<tr class="ant-table-row"><td class="ant-table-cell"><span class="category-name">${escape(item.name)}</span></td>`
+        + `<td class="ant-table-cell"><input class="ant-input sort-input" type="number" min="1" step="1" value="${item.sort}" data-sort="${escape(item.id)}" aria-label="${escape(item.name)}排序"></td>`
+        + `<td class="ant-table-cell">${switchHtml(item.enabled, `data-toggle="${escape(item.id)}"`, item.enabled ? '已启用' : '已停用')}</td>`
+        + `<td class="ant-table-cell"><div class="row-actions"><a data-edit="${escape(item.id)}">编辑</a><a class="ant-btn-link danger" data-delete="${escape(item.id)}">删除</a></div></td></tr>`).join('')
+        || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="4">暂无品类</td></tr>';
+    });
+  }
+  function save(items) { try { ProductCategories.save(items); render(); return true; } catch (_) { A.message('保存失败，请检查浏览器存储后重试', 'error'); return false; } }
+  function openModal(id = null) {
+    editingId = id; const item = ProductCategories.list().find(x => x.id === id);
+    $('modalTitle').textContent = item ? '编辑品类' : '新增品类'; $('modalName').value = item?.name || '';
+    $('modalSort').value = item?.sort || Math.max(0, ...ProductCategories.list().map(x => x.sort)) + 1;
+    $('modalStatus').value = item?.enabled === false ? 'disabled' : 'enabled';
+    A.openModal('editModal'); $('modalName').focus();
+  }
+  $('categoryForm').onsubmit = event => {
+    event.preventDefault();
+    const name = $('modalName').value.trim(), sort = Number($('modalSort').value), items = ProductCategories.list();
+    if (!name) return A.message('请填写品类名称', 'warning');
+    if (!Number.isInteger(sort) || sort < 1) return A.message('排序请输入大于 0 的整数', 'warning');
+    if (items.some(x => x.id !== editingId && x.name === name)) return A.message('品类名称已存在', 'warning');
+    const item = { id: editingId || 'category-' + Date.now(), name, sort, enabled: $('modalStatus').value === 'enabled' };
+    const index = items.findIndex(x => x.id === editingId); if (index < 0) items.push(item); else items[index] = item;
+    if (save(items)) { A.closeModal('editModal'); A.message('品类已保存'); }
+  };
+  $('catalogRows').onclick = event => {
+    const el = event.target.closest('[data-edit],[data-toggle],[data-delete]'); if (!el) return;
+    if (el.dataset.edit) return openModal(el.dataset.edit);
+    const items = ProductCategories.list(), id = el.dataset.toggle || el.dataset.delete, item = items.find(x => x.id === id);
+    if (el.dataset.toggle) {
+      const next = !item.enabled;
+      A.confirm({ title: next ? '启用品类' : '停用品类', content: next ? '启用后「' + item.name + '」将在小程序商品分类中展示。' : '停用后「' + item.name + '」及其商品将不在小程序商品分类中展示。', okText: next ? '确认启用' : '确认停用', danger: !next, onOk: () => { item.enabled = next; if (save(items)) A.message(next ? '品类已启用' : '品类已停用'); } });
+      return;
+    }
+    if (ProductCategories.hasProducts(id)) return A.message('该品类下有商品，请先调整商品归属', 'warning');
+    A.confirm({ title: '删除品类', content: '确认删除「' + item.name + '」吗？删除后不可恢复。', okText: '确认删除', danger: true, onOk: () => { if (save(items.filter(x => x.id !== id))) A.message('品类已删除'); } });
+  };
+  $('catalogRows').addEventListener('change', event => {
+    const input = event.target.closest('[data-sort]'); if (!input) return;
+    const sort = Number(input.value), items = ProductCategories.list(), item = items.find(x => x.id === input.dataset.sort);
+    if (!Number.isInteger(sort) || sort < 1) { A.message('排序请输入大于 0 的整数', 'warning'); input.value = item.sort; return; }
+    if (sort === item.sort) return;
+    item.sort = sort; if (save(items)) A.message('排序已更新');
+  });
+  $('catalogRows').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.closest('[data-sort]')) event.target.blur(); });
+  $('addCategory').onclick = () => openModal();
+  $('catalogFilter').onchange = render; $('searchBtn').onclick = render;
+  $('resetBtn').onclick = () => { $('catalogFilter').value = ''; render(); };
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') A.closeModal('editModal'); });
+  render();
+})();
+</script>
+</body>
+</html>

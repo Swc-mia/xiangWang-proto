@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>订单 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .goods{display:flex;flex-direction:column;gap:8px}.goods-row{display:flex;align-items:center;gap:10px}.goods-row img{flex:none;width:40px;height:40px;object-fit:contain;border-radius:8px;background:#F2F2F2}
+    .goods-row b{font-weight:400}.goods-row small{display:block;color:var(--xw-text-3);font-size:12px}
+    .order-head td{padding:10px 16px!important;background:var(--xw-subtle);border-bottom:0!important;color:var(--xw-text-2);font-size:12px}.order-head .order-no{margin-right:16px;color:var(--xw-text);font-size:13px}.order-head .ant-tag{margin-left:12px}
+    .order-gap td{height:12px;padding:0!important;border:0!important}
+    .note-row td{padding:0 16px 12px!important}.buyer-note{padding:6px 10px;border-radius:8px;background:#FFF3E6;color:var(--ant-warning-color);font-size:12px}
+    .xw-admin .ant-table-tbody>tr.order-body>td{border-bottom:0;vertical-align:middle}
+    /* 每笔订单一个 tbody：悬停时订单头、内容、留言整组浅底高亮（间隔行除外） */
+    .xw-admin .ant-table-tbody.order-group:hover>tr:not(.order-gap):not(.order-head)>td{background:var(--ant-primary-1)}
+    .overtime{margin-left:6px}
+    /* 下单时间快捷选择、仅看超时：宽度随内容，和其他筛选同一行 */
+    .filter-grid>.date-quick,.filter-grid>.overtime-check{width:auto}
+    /* 筛选：常用的品类、下单时间、超时放一行，其他收进「更多筛选」 */
+    .filter-grid>#fCode{width:160px}
+    .more-panel[hidden]{display:none}
+    .xw-admin .more-toggle{padding:4px 4px;display:inline-flex;align-items:center;gap:4px}.more-toggle .anticon{font-size:12px;transition:transform .2s}.more-toggle[aria-expanded="true"] .anticon{transform:rotate(180deg)}
+    .type-bar .count{margin-left:4px;color:var(--xw-text-3);font-size:12px}
+    .date-quick{display:inline-flex}.date-quick .ant-radio-button-wrapper{height:32px;line-height:30px;cursor:pointer;user-select:none}
+    .date-quick .ant-radio-button-wrapper:first-child{border-radius:8px 0 0 8px}.date-quick .ant-radio-button-wrapper:last-child{border-radius:0 8px 8px 0}
+    .overtime-check{display:inline-flex;align-items:center;height:32px}
+    .tab-divider{flex:none;align-self:center;width:1px;height:14px;margin-left:28px;background:rgba(31,29,27,.18)}.tab-divider+.ant-tabs-tab{margin-left:28px!important}
+    .order-no{font-weight:500}.order-no .anticon{margin-left:4px;color:var(--xw-text-3);cursor:pointer}.order-no .anticon:hover{color:var(--ant-primary-color)}
+    .cell-sub{display:block;color:var(--xw-text-3);font-size:12px}
+    .actions{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:nowrap}
+    .type-bar{display:flex;align-items:center;gap:16px}
+    /* 新订单高亮：品牌浅底约 2 秒渐隐（刚录入、其他标签页新增、轮询到的新订单） */
+    @keyframes order-flash{0%,35%{background:var(--ant-primary-2)}100%{background:transparent}}
+    .xw-admin .ant-table-tbody.order-group.flash>tr:not(.order-gap)>td{animation:order-flash 2s ease-out}
+    .new-bar{display:flex;align-items:center;margin-bottom:16px;border-radius:12px}.new-bar .ant-alert-content{flex:1}.new-bar a{margin-left:8px}
+    .new-bar .ant-alert-close-icon{margin-left:8px;padding:0;border:0;background:none;color:var(--xw-text-3);cursor:pointer}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><h1 class="page-title">订单管理</h1><div class="page-extra"><a class="ant-btn ant-btn-primary ant-btn-round" href="order-create.html">录入订单</a></div></div>
+    <div class="ant-alert ant-alert-info ant-alert-with-icon new-bar" id="newBar" role="alert" hidden><span class="anticon ant-alert-icon" id="newIcon"></span><div class="ant-alert-content"><div class="ant-alert-message"><span id="newText"></span><a id="newTop">回到第一页查看</a></div></div><button class="ant-alert-close-icon" id="newClose" type="button" aria-label="关闭"></button></div>
+    <section class="glass-card list-card">
+      <div class="filter-row inline">
+        <div class="filter-grid">
+          <input class="ant-input" id="fCode" inputmode="numeric" maxlength="6" placeholder="取货码">
+          <div class="ant-picker ant-picker-range wide"><div class="ant-picker-input"><input type="date" id="fFrom" aria-label="下单开始日期"></div><div class="ant-picker-range-separator"><span class="ant-picker-separator">至</span></div><div class="ant-picker-input"><input type="date" id="fTo" aria-label="下单结束日期"></div></div>
+          <div class="ant-radio-group ant-radio-group-outline date-quick" id="dateQuick"><label class="ant-radio-button-wrapper" data-range="today"><span>今天</span></label><label class="ant-radio-button-wrapper" data-range="yesterday"><span>昨天</span></label><label class="ant-radio-button-wrapper" data-range="week"><span>近 7 天</span></label></div>
+          <label class="ant-checkbox-wrapper overtime-check" id="overtimeWrap"><span class="ant-checkbox"><input type="checkbox" class="ant-checkbox-input" id="fOvertime"><span class="ant-checkbox-inner"></span></span><span>仅看超时</span></label>
+          <div class="filter-actions"><button class="ant-btn" id="resetBtn" type="button">重置</button><button class="ant-btn ant-btn-primary" id="searchBtn" type="button">查询</button><button class="ant-btn ant-btn-link more-toggle" id="moreToggle" type="button" aria-expanded="false" aria-controls="morePanel"><span id="moreText">更多筛选</span><span id="moreIcon"></span></button></div>
+        </div>
+      </div>
+      <!-- 更多筛选：默认收起；收起时按钮显示已填的条件数 -->
+      <div class="filter-grid more-panel" id="morePanel" hidden>
+        <input class="ant-input" id="fNo" placeholder="订单编号">
+        <input class="ant-input" id="fPhone" placeholder="下单人 / 收货人 / 取货人手机号">
+        <input class="ant-input" id="fGoods" placeholder="商品名称">
+        <select class="ant-input" id="fCategory"><option value="">全部品类</option></select>
+        <input class="ant-input" id="fUser" placeholder="用户 ID">
+        <select class="ant-input" id="fSource"><option value="">全部来源</option><option value="mini">小程序</option><option value="admin">后台录入</option></select>
+      </div>
+      <div class="type-bar"><div class="ant-segmented" id="typeSeg"><div class="ant-segmented-group"></div></div></div>
+      <div class="ant-tabs ant-tabs-top" id="statusTabs"><div class="ant-tabs-nav" role="tablist"><div class="ant-tabs-nav-wrap"><div class="ant-tabs-nav-list"></div></div></div></div>
+      <div class="scroll-body ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content">
+        <table style="table-layout:fixed" id="orderTable"><colgroup><col><col style="width:96px"><col style="width:220px"><col style="width:100px"><col style="width:150px"><col style="width:130px"><col style="width:100px"></colgroup>
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell">商品</th><th class="ant-table-cell">配送方式</th><th class="ant-table-cell">收货 / 自提信息</th><th class="ant-table-cell num">金额</th><th class="ant-table-cell">订单状态</th><th class="ant-table-cell">退款</th><th class="ant-table-cell">操作</th></tr></thead>
+          <tbody class="ant-table-tbody"></tbody>
+        </table>
+      </div></div></div></div><ul id="pager"></ul>
+    </section>
+  </main>
+</div>
+
+<div class="ant-modal-root" id="shipModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:480px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title">订单发货</div></div>
+  <div class="ant-modal-body">
+    <div class="ant-form ant-form-vertical">
+      <div class="ant-form-item"><div class="ant-form-item-label"><label>发货商品</label></div><div id="shipItems" class="text-2"></div></div>
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">快递公司</label></div><select class="ant-input" id="shipCompany"><option>顺丰速运</option><option>中通快递</option><option>圆通速递</option><option>韵达快递</option><option>京东物流</option></select></div>
+      <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">快递单号</label></div><input class="ant-input" id="shipNo" maxlength="30" placeholder="请输入快递单号"></div>
+    </div>
+  </div>
+  <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" id="confirmShip" type="button">确认发货</button></div>
+</div></div></div></div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/order-samples.js"></script>
+<script>
+// 订单列表：按配送方式和状态筛选；退款不是状态，有退款的订单归入「有退款」；可直接发货、进详情登记退款
+(() => {
+  const $ = id => document.getElementById(id), O = XWOrders, A = XWAnt, esc = A.esc, money = O.money;
+  const CATEGORY = { hecheng: '和成天下', gouqi: '枸杞槟榔', kouweiwang: '口味王', xiangwang: '湘旺槟榔' };
+  const categoryOf = id => /hecheng/.test(id) ? 'hecheng' : /gouqi/.test(id) ? 'gouqi' : /kouweiwang/.test(id) ? 'kouweiwang' : 'xiangwang';
+  const TONE = { warn: 'warn', brand: 'brand', muted: 'muted' };
+  let type = '', status = '', refundOnly = false, shipping = null;
+  // 超时：规则同工作台，已付款且 配送中超过外卖时长（分钟）、待自提超过自提时长（小时）、待发货超过快递时长（小时），从付款时间算到当前
+  const t = Delivery.read().timeouts, ms = s => new Date(s.replace(' ', 'T')).getTime();
+  // 原型按演示时间（XWOrders.clock，2026-11-30 15:40）判断超时（示例订单都在这天），正式环境用服务器当前时间
+  const NOW = new Date(XWOrders.clock().replace(' ', 'T') + ':00').getTime(); // 演示时钟与订单数据一致（XWOrders.clock），正式环境用服务器当前时间
+  const ref = o => o.source === 'admin' ? Date.now() : NOW;
+  const overtime = o => o.paidAt && ({ delivering: t.takeaway * 6e4, ready: t.pickup * 36e5, paid: t.express * 36e5 }[o.status] || Infinity) < ref(o) - ms(o.paidAt);
+  // 按下单时间倒序。原型示例订单固定在 2026-11-30 下午，后台录入用的是电脑当前时间、可能早于示例，所以录入的订单统一排在示例前面；正式环境直接按下单时间倒序
+  const sortKey = o => (o.source === 'admin' ? '1' : '0') + o.createdAt;
+  // 下单时间快捷选择：原型数据截止 2026-11-30，「今天」固定按这天算
+  const TODAY = '2026-11-30', day = n => new Date(Date.parse(TODAY + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  const RANGES = { today: [TODAY + ' 00:00', TODAY + ' 23:59'], yesterday: [day(1) + ' 00:00', day(1) + ' 23:59'], week: [day(6) + ' 00:00', TODAY + ' 23:59'] };
+  const setQuick = key => document.querySelectorAll('#dateQuick [data-range]').forEach(b => b.classList.toggle('ant-radio-button-wrapper-checked', b.dataset.range === key));
+  const setOvertime = on => { $('fOvertime').checked = on; $('overtimeWrap').classList.toggle('ant-checkbox-wrapper-checked', on); $('fOvertime').parentElement.classList.toggle('ant-checkbox-checked', on); };
+  $('fCategory').innerHTML += Object.entries(CATEGORY).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+
+  // 地址栏参数：?userId= 按用户筛选（&refund=1 只看有退款）；?overtime=1 仅看超时（工作台「超时订单」进来）；?type=&status= / ?view= 查看器视图
+  const q = new URLSearchParams(location.search);
+  if (q.get('userId')) $('fUser').value = q.get('userId');
+  // 更多筛选：默认收起；地址栏带了里面的条件（如从用户详情带 userId）时展开；收起时显示已填条件数，如「更多筛选 (1)」
+  const MORE = ['fNo', 'fPhone', 'fGoods', 'fCategory', 'fUser', 'fSource'];
+  $('moreIcon').outerHTML = A.icon('down');
+  const setMore = open => { $('morePanel').hidden = !open; $('moreToggle').setAttribute('aria-expanded', String(open)); renderMoreText(); };
+  const renderMoreText = () => { const n = MORE.filter(id => $(id).value.trim()).length; $('moreText').textContent = !$('morePanel').hidden ? '收起' : n ? `更多筛选 (${n})` : '更多筛选'; };
+  $('moreToggle').onclick = () => setMore($('morePanel').hidden);
+  MORE.forEach(id => { $(id).addEventListener('input', renderMoreText); $(id).addEventListener('change', renderMoreText); });
+  setMore(MORE.some(id => $(id).value.trim()));
+  if (q.get('refund')) refundOnly = true;
+  if (q.get('overtime') === '1') setOvertime(true);
+  // 配送类型记住上次的选择；地址栏带参数进来时以参数为准，重置时清掉
+  const TYPE_KEY = 'xw-order-list-type', remember = v => { try { v ? localStorage.setItem(TYPE_KEY, v) : localStorage.removeItem(TYPE_KEY); } catch (e) {} };
+  if (O.TYPES[q.get('type') || q.get('view')]) type = q.get('type') || q.get('view');
+  else if (!location.search && O.TYPES[localStorage.getItem(TYPE_KEY)]) type = localStorage.getItem(TYPE_KEY);
+  if (q.get('status')) status = q.get('status');
+  if (q.get('view') === 'refunded') refundOnly = true;
+
+  function filtered(ignoreTab) {
+    const code = $('fCode').value.trim(), no = $('fNo').value.trim(), phone = $('fPhone').value.trim(), goods = $('fGoods').value.trim(), cat = $('fCategory').value, uid = $('fUser').value.trim(), src = $('fSource').value, from = $('fFrom').value, to = $('fTo').value, overOnly = $('fOvertime').checked;
+    // 取货码：自提单的取货码包含输入内容
+    return O.list().filter(o => (!code || (o.pickup && String(o.pickup.code || '').includes(code))) && (!type || o.type === type) && (!no || o.no.includes(no)) && (!uid || o.user.id.includes(uid)) && (!src || (o.source || 'mini') === src)
+      && (!phone || [o.user.phone, o.receiver && o.receiver.phone, o.pickup && o.pickup.phone].some(v => (v || '').includes(phone)))
+      && (!goods || o.items.some(i => i.name.includes(goods))) && (!cat || o.items.some(i => categoryOf(i.id) === cat))
+      && (!from || o.createdAt >= from) && (!to || o.createdAt <= to) && (!overOnly || overtime(o))
+      && (ignoreTab || (refundOnly ? O.refunded(o) > 0 : (!status || o.status === status))));
+  }
+  function renderTabs() {
+    // 类型后面的待处理单数（按全部订单算，不受筛选影响）：外卖 = 配送中，自提 = 待自提，快递 = 待发货；为 0 不显示
+    const PENDING = { takeaway: ['delivering'], pickup: ['ready'], express: ['paid'] }, all = O.list();
+    const todo = k => all.filter(o => (!k || o.type === k) && (PENDING[o.type] || []).includes(o.status)).length;
+    $('typeSeg').firstElementChild.innerHTML = [['', '全部'], ...Object.entries(O.TYPES)].map(([k, v]) => { const n = todo(k); return `<label class="ant-segmented-item${type === k ? ' ant-segmented-item-selected' : ''}" data-type="${k}"><div class="ant-segmented-item-label">${v}${n ? `<span class="count">${n}</span>` : ''}</div></label>`; }).join('');
+    const scoped = filtered(true), keys = type ? O.TABS[type] : ['all', 'pending', 'delivering', 'ready', 'paid', 'shipped', 'completed', 'canceled'];
+    if (status && !keys.includes(status)) status = '';
+    const tab = (on, attr, label, n) => `<div class="ant-tabs-tab${on ? ' ant-tabs-tab-active' : ''}" ${attr}><div class="ant-tabs-tab-btn" role="tab">${label}${n !== undefined ? `<span class="count">${n}</span>` : ''}</div></div>`;
+    $('statusTabs').querySelector('.ant-tabs-nav-list').innerHTML = keys.map(k => { const v = k === 'all' ? '' : k; return tab(!refundOnly && status === v, `data-status="${v}"`, k === 'all' ? '全部' : O.STATUS[k], ['delivering', 'ready', 'paid'].includes(k) ? scoped.filter(o => o.status === k).length : undefined); }).join('')
+      + '<div class="tab-divider"></div>' + tab(refundOnly, 'data-refund="1"', '有退款', scoped.filter(o => O.refunded(o) > 0).length) + '<div class="ant-tabs-ink-bar ant-tabs-ink-bar-animated"></div>';
+    A.inkBar($('statusTabs'));
+  }
+  function receiver(o) {
+    if (o.type === 'store') return `<span>到店购买</span><span class="cell-sub">${esc(o.payMethod || '')}</span>`;
+    if (o.type === 'pickup') return `<span>到店自提</span><span class="cell-sub">预留电话 ${esc(o.pickup.phone) || '—'}</span>${o.pickup.code && o.status === 'ready' ? `<span class="cell-sub">取货码 ${o.pickup.code}</span>` : ''}`;
+    const r = o.receiver || {};
+    if (!r.name && !r.phone && !r.address) return '<span class="muted">未填收货信息</span>';
+    return `<span>${esc(r.name || '')}　${esc(r.phone || '')}</span><span class="cell-sub">${esc(r.address || '')}</span>`;
+  }
+  // 重新渲染时保持当前页码和每页条数；flash 为需要高亮的订单号
+  function renderRows(keepPage, flash) {
+    const list = filtered().sort((a, b) => (sortKey(a) < sortKey(b)) - (sortKey(a) > sortKey(b)));
+    const pageNow = Number($('pager').querySelector('.ant-pagination-item-active')?.dataset.p || 1), size = Number($('pager').querySelector('select')?.value || 10);
+    A.pager($('pager'), list, page => {
+      const table = $('orderTable');
+      table.querySelectorAll('tbody').forEach(b => b.remove());
+      table.insertAdjacentHTML('beforeend', page.map(o => {
+        // 操作直接放在列表：查看详情在最前；快递待发货可发货，自提待自提可核销，外卖配送中可确认送达；已付款且有可退金额可登记退款
+        const acts = [`<a href="order-detail.html?orderNo=${o.no}">查看详情</a>`];
+        if (o.type === 'express' && o.status === 'paid') acts.push(`<a data-ship="${o.no}">发货</a>`);
+        if (o.type === 'pickup' && o.status === 'ready') acts.push(`<a data-verify="${o.no}">核销取货码</a>`);
+        if (o.type === 'takeaway' && o.status === 'delivering') acts.push(`<a data-arrive="${o.no}">确认送达</a>`);
+        if (o.paidAt && O.refundable(o) > 0) acts.push(`<a href="order-detail.html?orderNo=${o.no}&refund=1">登记退款</a>`);
+        // 每笔订单一个 tbody：间隔 → 订单头（订单号、下单时间、来源）→ 订单内容 → 买家留言（有才显示）
+        return `<tbody class="ant-table-tbody order-group${flash && flash.includes(o.no) ? ' flash' : ''}" data-no="${o.no}"><tr class="order-gap"><td colspan="7"></td></tr><tr class="order-head"><td class="ant-table-cell" colspan="7"><span class="order-no">订单号：${o.no}<span data-copy="${o.no}" title="复制订单号">${A.icon('copy')}</span></span>下单时间：${o.createdAt}${o.type !== 'store' && o.source === 'admin' ? '<span class="ant-tag ant-tag-blue">后台录入</span>' : ''}</td></tr>`
+          + `<tr class="order-body"><td class="ant-table-cell"><div class="goods">${o.items.map(i => `<div class="goods-row"><img src="../../assets/brand/${i.image}" alt=""><div><b>${esc(i.name)}</b><small>${money(i.price)} × ${i.qty}</small></div></div>`).join('')}</div></td>`
+          + `<td class="ant-table-cell"><span class="ant-tag">${O.TYPES[o.type]}</span></td><td class="ant-table-cell">${receiver(o)}</td>`
+          + `<td class="ant-table-cell num">${money(o.total)}<span class="cell-sub">${o.paidAt ? '实付' : '应付'}</span></td>`
+          + `<td class="ant-table-cell"><span class="status-cell"><span class="status-dot ${TONE[O.TONE[o.status]]}">${O.STATUS[o.status]}</span>${overtime(o) ? '<span class="ant-tag ant-tag-red overtime">超时</span>' : ''}</span></td>`
+          + `<td class="ant-table-cell">${O.refunded(o) ? `<span class="ant-tag ant-tag-magenta">${O.refundLabel(o)}</span>` : '<span class="muted">—</span>'}</td>`
+          + `<td class="ant-table-cell"><div class="actions">${acts.join('')}</div></td></tr>`
+          + (o.buyerNote ? `<tr class="note-row"><td class="ant-table-cell" colspan="7"><div class="buyer-note">买家留言：${esc(o.buyerNote)}</div></td></tr>` : '') + '</tbody>';
+      }).join('') || '<tbody class="ant-table-tbody"><tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="7">没有符合条件的订单</td></tr></tbody>');
+    }, size);
+    // pager 每次从第 1 页开始，自动刷新时翻回原来的页（页数变少时停在最后一页）
+    const target = keepPage && $('pager').querySelector(`[data-p="${Math.min(pageNow, Math.max(1, Math.ceil(list.length / size)))}"]:not(.ant-pagination-prev):not(.ant-pagination-next)`);
+    if (target && pageNow > 1) target.click();
+  }
+  const render = () => { renderTabs(); renderRows(); };
+  $('typeSeg').onclick = e => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; remember(type); status = ''; refundOnly = false; render(); } };
+  $('statusTabs').onclick = e => { const t = e.target.closest('.ant-tabs-tab'); if (!t) return; refundOnly = !!t.dataset.refund; status = refundOnly ? '' : t.dataset.status; render(); };
+  $('searchBtn').onclick = render;
+  $('resetBtn').onclick = () => { ['fCode', 'fNo', 'fPhone', 'fGoods', 'fCategory', 'fUser', 'fSource', 'fFrom', 'fTo'].forEach(id => $(id).value = ''); setQuick(''); setOvertime(false); type = ''; remember(''); status = ''; refundOnly = false; renderMoreText(); render(); };
+  ['fCode', 'fNo', 'fPhone', 'fGoods', 'fUser'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') render(); }));
+  // 快捷日期：填好起止日期并查询；手动改日期取消高亮。仅看超时：勾选即查询
+  $('dateQuick').onclick = e => { const b = e.target.closest('[data-range]'); if (!b) return; [$('fFrom').value, $('fTo').value] = RANGES[b.dataset.range]; setQuick(b.dataset.range); render(); };
+  ['fFrom', 'fTo'].forEach(id => $(id).addEventListener('input', () => setQuick('')));
+  $('fOvertime').onchange = () => { setOvertime($('fOvertime').checked); render(); };
+  // 复制订单号、发货、核销、确认送达（核销、送达二次确认，规则同订单详情）
+  $('orderTable').onclick = e => {
+    const c = e.target.closest('[data-copy]'), s = e.target.closest('[data-ship]'), v = e.target.closest('[data-verify]'), d = e.target.closest('[data-arrive]');
+    if (v) {
+      const o = O.get(v.dataset.verify), left = i => i.qty - O.refundedQty(o, i.name), handOver = o.items.filter(i => left(i) > 0).map(i => i.name + ' ×' + left(i)).join('、');
+      A.confirm({ title: '核销取货码', content: '取货码 ' + o.pickup.code + '，确认顾客已到店取货？核销后订单完成。' + (handOver ? '交给顾客：' + handOver : ''), okText: '确认核销', onOk: () => { O.update(o.no, { status: 'completed', completedAt: O.now() }, { operator: 'admin', action: '核销取货码', detail: '取货码 ' + o.pickup.code }); A.message('已核销，订单完成'); render(); } });
+    }
+    if (d) A.confirm({ title: '确认送达', content: '确认商品已送达顾客？确认后订单完成。', okText: '确认送达', onOk: () => { O.update(d.dataset.arrive, { status: 'completed', completedAt: O.now() }, { operator: 'admin', action: '确认送达' }); A.message('已确认送达，订单完成'); render(); } });
+    if (c) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy); A.message('订单号已复制'); }
+    if (s) {
+      shipping = O.get(s.dataset.ship);
+      const left = i => i.qty - O.refundedQty(shipping, i.name);
+      $('shipItems').innerHTML = shipping.items.map(i => `<div${left(i) > 0 ? '' : ' style="text-decoration:line-through"'}>${esc(i.name)} ×${Math.max(0, left(i))}${O.refundedQty(shipping, i.name) ? '（已退 ' + O.refundedQty(shipping, i.name) + ' 件）' : ''}</div>`).join('');
+      $('shipNo').value = ''; A.openModal('shipModal');
+    }
+  };
+  $('confirmShip').onclick = () => {
+    const no = $('shipNo').value.trim(); if (!no) return A.message('请输入快递单号', 'warning');
+    O.update(shipping.no, { status: 'shipped', logistics: { company: $('shipCompany').value, no, shippedAt: O.now() } }, { operator: 'admin', action: '订单发货', detail: $('shipCompany').value + ' ' + no });
+    A.closeModal('shipModal'); A.message('已发货'); render();
+  };
+  window.addEventListener('resize', () => A.inkBar($('statusTabs')));
+  // 自动刷新：其他标签页录入订单、改订单状态时 localStorage 会变（storage 事件），另每 30 秒刷新一次（模拟正式环境的轮询 / 推送）；
+  // 保持当前筛选和页码；订单数变多时顶部提示「有 N 笔新订单」并高亮新订单
+  $('newIcon').outerHTML = A.icon('info-circle').replace('class="anticon', 'class="anticon ant-alert-icon'); $('newClose').innerHTML = A.icon('close');
+  let known = new Set(O.list().map(o => o.no));
+  function refresh() {
+    const all = O.list(), fresh = all.filter(o => !known.has(o.no)).map(o => o.no);
+    known = new Set(all.map(o => o.no));
+    renderTabs(); renderRows(true, fresh);
+    if (!fresh.length) return;
+    $('newText').textContent = `有 ${fresh.length} 笔新订单`; $('newBar').hidden = false;
+    A.message(`有 ${fresh.length} 笔新订单`, 'info');
+  }
+  window.addEventListener('storage', e => { if (['xw-orders-created-v1', 'xw-orders-patches-v2'].includes(e.key) || e.key === null) refresh(); });
+  setInterval(refresh, 30000);
+  $('newClose').onclick = () => { $('newBar').hidden = true; };
+  // 回到第一页：保留筛选，只翻回第 1 页
+  $('newTop').onclick = () => { $('newBar').hidden = true; $('pager').querySelector('[data-p="1"]:not(.ant-pagination-prev)')?.click(); };
+  // 录入订单提交后带 ?created=订单号 回来：新订单排最前，整组高亮并提示
+  const created = q.get('created');
+  renderTabs(); renderRows(false, created ? [created] : []);
+  if (created && O.get(created)) A.message('订单已录入');
+  // 查看器加载时会自动执行第一个状态；地址栏带了筛选参数或恢复了上次的配送类型时跳过这一次，避免被重置掉
+  let boot = !!location.search || !!type;
+  if (typeof registerStates === 'function') registerStates({ '列表': { '全部订单': () => { if (boot) { boot = false; return; } $('resetBtn').click(); }, '外卖': () => { type = 'takeaway'; status = ''; refundOnly = false; render(); }, '自提': () => { type = 'pickup'; status = ''; refundOnly = false; render(); }, '快递待发货': () => { type = 'express'; status = 'paid'; refundOnly = false; render(); }, '有退款': () => { type = ''; status = ''; refundOnly = true; render(); } } });
+})();
+</script>
+</body>
+</html>

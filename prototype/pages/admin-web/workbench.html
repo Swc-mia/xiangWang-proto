@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>工作台 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 语音提醒开启后按钮变为品牌浅底 */
+    .voice-btn.on,.voice-btn.on:hover,.voice-btn.on:focus{border-color:var(--ant-primary-color);background:var(--ant-primary-2);color:var(--ant-primary-color)}
+    .paused-bar{margin-bottom:20px;border-radius:12px}.paused-bar a{margin-left:8px}
+    .block-title{margin:0 0 12px;font-size:16px;line-height:24px;font-weight:500;color:var(--xw-text)}
+    /* 待办：可点击的统计卡 */
+    .todo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+    .todo{display:block;color:var(--xw-text);transition:box-shadow .2s,transform .2s}.xw-admin a.todo{color:var(--xw-text)}
+    .todo:hover{box-shadow:0 10px 28px rgba(129,24,57,.12);transform:translateY(-1px)}
+    .todo .value small{margin-left:4px;color:var(--xw-text-2);font-size:14px;font-weight:400}
+    .todo.alert .value{color:var(--ant-error-color)}.todo.warn .value{color:var(--ant-warning-color)}
+    .xw-admin .ant-card-extra a{font-size:14px}
+    .latest-card .ant-card-body{padding-top:16px}
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle;padding:12px 16px}
+    .goods-text{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--xw-text-2);font-size:12px}
+    .overtime{margin-left:6px}
+    /* 新订单：顶部提示 + 行高亮（品牌浅底约 2 秒渐隐） */
+    @keyframes order-flash{0%,35%{background:var(--ant-primary-2)}100%{background:transparent}}
+    .xw-admin .ant-table-tbody>tr.flash>td{animation:order-flash 2s ease-out}
+    .new-bar{display:flex;align-items:center;margin-bottom:20px;border-radius:12px}.new-bar .ant-alert-content{flex:1}.new-bar a{margin-left:8px}
+    .new-bar .ant-alert-close-icon{margin-left:8px;padding:0;border:0;background:none;color:var(--xw-text-3);cursor:pointer}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head"><h1 class="page-title">工作台</h1><div class="page-extra">
+      <button class="ant-btn ant-btn-round voice-btn" id="voiceBtn" type="button"><span>开启语音提醒</span></button>
+    </div></div>
+    <div class="ant-alert ant-alert-error ant-alert-with-icon paused-bar" id="pausedBar" hidden><span class="anticon ant-alert-icon" id="pausedIcon"></span><div class="ant-alert-content"><div class="ant-alert-message">门店已暂停接单，小程序暂时不能下单。<a href="shipping-config.html">去配送配置恢复</a></div></div></div>
+    <div class="ant-alert ant-alert-info ant-alert-with-icon new-bar" id="newBar" role="alert" hidden><span class="anticon ant-alert-icon" id="newIcon"></span><div class="ant-alert-content"><div class="ant-alert-message"><span id="newText"></span><a href="order-list.html">查看全部订单</a></div></div><button class="ant-alert-close-icon" id="newClose" type="button" aria-label="关闭"></button></div>
+    <div class="stack">
+      <section><h2 class="block-title">待办</h2><div class="todo-grid" id="todos"></div></section>
+      <div class="ant-card latest-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">待办订单</div><div class="ant-card-extra"><a href="order-list.html">全部订单</a></div></div></div><div class="ant-card-body">
+          <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:fixed">
+            <thead class="ant-table-thead"><tr><th class="ant-table-cell" style="width:120px">付款时间</th><th class="ant-table-cell" style="width:80px">配送</th><th class="ant-table-cell">商品</th><th class="ant-table-cell num" style="width:90px">金额</th><th class="ant-table-cell" style="width:150px">状态</th><th class="ant-table-cell" style="width:90px">操作</th></tr></thead><tbody class="ant-table-tbody" id="latest"></tbody>
+          </table></div></div></div></div>
+        </div></div>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/order-samples.js"></script>
+<script>
+// 工作台：打开就知道现在该干什么——待办（含超时订单）、待办订单；右上角语音提醒；暂停接单时顶部提示（开关在配送配置）
+(() => {
+  const $ = id => document.getElementById(id), O = XWOrders, money = O.money, PAUSE = 'xw-store-paused', W = XWAnt, esc = W.esc;
+  $('voiceBtn').insertAdjacentHTML('afterbegin', W.icon('sound')); $('pausedIcon').outerHTML = W.icon('exclamation-circle').replace('class="anticon', 'class="anticon ant-alert-icon');
+  // 超时：时长取配送配置（外卖付款后 N 分钟未送达、自提 N 小时未取货、快递 N 小时未发货）
+  const t = Delivery.read().timeouts, ms = s => new Date(s.replace(' ', 'T')).getTime();
+  // 原型按演示时间（XWOrders.clock，2026-11-30 15:40）判断超时（示例订单都在这天），正式环境用服务器当前时间
+  const NOW = new Date(XWOrders.clock().replace(' ', 'T') + ':00').getTime(); // 演示时钟与订单数据一致（XWOrders.clock），正式环境用服务器当前时间
+  const ref = o => o.source === 'admin' ? Date.now() : NOW;
+  const overtime = o => o.paidAt && ({ delivering: t.takeaway * 6e4, ready: t.pickup * 36e5, paid: t.express * 36e5 }[o.status] || Infinity) < ref(o) - ms(o.paidAt);
+  // 待办订单：配送中、待自提、待发货（不含待付款、待收货、已完成、已取消）；超时的排最前，其余按付款时间倒序。
+  // 原型示例订单固定在 2026-11-30 下午，后台录入用的是电脑当前时间、可能早于示例，所以录入的订单统一排在示例前面；正式环境直接按付款时间倒序
+  const TODO = ['delivering', 'ready', 'paid'];
+  const sortKey = o => (overtime(o) ? '1' : '0') + (o.source === 'admin' ? '1' : '0') + o.paidAt;
+  // flash：需要高亮的新订单号
+  function render(flash) {
+    const orders = O.list(), count = s => orders.filter(o => o.status === s).length, over = orders.filter(overtime).length;
+    $('todos').innerHTML = [
+      ['待发货', count('paid'), '单', 'order-list.html?type=express&status=paid', ''],
+      ['待自提', count('ready'), '单', 'order-list.html?type=pickup&status=ready', ''],
+      ['配送中', count('delivering'), '单', 'order-list.html?type=takeaway&status=delivering', ''],
+      ['超时订单', over, '单', 'order-list.html?overtime=1', over ? 'alert' : ''],
+      // 库存预警：商品数据只在商品列表页内，工作台拿不到，数量暂写死（与商品列表「库存 ≤ 预警值」当前结果一致：3 款）
+      ['库存预警', 3, '款', 'product-list.html?stock=low', 'warn']
+    ].map(([label, n, unit, href, cls]) => `<a class="glass-card stat-card todo ${cls}" href="${href}"><div class="label">${label}</div><div class="value">${n}<small>${unit}</small></div></a>`).join('');
+    const todo = orders.filter(o => TODO.includes(o.status)).sort((a, b) => (sortKey(a) < sortKey(b)) - (sortKey(a) > sortKey(b))).slice(0, 10);
+    $('latest').innerHTML = todo.map(o => {
+      const act = o.status === 'paid' ? '去发货' : o.status === 'ready' ? '去核销' : '确认送达', cls = 'brand';
+      return `<tr class="ant-table-row${flash && flash.includes(o.no) ? ' flash' : ''}"><td class="ant-table-cell">${(o.paidAt || o.createdAt).slice(5)}</td><td class="ant-table-cell"><span class="ant-tag">${O.TYPES[o.type]}</span></td><td class="ant-table-cell"><span class="goods-text" title="${o.items.map(i => esc(i.name) + ' ×' + i.qty).join('、')}">${o.items.map(i => esc(i.name) + ' ×' + i.qty).join('、')}</span></td><td class="ant-table-cell num">${money(o.total)}</td><td class="ant-table-cell"><span class="status-cell"><span class="status-dot ${cls}">${O.STATUS[o.status]}</span>${overtime(o) ? '<span class="ant-tag ant-tag-red overtime">超时</span>' : ''}</span></td><td class="ant-table-cell"><a href="order-detail.html?orderNo=${o.no}">${act}</a></td></tr>`;
+    }).join('') || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="6">暂无待办订单</td></tr>';
+    const paused = localStorage.getItem(PAUSE) === '1';
+    $('pausedBar').hidden = !paused;
+  }
+  // 语音提醒：浏览器要求先点一次才能出声；正式环境收到新订单 / 超时推送时播报（规则见页面说明）
+  let voice = false;
+  $('voiceBtn').onclick = () => {
+    voice = !voice;
+    $('voiceBtn').classList.toggle('on', voice); $('voiceBtn').querySelector('span:not(.anticon)').textContent = voice ? '语音提醒已开启' : '开启语音提醒';
+    if (voice && 'speechSynthesis' in window) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('语音提醒已开启'), { lang: 'zh-CN' }));
+    W.message(voice ? '语音提醒已开启，请保持本页面打开' : '语音提醒已关闭', voice ? 'success' : 'info');
+  };
+  // 自动刷新：其他标签页录入订单、改订单状态时 localStorage 会变（storage 事件），另每 30 秒刷新一次（模拟正式环境的轮询 / 推送）；
+  // 刷新待办数字和待办订单（新订单是待办时会出现在列表里），订单数变多时顶部提示「有 N 笔新订单」并高亮新订单行
+  $('newIcon').outerHTML = W.icon('info-circle').replace('class="anticon', 'class="anticon ant-alert-icon'); $('newClose').innerHTML = W.icon('close');
+  let known = new Set(O.list().map(o => o.no));
+  function refresh() {
+    const all = O.list(), fresh = all.filter(o => !known.has(o.no)).map(o => o.no);
+    known = new Set(all.map(o => o.no));
+    render(fresh);
+    if (!fresh.length) return;
+    $('newText').textContent = `有 ${fresh.length} 笔新订单`; $('newBar').hidden = false;
+    W.message(`有 ${fresh.length} 笔新订单`, 'info');
+    if (voice && 'speechSynthesis' in window) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(`有 ${fresh.length} 笔新订单`), { lang: 'zh-CN' }));
+  }
+  window.addEventListener('storage', e => { if (['xw-orders-created-v1', 'xw-orders-patches-v2', PAUSE].includes(e.key) || e.key === null) refresh(); });
+  setInterval(refresh, 30000);
+  $('newClose').onclick = () => { $('newBar').hidden = true; };
+  render();
+})();
+</script>
+</body>
+</html>

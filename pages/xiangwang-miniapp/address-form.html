@@ -1,0 +1,155 @@
+<!doctype html><html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>新增收货地址</title>
+<script src="../../assets/domestic-address.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/location-picker.js"></script><link rel="stylesheet" href="../../assets/location-picker.css"><script src="../../assets/components/miniapp-shell.js"></script><script src="../../assets/common.js"></script>
+<link rel="stylesheet" href="../../assets/components/miniapp-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+<style data-page-styles>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button,input{font:inherit;color:inherit}button{cursor:pointer}
+.address-form-page{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.address-form-page .van-cell-group--inset{margin-top:12px}
+/* 表单：标题 17，输入 14 */
+.form-group{--van-field-label-width:88px}
+.form-group .van-field__value{flex:1;min-width:0;max-width:none;text-align:left}
+.form-group .van-field__control{font-size:var(--xw-font-aux)}
+.region-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0;padding:0;border:0;background:none;color:var(--van-field-placeholder-text-color);font-size:var(--xw-font-aux);line-height:inherit;text-align:left}
+.region-trigger>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.region-trigger .van-icon{flex:none;color:var(--xw-text-3);font-size:16px}
+.region-trigger.has-value,#poiTrigger.has-value #poiValue{color:var(--xw-text)}
+/* 默认地址开关：脚本用 .on 切换 */
+.van-switch{margin:0;padding:0;border:0;vertical-align:middle}
+.van-switch.on{background:var(--van-switch-on-background)}
+.van-switch.on .van-switch__node{transform:translate(calc(var(--van-switch-width) - var(--van-switch-node-size) - 4px))}
+/* 底部保存 */
+.address-form-bar{position:fixed;z-index:100;left:50%;bottom:0;width:min(100%,390px);padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--xw-border);background:var(--xw-surface);transform:translateX(-50%)}
+/* 模拟微信选点弹层 */
+.poi-sheet{height:72dvh}
+.poi-search{padding:0 16px 8px}.poi-search .van-search__content{background:var(--xw-cream)}
+.poi-search .van-field{--van-cell-font-size:14px;padding:0 12px 0 0;background:transparent}.poi-search .van-field__left-icon{display:flex;align-items:center;margin-right:6px;color:var(--xw-text-3);font-size:16px}.poi-search .van-field__value{flex:1;max-width:none}
+.poi-map{display:grid;place-items:center;height:120px;margin:0 16px 4px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--xw-cream) 0 12px,var(--xw-page) 12px 24px);color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.poi-item{display:block;width:100%;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--xw-border);background:none;text-align:left}
+.poi-item b{display:block;color:var(--xw-text);font-size:var(--xw-font-aux);font-weight:600;line-height:20px}.poi-item small{display:block;margin-top:2px;color:var(--xw-text-2);font-size:var(--xw-font-note);line-height:18px}.poi-item.on b{color:var(--xw-primary)}
+/* 省市区选择（备用，字段当前隐藏） */
+.region-picker-labels{display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:6px;color:var(--xw-text-2);font-size:var(--xw-font-note);text-align:center}
+.region-picker{position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:220px}
+.region-picker:before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:8px;background:var(--xw-cream);pointer-events:none}
+.region-column{position:relative;height:220px;padding:88px 0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}.region-column::-webkit-scrollbar{display:none}
+.region-option{display:block;width:100%;height:44px;border:0;background:transparent;color:var(--xw-text-2);font-size:var(--xw-font-aux);scroll-snap-align:center}.region-option.on{color:var(--xw-text);font-weight:600}
+</style></head><body><header class="h5-site-header" data-h5-shell></header>
+<section class="h5-overlay" id="h5Account" data-h5-account-shell></section>
+<main class="xw-page address-form-page"><header class="van-nav-bar xw-nav-bar xw-nav-bar--sticky"><div class="van-nav-bar__content"><button class="back xw-back" id="back" type="button" aria-label="返回上一页"><i class="van-icon van-icon-arrow-left" aria-hidden="true"></i></button><h1 class="van-nav-bar__title" id="title">新增收货地址</h1></div></header>
+<section class="van-cell-group van-cell-group--inset form-group">
+<label class="van-cell van-cell--center van-field"><span class="van-cell__title van-field__label van-field__label--required">收货人</span><span class="van-cell__value van-field__value"><span class="van-field__body"><input class="van-field__control" id="nameInput" maxlength="20" placeholder="请输入收货人姓名"></span></span></label>
+<label class="van-cell van-cell--center van-field"><span class="van-cell__title van-field__label van-field__label--required">手机号</span><span class="van-cell__value van-field__value"><span class="van-field__body"><input class="van-field__control" id="phoneInput" inputmode="numeric" maxlength="11" placeholder="请输入手机号"></span></span></label>
+<div class="van-cell van-cell--center van-field"><span class="van-cell__title van-field__label van-field__label--required">收货地址</span><span class="van-cell__value van-field__value"><button type="button" class="region-trigger" id="poiTrigger"><span id="poiValue">点击选择小区、写字楼或街道</span><i class="van-icon van-icon-arrow" aria-hidden="true"></i></button></span></div>
+<label class="van-cell van-cell--center van-field"><span class="van-cell__title van-field__label van-field__label--required">门牌号</span><span class="van-cell__value van-field__value"><span class="van-field__body"><input class="van-field__control" id="doorInput" maxlength="30" placeholder="楼栋、单元、门牌号，如 2栋1202"></span></span></label>
+</section>
+<section hidden><div class="van-cell van-cell--center van-field"><span class="van-cell__title van-field__label van-field__label--required">省市区</span><span class="van-cell__value van-field__value"><button type="button" class="region-trigger" id="regionTrigger"><span id="regionValue">请选择省市区</span><i class="van-icon van-icon-arrow" aria-hidden="true"></i></button><input type="hidden" id="regionInput" value=""></span></div>
+<label class="van-cell van-cell--center van-field"><span class="van-cell__title van-field__label van-field__label--required">详细地址</span><span class="van-cell__value van-field__value"><span class="van-field__body"><input class="van-field__control" id="detailInput" maxlength="60" placeholder="街道、楼栋及门牌号"></span></span></label>
+<div class="location-control"><button id="locateAddress" type="button">地图选点</button><span class="location-summary" id="addressLocationSummary"></span></div></section>
+<section class="van-cell-group van-cell-group--inset"><div class="van-cell van-cell--center"><span class="van-cell__title">设为默认地址</span><button class="van-switch" id="defaultSwitch" type="button" aria-label="设为默认地址"><span class="van-switch__node"></span></button></div></section>
+<footer class="address-form-bar"><button class="van-button van-button--primary van-button--large van-button--round van-button--block" id="saveAddress" type="button">保存地址</button></footer>
+<div class="xw-overlay" id="regionShade"></div>
+<section class="van-popup van-popup--round van-popup--bottom xw-popup" id="regionSheet" role="dialog" aria-modal="true" aria-label="选择省市区"><div class="xw-popup__header">选择省市区<button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" id="regionCancel" aria-label="取消"><i class="van-icon van-icon-cross"></i></button></div><div class="xw-popup__body"><div class="region-picker-labels"><span>省</span><span>市</span><span>区</span></div><div class="region-picker"><div class="region-column" id="provinceColumn"></div><div class="region-column" id="cityColumn"></div><div class="region-column" id="districtColumn"></div></div></div><div class="xw-popup__footer"><button class="van-button van-button--primary van-button--round van-button--block" type="button" id="regionConfirm">确定</button></div></section>
+<div class="xw-overlay" id="poiShade"></div>
+<section class="van-popup van-popup--round van-popup--bottom xw-popup poi-sheet" id="poiSheet" role="dialog" aria-modal="true" aria-label="选择位置">
+  <div class="xw-popup__header">选择位置<button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" id="poiCancel" aria-label="关闭"><i class="van-icon van-icon-cross"></i></button></div>
+  <div class="van-search poi-search"><label class="van-search__content van-search__content--round"><span class="van-cell van-cell--borderless van-search__field van-field"><span class="van-field__left-icon"><i class="van-icon van-icon-search" aria-hidden="true"></i></span><span class="van-cell__value van-field__value"><span class="van-field__body"><input class="van-field__control" id="poiSearch" placeholder="搜索地点" aria-label="搜索地点"></span></span></span></label></div>
+  <div class="poi-map">微信地图 · 拖动地图选择位置</div>
+  <div class="xw-popup__body poi-list" id="poiList"></div>
+</section>
+<div class="van-toast van-toast--middle van-toast--text xw-toast" id="toast" role="status"></div></main><script>
+const LIST='shipping-address.html',CONFIRM='confirm-order.html';let addresses=[],editing=null,addressLocation=null;function readAddresses(){return DomesticAddress.read()}function destination(){return localStorage.getItem("ai-lab-address-return")==="confirm"?CONFIRM:localStorage.getItem("ai-lab-address-return")==="purchase"?"purchase.html":LIST}function load(mode){addresses=readAddresses();const editId=mode==='edit'?localStorage.getItem('ai-lab-edit-address'):null;editing=editId?addresses.find(a=>String(a.id)===String(editId)):null;title.textContent=editing?'编辑收货地址':'新增收货地址';document.title=title.textContent;nameInput.value=editing?editing.name:'';phoneInput.value=editing?editing.phone:'';setRegionValue(editing?editing.region:'');detailInput.value=editing?editing.detail:'';addressLocation=editing?.location||null;renderAddressLocation();defaultSwitch.classList.toggle('on',!!(editing&&editing.isDefault))}function msg(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1400)}back.onclick=()=>location.href=destination();defaultSwitch.onclick=()=>defaultSwitch.classList.toggle('on');saveAddress.onclick=()=>{const name=nameInput.value.trim(),phone=phoneInput.value.trim(),region=regionInput.value,detail=detailInput.value.trim();if(!name||[...name].length>20)return msg('请输入收货人姓名');if(!/^1[3-9]\d{9}$/.test(phone))return msg('请输入正确的手机号');if(!region)return msg('请选择省市区');if(!detail)return msg('请输入详细地址');const isDefault=defaultSwitch.classList.contains('on')||!addresses.length;if(isDefault)addresses.forEach(a=>a.isDefault=false);if(editing)Object.assign(editing,{name,phone,country:'中国大陆',region,detail,isDefault,location:addressLocation});else{const item={id:'a'+Date.now(),name,phone,country:'中国大陆',region,detail,isDefault,location:addressLocation};addresses.push(item);localStorage.setItem('ai-lab-selected-address',item.id)}DomesticAddress.save(addresses);/* 新增或编辑后都选中这条地址，回到确认订单时直接用它 */localStorage.setItem('ai-lab-selected-address',(editing||addresses[addresses.length-1]).id);localStorage.removeItem('ai-lab-edit-address');location.href=destination()};
+function renderAddressLocation(){addressLocationSummary.textContent=Delivery.hasLocation(addressLocation)?'已选点，可判断能否外卖':'未选点，不能使用外卖';addressLocationSummary.classList.toggle('is-ready',Delivery.hasLocation(addressLocation));locateAddress.textContent=Delivery.hasLocation(addressLocation)?'重新选点':'地图选点'}
+function clearAddressLocation(){addressLocation=null;renderAddressLocation()}
+detailInput.addEventListener('input',clearAddressLocation);
+locateAddress.onclick=()=>LocationPicker.open({title:'定位收货地址',address:regionInput.value+' '+detailInput.value,value:addressLocation,onSelect:point=>{addressLocation=point;renderAddressLocation()}});
+const REGION_DATA=DomesticAddress.regions;
+let pendingRegion=['上海市','上海市','徐汇区'];
+function regionParts(value){
+  const province=REGION_DATA.find(item=>value.includes(item.name))||REGION_DATA[0];
+  const city=province.cities.find(item=>value.includes(item.name))||province.cities[0];
+  const district=city.districts.find(item=>value.includes(item))||city.districts[0];
+  return [province.name,city.name,district];
+}
+function regionText(parts){return parts[0]===parts[1]?[parts[0],parts[2]].join(' '):parts.join(' ')}
+function setRegionValue(value){regionInput.value=value;regionValue.textContent=value||'请选择省市区';regionTrigger.classList.toggle('has-value',!!value)}
+function renderRegionColumn(element,items,selected,level){
+  element.innerHTML=items.map(item=>'<button type="button" class="region-option '+(item===selected?'on':'')+'" data-level="'+level+'" data-value="'+item+'">'+item+'</button>').join('');
+  element.querySelectorAll('.region-option').forEach(button=>button.onclick=()=>selectRegion(level,button.dataset.value));
+  requestAnimationFrame(()=>{const selected=element.querySelector('.region-option.on');if(selected)element.scrollTop=selected.offsetTop-(element.clientHeight-selected.offsetHeight)/2});
+}
+function renderRegionPicker(){
+  const province=REGION_DATA.find(item=>item.name===pendingRegion[0])||REGION_DATA[0];
+  const city=province.cities.find(item=>item.name===pendingRegion[1])||province.cities[0];
+  pendingRegion=[province.name,city.name,city.districts.includes(pendingRegion[2])?pendingRegion[2]:city.districts[0]];
+  renderRegionColumn(provinceColumn,REGION_DATA.map(item=>item.name),pendingRegion[0],'province');
+  renderRegionColumn(cityColumn,province.cities.map(item=>item.name),pendingRegion[1],'city');
+  renderRegionColumn(districtColumn,city.districts,pendingRegion[2],'district');
+}
+function selectRegion(level,value){
+  if(level==='province'){
+    const province=REGION_DATA.find(item=>item.name===value);
+    pendingRegion=[province.name,province.cities[0].name,province.cities[0].districts[0]];
+  }else if(level==='city'){
+    const province=REGION_DATA.find(item=>item.name===pendingRegion[0]);
+    const city=province.cities.find(item=>item.name===value);
+    pendingRegion=[province.name,city.name,city.districts[0]];
+  }else pendingRegion[2]=value;
+  renderRegionPicker();
+}
+function openRegionPicker(){pendingRegion=regionParts(regionInput.value);renderRegionPicker();regionShade.classList.add('open');regionSheet.classList.add('open')}
+function closeRegionPicker(){regionShade.classList.remove('open');regionSheet.classList.remove('open')}
+regionTrigger.onclick=openRegionPicker;
+regionCancel.onclick=closeRegionPicker;
+regionShade.onclick=closeRegionPicker;
+regionConfirm.onclick=()=>{const value=regionText(pendingRegion);if(value!==regionInput.value)clearAddressLocation();setRegionValue(value);closeRegionPicker()};
+load(localStorage.getItem('ai-lab-edit-address')?'edit':'add');
+if(typeof registerStates==='function'){
+  const addressFormStates={
+    '新增地址':()=>{localStorage.removeItem('ai-lab-edit-address');load('add')},
+    '编辑地址':()=>{addresses=readAddresses();if(!addresses.length)addresses=[{id:'a1',name:'林晓',phone:'13800132068',country:'中国大陆',region:'上海市 徐汇区',detail:'漕溪北路88号6楼',isDefault:true}];DomesticAddress.save(addresses);const currentId=localStorage.getItem('ai-lab-edit-address');if(!addresses.some(a=>String(a.id)===String(currentId)))localStorage.setItem('ai-lab-edit-address',addresses[0].id);load('edit')}
+  };
+  const initialAddressState=editing?'编辑地址':'新增地址';
+  registerStates({'地址表单状态':{[initialAddressState]:addressFormStates[initialAddressState],...addressFormStates}});
+}
+</script><script>(()=>{const button=document.querySelector('main .back');if(!button)return;button.setAttribute('type','button');button.setAttribute('aria-label','返回上一页');button.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();let internal=false;try{const referrer=new URL(document.referrer);internal=new URL('.',referrer.href).href===new URL('.',location.href).href}catch(error){}if(internal&&history.length>1){history.back();return}let fallback=localStorage.getItem("ai-lab-address-return")==="confirm"?"confirm-order.html":"shipping-address.html";if(fallback==="confirm-order.html"){location.href=fallback;return}if(112===86&&new URLSearchParams(location.search).get('mode')==='custom')fallback='design-work-detail.html';location.href=fallback},true)})()</script>
+<script>
+// 收货地址：真实小程序调用 wx.chooseLocation（微信原生地图选点，免费），一次拿到地址名称、详细地址和经纬度，
+// 外卖范围判断直接用这组经纬度；用户只需再填门牌号。原型用下面的候选地点模拟选点结果。
+(() => {
+  const store = Delivery.read().storeLocation || { lat: 28.1958, lng: 113.0106 };
+  const POIS = [
+    { name: '解放西路 168 号', address: '芙蓉区解放西路 168 号', region: '湖南省 长沙市 芙蓉区', d: [0.004, 0.006] },
+    { name: '五一广场', address: '芙蓉区五一大道 235 号', region: '湖南省 长沙市 芙蓉区', d: [0.002, -0.004] },
+    { name: '黄兴南路步行街', address: '天心区黄兴南路 99 号', region: '湖南省 长沙市 天心区', d: [-0.008, 0.003] },
+    { name: '梅溪湖国际广场', address: '岳麓区梅溪湖路 1 号', region: '湖南省 长沙市 岳麓区', d: [0.012, -0.12] }
+  ].map(p => Object.assign(p, { location: { lat: +(store.lat + p.d[0]).toFixed(6), lng: +(store.lng + p.d[1]).toFixed(6) } }));
+  let picked = null;
+  const sheet = poiSheet, shade = poiShade;
+  function show(open) { sheet.classList.toggle('open', open); shade.classList.toggle('open', open); }
+  function renderList() {
+    const q = poiSearch.value.trim();
+    poiList.innerHTML = POIS.filter(p => !q || (p.name + p.address).includes(q)).map((p, i) => '<button type="button" class="poi-item' + (picked && picked.name === p.name ? ' on' : '') + '" data-i="' + POIS.indexOf(p) + '"><b>' + p.name + '</b><small>' + p.region.replace(/ /g, '') + p.address.replace(/^\S+?区/, '') + '</small></button>').join('') || '<p style="color:#8A8683;font-size:13px">没有找到相关地点</p>';
+  }
+  function apply(p) {
+    picked = p;
+    poiValue.textContent = p.name;
+    poiTrigger.classList.add('has-value');
+  }
+  poiTrigger.onclick = () => { poiSearch.value = ''; renderList(); show(true); };
+  poiCancel.onclick = shade.onclick = () => show(false);
+  poiSearch.oninput = renderList;
+  poiList.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; apply(POIS[+b.dataset.i]); show(false); };
+  // 编辑已有地址：位置沿用原地址，门牌号可不改；老地址没有位置信息的，需要重新选择收货地址
+  if (typeof editing !== 'undefined' && editing && Delivery.hasLocation(editing.location)) { picked = { name: editing.detail, address: editing.detail, region: editing.region, location: editing.location, legacy: true }; poiValue.textContent = editing.detail; poiTrigger.classList.add('has-value'); }
+  const baseSave = saveAddress.onclick;
+  saveAddress.onclick = () => {
+    if (!picked) return msg('请选择收货地址');
+    const door = doorInput.value.trim();
+    if (!door && !picked.legacy) return msg('请填写门牌号');
+    setRegionValue(picked.region);
+    detailInput.value = picked.legacy ? (door ? picked.address + ' ' + door : picked.address) : picked.address + ' ' + door;
+    addressLocation = picked.location || null;
+    baseSave();
+  };
+})();
+</script>
+</body></html>

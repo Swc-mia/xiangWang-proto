@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>配送详情</title>
+    <link rel="stylesheet" href="../../assets/components/miniapp-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css">
+    <style data-page-styles>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--xw-page);color:var(--xw-text);font-family:var(--van-base-font)}
+button{font:inherit}
+html body main.miniapp{width:min(100%,390px);min-height:100dvh;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;background:var(--xw-page)}
+.detail-nav{position:sticky;top:0;z-index:100;background:var(--xw-nav-bg)}
+.body{display:flex;flex-direction:column;gap:12px;padding:4px 16px 0}
+.body .xw-card{margin:0;padding:16px}
+/* 顶部状态：配送中（已等 / 超时）或已送达 */
+.state{display:flex;align-items:center;gap:12px;color:var(--xw-text);background:#fff!important}
+.state.over{background:#fff!important}
+.state.over b,.state.over .van-icon{color:var(--xw-primary)}
+.state.done{background:#fff!important}
+.state.done .van-icon{color:#2E8B57}
+.state .van-icon{font-size:30px}
+.state b{display:block;font-size:19px;line-height:26px}
+.state small{display:block;color:var(--xw-text-2);font-size:13px}
+/* 地址：街道门牌最大，省市区小字；下方导航按钮 */
+.label{margin-bottom:6px;color:var(--xw-text-3);font-size:13px}
+.addr{font-size:calc(var(--xw-font-aux,14px) + 1px);font-weight:600;line-height:22px}
+.region{margin-top:2px;color:var(--xw-text-3);font-size:13px}
+.receiver{position:relative;padding-right:120px!important}
+.receiver .who{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.receiver .who b{font-size:var(--xw-font-aux,14px);font-weight:400}.receiver .who span{color:var(--xw-text);font-size:var(--xw-font-aux,14px)}
+.receiver .icons{position:absolute;right:16px;top:50%;display:flex;gap:10px;transform:translateY(-50%)}
+.icon-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--xw-tint);color:var(--xw-primary);font-size:22px;cursor:pointer}.icon-btn:active{transform:scale(.94)}
+.note-card{background:#fff!important;color:var(--xw-warning,#E5730F)}
+.note-card .label{color:var(--xw-text);font-weight:600;margin-bottom:4px}
+.note-card p{margin:0;font-size:15px;line-height:22px}
+.goods-row{display:flex;align-items:center;gap:12px;padding:8px 0}.goods-row+.goods-row{border-top:1px solid var(--xw-border)}
+.goods-row img{flex:none;width:44px;height:44px;object-fit:contain;border-radius:8px;background:var(--xw-cream)}
+.goods-row span{flex:1;min-width:0;font-size:var(--xw-font-aux,14px);color:var(--xw-text)}.goods-row b{font-size:var(--xw-font-aux,14px);font-weight:500}
+.goods-sum{margin-top:6px;color:var(--xw-text-3);font-size:13px;text-align:right}
+.info-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}.info-row span:first-child{color:var(--xw-text-3)}
+/* 底部固定：确认送达 */
+.bar{position:fixed;left:50%;bottom:0;z-index:200;display:flex;gap:12px;width:min(100%,390px);padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--xw-card);box-shadow:0 -4px 16px rgba(31,29,27,.08);transform:translateX(-50%)}
+.bar .van-button{flex:1;height:48px;font-size:17px;font-weight:600}
+    
+html body main .van-button,html body .van-button{font-weight:400!important;letter-spacing:1px}
+</style><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  </head>
+  <body>
+    <main class="miniapp">
+      <header class="van-nav-bar xw-nav-bar detail-nav"><div class="van-nav-bar__content"><button class="back xw-back" id="back" type="button" aria-label="返回上一页"><i class="van-icon van-icon-arrow-left" aria-hidden="true"></i></button><span class="van-nav-bar__title">配送详情</span></div></header>
+      <div class="body" id="body"></div>
+      <div class="bar" id="bar" hidden><button class="van-button van-button--primary van-button--round" id="doneBtn" type="button">确认送达</button></div>
+      <div class="xw-dialog-mask" id="doneDialog"><section class="van-dialog van-popup van-popup--center" role="dialog" aria-modal="true" aria-labelledby="doneTitle"><div class="van-dialog__header" id="doneTitle">确认送达</div><div class="van-dialog__content"><p class="van-dialog__message van-dialog__message--has-title">确认商品已送到顾客手里？确认后订单完成。</p></div><div class="van-hairline--top van-dialog__footer"><button class="van-button van-button--default van-button--large van-dialog__cancel" id="doneCancel" type="button">取消</button><button class="van-button van-button--default van-button--large van-dialog__confirm van-hairline--left" id="doneOk" type="button">确认送达</button></div></section></div>
+      <div class="van-toast van-toast--middle van-toast--text xw-toast" id="toast" role="status"></div>
+    </main>
+    <script src="../../assets/components/miniapp-shell.js"></script><script src="../../assets/common.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/order-samples.js"></script><script src="../../assets/staff-delivery.js"></script>
+    <script>
+// 配送详情：从店员配送列表点卡片进入（?no=订单号）。从上到下：状态（已等 / 超时 / 已送达）→ 收货人、手机号和地址（同一张卡片，右侧拨号、导航图标）→ 买家留言 → 商品 → 订单信息；
+// 配送中的订单底部固定「确认送达」，二次确认后订单完成（与后台确认送达相同），返回列表
+(() => {
+  const $ = id => document.getElementById(id), O = XWOrders, S = StaffDelivery, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = text => { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(window.__t); window.__t = setTimeout(() => $('toast').classList.remove('show'), 1600); };
+  const pickDefault = () => (O.list().find(o => o.type === 'takeaway' && o.status === 'delivering') || O.list().find(o => o.type === 'takeaway')).no;
+  let no = new URLSearchParams(location.search).get('no') || pickDefault();
+  let freshDemo = false;
+  function render() {
+    let o = O.get(no);
+    if (freshDemo && o && o.status === 'delivering') { const t = new Date(O.clock().replace(' ', 'T') + ':00').getTime() - 18 * 6e4, d = new Date(t), p = n => String(n).padStart(2, '0'); o = Object.assign({}, o, { paidAt: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) }); }
+    if (!o) { $('body').innerHTML = '<div class="xw-card" style="text-align:center;color:var(--xw-text-3)">订单不存在</div>'; return; }
+    const r = o.receiver || {}, a = S.splitAddress(r.address), delivering = o.status === 'delivering', over = delivering && S.overtime(o);
+    const state = delivering
+      ? `<div class="xw-card state${over ? ' over' : ''}"><i class="van-icon van-icon-logistics"></i><div><b>${over ? '已超时 ' + S.duration(S.waited(o) - S.limit()) : '配送中 · 已等 ' + S.duration(S.waited(o))}</b><small>付款 ${o.paidAt.slice(5)}</small></div></div>`
+      : `<div class="xw-card state done"><i class="van-icon van-icon-passed"></i><div><b>${o.status === 'completed' ? '已送达' : O.STATUS[o.status]}</b><small>${o.completedAt ? o.completedAt.slice(5) + (o.autoCompleted ? ' · 系统自动确认' : '') : ''}</small></div></div>`;
+    $('body').innerHTML = state
+      + `<section class="xw-card receiver"><div class="who"><b>${esc(r.name || '未填收货人')}</b><span>${esc(r.phone || '未填手机号')}</span></div><div class="addr">${esc(a.detail || '未填收货地址')}</div>${a.region ? `<div class="region">${esc(a.region)}</div>` : ''}<div class="icons"><button class="icon-btn" type="button" id="callBtn" aria-label="拨号"><i class="van-icon van-icon-phone-o"></i></button><button class="icon-btn" type="button" id="navBtn" aria-label="导航"><i class="van-icon van-icon-guide-o"></i></button></div></section>`
+      + (o.buyerNote ? `<section class="xw-card note-card"><div class="label">买家留言</div><p>${esc(o.buyerNote)}</p></section>` : '')
+      + `<section class="xw-card"><div class="label">商品</div>${o.items.map(i => `<div class="goods-row"><img src="../../assets/brand/${i.image}" alt=""><span>${esc(i.name)}</span><b>×${i.qty}</b></div>`).join('')}<div class="goods-sum">共 ${O.count(o)} 件</div></section>`
+      + `<section class="xw-card"><div class="info-row"><span>订单编号</span><span>${o.no}</span></div><div class="info-row"><span>实付金额</span><span>${O.money(o.total)}</span></div><div class="info-row"><span>下单时间</span><span>${o.createdAt}</span></div></section>`;
+    $('bar').hidden = !delivering;
+    $('navBtn').onclick = () => S.navigate(o, toast);
+    $('callBtn').onclick = () => S.call(r.phone, toast);
+  }
+  $('doneBtn').onclick = () => $('doneDialog').classList.add('open');
+  $('doneCancel').onclick = () => $('doneDialog').classList.remove('open');
+  $('doneDialog').onclick = e => { if (e.target === $('doneDialog')) $('doneDialog').classList.remove('open'); };
+  $('doneOk').onclick = () => {
+    O.update(no, { status: 'completed', completedAt: O.now() }, { operator: '店员（小程序配送）', action: '确认送达' });
+    $('doneDialog').classList.remove('open'); toast('已确认送达');
+    setTimeout(() => history.length > 1 ? history.back() : (location.href = 'staff-delivery.html'), 800);
+  };
+  $('back').onclick = () => history.length > 1 ? history.back() : (location.href = 'staff-delivery.html');
+  render();
+  if (typeof registerStates === 'function') registerStates({ '订单': {
+    '配送中（未超时）': () => { freshDemo = true; no = (O.list().find(o => o.type === 'takeaway' && o.status === 'delivering') || {}).no || pickDefault(); render(); },
+    '配送中（有留言）': () => { freshDemo = false; no = (O.list().find(o => o.type === 'takeaway' && o.status === 'delivering' && o.buyerNote) || {}).no || pickDefault(); render(); },
+    '配送中（无留言）': () => { freshDemo = false; no = (O.list().find(o => o.type === 'takeaway' && o.status === 'delivering' && !o.buyerNote) || {}).no || pickDefault(); render(); },
+    '已送达': () => { freshDemo = false; no = (O.list().find(o => o.type === 'takeaway' && o.status === 'completed') || {}).no || pickDefault(); render(); }
+  } });
+})();
+    </script>
+  </body>
+</html>

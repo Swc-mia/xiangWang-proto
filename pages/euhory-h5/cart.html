@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile"><head><script src="../../assets/sku-pricing.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>购物车</title>
+<script src="../../assets/components/euhory-shell.js"></script><script src="../../assets/common.js"></script><script src="../../assets/components/product-selector.js"></script><script src="../../assets/site-config.js"></script><link rel="stylesheet" href="../../assets/components/product-selector.css">
+
+
+<link rel="stylesheet" href="../../assets/components/euhory-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><style data-page-styles>
+*{box-sizing:border-box}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button{font:inherit}
+html body main.app{width:min(100%,390px);min-height:100dvh;margin:0 auto;background:var(--xw-page)!important}
+html body main.app>.nav{display:block!important;position:sticky;top:0;z-index:100}
+html body main.app>.content{padding:0 0 16px;background:transparent!important}
+html body .cart-toolbar{display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 16px;padding:0 16px;border:0!important;border-bottom:1px solid var(--xw-border)!important;border-radius:12px 12px 0 0;background:var(--xw-surface)!important}
+.delete-selected:disabled{color:#C8C8C8;cursor:not-allowed}
+html body .cart-list,html body .cart-item{border:0!important}.cart-list{margin:0 16px;border-radius:0 0 12px 12px;background:var(--xw-surface);overflow:hidden}
+.cart-swipe{position:relative;overflow:hidden}.cart-swipe+.cart-swipe{border-top:1px solid var(--xw-border)}
+.cart-item{position:relative;z-index:1;display:grid;grid-template-columns:20px 80px minmax(0,1fr);gap:10px;align-items:center;min-height:120px;padding:16px;background:var(--xw-surface);transition:transform .18s ease;touch-action:pan-y}
+.cart-swipe.swiped>.cart-item{transform:translateX(-72px)}
+html body .cart-swipe>.swipe-delete{position:absolute;z-index:0;top:0;right:0;bottom:0;width:72px;border:0!important;background:var(--xw-danger)!important;color:#fff!important;font-size:var(--xw-font-aux)}
+.thumb{width:80px;height:88px;border-radius:8px;background:var(--xw-cream);overflow:hidden}
+.item-copy{min-height:88px;display:flex;flex-direction:column;align-items:flex-start}.item-copy b{font-size:var(--xw-font-aux);font-weight:600;line-height:20px}
+.cart-variant{display:none!important}
+.invalid-tag{margin-top:6px}
+.cart-tier-hint{display:inline-block;margin-top:6px;padding:0 6px;border-radius:4px;background:var(--xw-tint);color:var(--xw-primary);font-size:var(--xw-font-note);line-height:18px}
+.item-copy .price{margin-top:auto;font-size:16px}
+.cart-item .van-stepper{position:absolute;right:16px;bottom:16px}
+.cart-item.is-sold .thumb,.cart-item.is-sold .item-copy,.cart-item.is-off .thumb,.cart-item.is-off .item-copy{opacity:.52}.cart-item.is-sold .van-stepper,.cart-item.is-off .van-stepper{opacity:.38}
+.cart-item .thumb,.cart-item .item-copy{cursor:pointer}
+.empty{display:none;margin:0 16px;border-radius:12px;background:var(--xw-surface)}.empty.show{display:flex}
+.cart-recommendations{padding:24px 16px 0}.cart-recommendations h2{margin:0 0 12px}
+.recommend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product-card{min-width:0;padding:0;text-align:left;overflow:hidden;border:0;border-radius:12px;background:var(--xw-surface);color:var(--xw-text);cursor:pointer}.product-image{display:block;aspect-ratio:1.06;background:var(--xw-cream)}.product-image img{display:block;width:100%;height:100%;object-fit:contain}.product-copy{display:block;padding:10px 12px 12px}.product-copy strong{display:block;font-size:var(--xw-font-aux);font-weight:600;line-height:20px}.product-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.product-add{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--xw-gradient);color:#fff;font-size:14px}
+.van-submit-bar.cart-submit{bottom:var(--miniapp-tab-height)}
+/* 购物车合计居左 */
+.van-submit-bar.cart-submit .van-submit-bar__text{justify-content:flex-start;padding-left:0;text-align:left}
+</style><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg"></head><body data-h5-source-id="108"><header class="h5-site-header" data-h5-shell></header>
+
+<section class="h5-overlay" id="h5Account" data-h5-shell></section><main class="app"><header class="nav van-nav-bar xw-nav-bar"><div class="van-nav-bar__content"><button class="back xw-back" id="back" type="button" aria-label="返回"><i class="van-icon van-icon-arrow-left" aria-hidden="true"></i></button><span class="nav-title van-nav-bar__title">购物车</span></div></header><div class="cart-toolbar"><label class="van-checkbox select-all"><input class="xw-check-input" type="checkbox" id="selectAll"><span class="van-checkbox__icon van-checkbox__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span><span class="van-checkbox__label">全选</span></label><button class="delete-selected xw-text-button xw-text-button--muted" id="deleteSelected" type="button">删除已选</button></div><section class="content"><div class="cart-list" id="cartList"></div><div class="empty van-empty" id="empty"><div class="van-empty__image"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52" fill="#FDECEA"/><path d="M30 38h8l6 30h28l6-22H41" fill="none" stroke="#D9C4C2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="78" r="4" fill="#D9C4C2"/><circle cx="70" cy="78" r="4" fill="#D9C4C2"/></svg></div><p class="van-empty__description">购物车还是空的</p><div class="van-empty__bottom"><button class="van-button van-button--primary van-button--plain van-button--small van-button--round" id="goShop" type="button">去逛逛</button></div></div></section><footer class="van-submit-bar xw-submit-bar cart-submit"><div class="van-submit-bar__bar"><div class="van-submit-bar__text"><span>合计：</span><span class="van-submit-bar__price xw-price" id="total">¥0.00</span></div><button class="van-button van-button--primary van-button--round van-submit-bar__button" id="checkout" type="button">去结算</button></div></footer><div class="van-toast van-toast--middle van-toast--text xw-toast" id="toast" role="status"></div><div class="bulk-delete-mask xw-dialog-mask" id="bulkDeleteMask"><section class="van-dialog van-popup van-popup--center" role="dialog" aria-modal="true" aria-labelledby="bulkDeleteTitle"><div class="van-dialog__header" id="bulkDeleteTitle">删除商品</div><div class="van-dialog__content"><p class="van-dialog__message van-dialog__message--has-title" id="bulkDeleteText"></p></div><div class="van-hairline--top van-dialog__footer"><button class="van-button van-button--default van-button--large van-dialog__cancel" type="button" id="cancelBulkDelete">我再想想</button><button class="van-button van-button--default van-button--large van-dialog__confirm xw-dialog__confirm--danger van-hairline--left" type="button" id="confirmBulkDelete">删除</button></div></section></div></main><script>
+const PRODUCTS={m1:{id:'m1',name:'和成天下槟榔 · 经典装',spec:'30g / 单包',price:29,type:'areca',image:'areca-hecheng.svg'},s1:{id:'s1',name:'枸杞槟榔 · 经典装',spec:'30g / 单包',price:35,type:'areca',image:'areca-gouqi.svg'},b1:{id:'b1',name:'口味王槟榔 · 分享装',spec:'50g / 单包',price:59,type:'areca',image:'areca-kouweiwang.svg'}};
+let cart={},selected=new Set(),mode='normal';
+const list=document.getElementById('cartList'),empty=document.getElementById('empty'),selectAll=document.getElementById('selectAll'),total=document.getElementById('total'),checkout=document.getElementById('checkout'),toast=document.getElementById('toast');
+function art(p){const image=/^areca-(classic|select|sharing|gift|hecheng|gouqi|kouweiwang)\.svg$/.test(p.image||'')?p.image:'areca-classic.svg';return '<img src="../../assets/brand/'+image+'" alt="槟榔商品" style="width:100%;height:100%;object-fit:contain">'}
+function render(){const entries=Object.entries(cart).filter(([,qty])=>qty>0);empty.classList.toggle('show',!entries.length);list.hidden=!entries.length;document.querySelector('.cart-toolbar').hidden=!entries.length;if(!entries.length){total.textContent='¥0.00';checkout.disabled=true;return}let sum=0;list.innerHTML=entries.map(([id,qty])=>{const p=PRODUCTS[id],invalid=mode==='invalid'&&id==='s1';if(selected.has(id)&&!invalid)sum+=SkuPricing.quote(p,qty).totalCents;if(invalid)selected.delete(id);return '<article class="cart-item '+(invalid?'invalid':'')+'"><label class="van-checkbox"><input class="xw-check-input" type="checkbox" data-check="'+id+'" '+(selected.has(id)?'checked':'')+' '+(invalid?'disabled':'')+'><span class="van-checkbox__icon van-checkbox__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span></label><div class="thumb">'+art(p)+'</div><div class="item-copy"><b>'+p.name+'</b><span class="cart-variant">'+p.spec+'</span>'+(invalid?'<span class="invalid-tag van-tag xw-tag--muted">商品已下架</span>':'')+'<strong class="price xw-price">¥'+p.price+'</strong></div><div class="stepper van-stepper"><button class="van-stepper__minus" type="button" data-step="'+id+'" data-d="-1"></button><span class="van-stepper__input">'+qty+'</span><button class="van-stepper__plus" type="button" data-step="'+id+'" data-d="1"></button></div></article>'}).join('');total.textContent=SkuPricing.money(sum/100);const valid=entries.filter(([id])=>!(mode==='invalid'&&id==='s1'));selectAll.checked=valid.length>0&&valid.every(([id])=>selected.has(id));checkout.disabled=!selected.size;document.getElementById('deleteSelected').disabled=!selected.size;bind()}
+function attachSwipe(){[...list.querySelectorAll(':scope > .cart-item')].forEach(item=>{const id=item.querySelector('[data-check]')?.dataset.check;if(!id)return;const wrap=document.createElement('div');wrap.className='cart-swipe';item.before(wrap);wrap.append(item);const del=document.createElement('button');del.className='swipe-delete';del.textContent='删除';wrap.append(del);let x=0;item.onpointerdown=e=>x=e.clientX;item.onpointerup=e=>{const dx=e.clientX-x;document.querySelectorAll('.cart-swipe.swiped').forEach(w=>{if(w!==wrap)w.classList.remove('swiped')});if(dx<-28)wrap.classList.add('swiped');if(dx>24)wrap.classList.remove('swiped')};del.onclick=()=>{delete cart[id];selected.delete(id);render()}})}function bind(){list.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{el.checked?selected.add(el.dataset.check):selected.delete(el.dataset.check);render()});list.querySelectorAll('[data-step]').forEach(el=>el.onclick=()=>{const id=el.dataset.step;cart[id]=Math.max(1,(cart[id]||1)+Number(el.dataset.d));render()});attachSwipe()}
+const bulkDeleteMask=document.getElementById('bulkDeleteMask'),bulkDeleteText=document.getElementById('bulkDeleteText');function closeBulkDelete(){bulkDeleteMask.classList.remove('open')}function requestBulkDelete(){if(!selected.size)return;bulkDeleteText.textContent='确认将这 '+selected.size+' 个商品删除？';bulkDeleteMask.classList.add('open')}selectAll.onchange=()=>{const ids=Object.keys(cart).filter(id=>!(mode==='invalid'&&id==='s1'));selected=selectAll.checked?new Set(ids):new Set();render()};document.getElementById('deleteSelected').onclick=requestBulkDelete;document.getElementById('cancelBulkDelete').onclick=closeBulkDelete;document.getElementById('confirmBulkDelete').onclick=()=>{selected.forEach(id=>delete cart[id]);selected.clear();closeBulkDelete();render()};bulkDeleteMask.onclick=event=>{if(event.target===bulkDeleteMask)closeBulkDelete()};checkout.onclick=()=>{const items=Object.entries(cart).filter(([id])=>selected.has(id)).map(([id,qty])=>({...PRODUCTS[id],qty}));if(!items.length)return showToast('请选择商品');localStorage.setItem('ai-lab-checkout-items',JSON.stringify(SkuPricing.priceCart(items)));location.href='confirm-order.html?source=cart'};document.getElementById('goShop').onclick=()=>location.href='purchase.html';document.getElementById('back').onclick=()=>history.length>1?history.back():location.href='my-home.html';function showToast(text){toast.textContent=text;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1300)}render();
+
+</script><script>
+const CART_PURCHASE_RULES={m1:{stock:5,limit:3},s1:{stock:4,limit:5},b1:{stock:2,limit:2}};
+function cartItemStatus(id){if(id!=='s1')return 'normal';if(mode==='sold')return 'sold';if(mode==='off'||mode==='invalid')return 'off';return 'normal'}
+function cartRule(id){const base=Object.assign({},CART_PURCHASE_RULES[id]||{stock:99,limit:99});if(id==='m1'&&mode==='over-stock')base.stock=2;if(id==='m1'&&mode==='over-limit')base.limit=2;return base}
+function cartStatusLabel(status){return status==='sold'?'商品已售罄':status==='off'?'商品已下架':''}
+function cartIsUnavailable(id){const status=cartItemStatus(id);return status==='sold'||status==='off'}
+render=function(){const entries=Object.entries(cart).filter(([,qty])=>qty>0);empty.classList.toggle('show',!entries.length);list.hidden=!entries.length;document.querySelector('.cart-toolbar').hidden=!entries.length;if(!entries.length){selectAll.checked=false;total.textContent='¥0.00';checkout.disabled=true;document.getElementById('deleteSelected').disabled=true;return}let sum=0;list.innerHTML=entries.map(([id,qty])=>{const p=PRODUCTS[id],status=cartItemStatus(id),unavailable=status==='sold'||status==='off',label=cartStatusLabel(status);if(unavailable)selected.delete(id);if(selected.has(id))sum+=SkuPricing.quote(p,qty).totalCents;return '<article class="cart-item '+(unavailable?'invalid is-'+status:'')+'"><label class="van-checkbox"><input class="xw-check-input" type="checkbox" data-check="'+id+'" '+(selected.has(id)?'checked':'')+' '+(unavailable?'disabled':'')+'><span class="van-checkbox__icon van-checkbox__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span></label><div class="thumb">'+art(p)+'</div><div class="item-copy"><b>'+p.name+'</b><span class="cart-variant">'+p.spec+'</span>'+(label?'<span class="invalid-tag van-tag '+(String(status).startsWith('over:')?'xw-tag--warning':'xw-tag--muted')+'">'+label+'</span>':'')+'<strong class="price xw-price">¥'+p.price+'</strong></div><div class="stepper van-stepper"><button class="van-stepper__minus" type="button" data-step="'+id+'" data-d="-1" '+(unavailable?'disabled':'')+'></button><span class="van-stepper__input">'+qty+'</span><button class="van-stepper__plus" type="button" data-step="'+id+'" data-d="1" '+(unavailable?'disabled':'')+'></button></div></article>'}).join('');total.textContent=SkuPricing.money(sum/100);const valid=entries.filter(([id])=>!cartIsUnavailable(id));selectAll.checked=valid.length>0&&valid.every(([id])=>selected.has(id));checkout.disabled=!selected.size;document.getElementById('deleteSelected').disabled=!selected.size;bind()};
+bind=function(){list.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{el.checked?selected.add(el.dataset.check):selected.delete(el.dataset.check);render()});list.querySelectorAll('[data-step]').forEach(el=>el.onclick=()=>{const id=el.dataset.step,delta=Number(el.dataset.d),current=cart[id]||1;if(cartIsUnavailable(id))return showToast(cartStatusLabel(cartItemStatus(id)));if(delta>0){const rule=cartRule(id);if(current>=Math.min(rule.stock,rule.limit))return showToast('库存修改失败，超出库存或限购限制')}cart[id]=Math.max(1,current+delta);render()});attachSwipe()};
+selectAll.onchange=()=>{const ids=Object.keys(cart).filter(id=>!cartIsUnavailable(id));selected=selectAll.checked?new Set(ids):new Set();render()};
+checkout.onclick=()=>{const invalid=Object.keys(cart).find(id=>selected.has(id)&&cartIsUnavailable(id));if(invalid)return showToast(cartStatusLabel(cartItemStatus(invalid)));const exceeded=Object.keys(cart).find(id=>selected.has(id)&&cart[id]>Math.min(cartRule(id).stock,cartRule(id).limit));if(exceeded){return showToast('库存修改失败，超出库存或限购限制')}const items=Object.entries(cart).filter(([id])=>selected.has(id)).map(([id,qty])=>({...PRODUCTS[id],qty}));if(!items.length)return showToast('请选择商品');localStorage.setItem('ai-lab-checkout-items',JSON.stringify(SkuPricing.priceCart(items)));location.href='confirm-order.html?source=cart'};
+render();if(typeof registerStates==='function')registerStates({'购物车状态':{'正常购物车':()=>{mode='normal';cart={};selected=new Set();render()},'左滑删除':()=>{mode='normal';cart={m1:1,s1:1};selected=new Set(['m1','s1']);render();requestAnimationFrame(()=>list.querySelector('.cart-swipe')?.classList.add('swiped'))},'空购物车':()=>{mode='empty';cart={};selected.clear();render()},'超出库存或限购':()=>{mode='over-stock';cart={m1:2,s1:1};selected=new Set(['m1','s1']);render();showToast('库存修改失败，超出库存或限购限制')},'商品售罄':()=>{mode='sold';cart={m1:1,s1:2};selected=new Set(['m1']);render()},'商品下架':()=>{mode='off';cart={m1:1,s1:2};selected=new Set(['m1']);render()}}});
+</script>
+
+<script>
+(()=>{
+  // 推荐商品：后台「系统配置 → 推荐商品」选择并排序，按顺序展示；没有推荐商品时不显示这一栏
+      const products = SiteConfig.read().recommend.filter(id => SkuPricing.catalog.some(p => p.id === id)).map(id => SkuPricing.productById(id));
+  const section=document.createElement('section');
+  section.className='cart-recommendations';
+  section.setAttribute('aria-labelledby','cartRecommendTitle');
+  section.innerHTML='<h2 class="xw-section-title" id="cartRecommendTitle">推荐商品</h2><div class="recommend-grid"></div>';
+  document.querySelector('.content').appendChild(section);
+  section.hidden=!products.length;
+  const grid=section.querySelector('.recommend-grid');
+  grid.innerHTML = products.map(p => `<button class="product-card" type="button" data-product="${p.id}" aria-haspopup="dialog" aria-label="选购${p.name}"><span class="product-image"><img src="../../assets/brand/${p.image}" alt="${p.name}包装示意"></span><span class="product-copy"><strong>${p.name}</strong><span class="product-bottom"><span class="xw-price">¥${p.price.toFixed(2)}</span><span class="product-add" aria-hidden="true"><i class="van-icon van-icon-plus"></i></span></span></span></button>`).join('');
+  grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-product]');
+    if(!button)return;
+    ProductSelector.open(products.find(item=>item.id===button.dataset.product),item=>window.addRecommendedCartItem(item));
+  });
+})();
+</script><script src="../../assets/home-cart.js"></script>
+<script>
+// 阶梯价凑单提示：同一 SKU 在购物车里合并计数，提示再买几包能降到下一档单价
+(()=>{
+  const tierBaseRender=render;
+  render=function(){
+    tierBaseRender();
+    list.querySelectorAll('.cart-item').forEach(element=>{
+      const id=element.querySelector('[data-check]')?.dataset.check,item=PRODUCTS[id];
+      element.querySelector('.cart-tier-hint')?.remove();
+      if(!item||cartIsUnavailable(id))return;
+      let next=null;try{next=SkuPricing.nextTier(item,cart[id])}catch(_){next=null}
+      if(!next)return;
+      const hint=document.createElement('span');hint.className='cart-tier-hint';hint.textContent=next.text;
+      element.querySelector('.price')?.before(hint);
+    });
+  };
+})();
+</script><script>
+// 点购物车里的商品图片或名称进入商品详情（勾选框、数量加减、删除不跳转）
+document.addEventListener('click',e=>{
+  const hit=e.target.closest('.cart-item .thumb,.cart-item .item-copy');if(!hit||e.target.closest('.invalid-tag'))return;
+  const key=hit.closest('.cart-item')?.querySelector('[data-check]')?.dataset.check;if(!key)return;
+  let id='';try{const item=SkuPricing.readCart().find(c=>c.skuKey===key);id=item?(item.productId||item.id):''}catch(_){}
+  if(!id&&SkuPricing.productById(key))id=key;
+  if(id)location.href='product-detail.html?id='+encodeURIComponent(id);
+});
+</script>
+
+</body></html>
+
+

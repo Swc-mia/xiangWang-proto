@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>联系客服</title><script src="../../assets/components/miniapp-shell.js"></script><script src="../../assets/common.js"></script><script src="../../assets/site-config.js"></script><link rel="stylesheet" href="../../assets/components/miniapp-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" href="../../assets/brand/wang-mark.svg">
+<style data-page-styles>
+*{box-sizing:border-box}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.service-page{padding-bottom:24px;background:var(--xw-gradient-mist) top/100% 280px no-repeat,var(--xw-page)}
+.service-page .van-nav-bar.xw-nav-bar{background:transparent}
+.contact-intro{padding:12px 16px 24px;text-align:center}
+.contact-intro img{display:block;width:44px;height:50px;margin:0 auto}
+.contact-intro h2{margin:10px 0 0;font-size:var(--xw-font-title);font-weight:700;line-height:28px}
+.contact-hours{margin:4px 0 0;color:var(--xw-text-2);font-size:var(--xw-font-aux);line-height:20px}
+.contact-phone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.contact-phone+.contact-phone{border-top:1px solid var(--xw-border)}
+.contact-phone strong{color:var(--xw-text);font-size:var(--xw-font-body);font-weight:600;line-height:24px}
+.contact-phone .van-button{flex:none;gap:4px}
+#contactPhones{margin:-12px 0}
+.contact-qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contact-qr-grid.single{grid-template-columns:minmax(0,200px);justify-content:center}
+.contact-qr{margin:0;padding:8px;border:1px solid var(--xw-border);border-radius:8px;background:#fff}
+.contact-qr img{display:block;width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.contact-tip{margin:12px 0 0;text-align:center}
+</style></head><body><main class="xw-page service-page"><header class="van-nav-bar xw-nav-bar"><div class="van-nav-bar__content"><button class="xw-back" id="back" type="button" aria-label="返回上一页"><i class="van-icon van-icon-arrow-left" aria-hidden="true"></i></button><h1 class="van-nav-bar__title">联系客服</h1></div></header>
+<section class="contact-intro"><img src="../../assets/brand/wang-mark.svg" alt="湘旺槟榔"><h2>湘旺槟榔客服</h2><p class="contact-hours" id="serviceHours">营业时间 每天 09:00–22:00</p></section>
+<section class="xw-card" aria-labelledby="phoneTitle"><h3 class="xw-card-title" id="phoneTitle">电话联系</h3><div id="contactPhones"></div></section>
+<section class="xw-card" aria-labelledby="qrTitle"><h3 class="xw-card-title" id="qrTitle">微信联系</h3><div class="contact-qr-grid" id="contactQrs"></div><p class="contact-tip xw-note">长按二维码识别或保存至相册</p></section>
+</main><script>
+(()=>{
+  // 营业时间文案由后台「系统配置 → 联系客服」维护
+  const hours=SiteConfig.read().serviceHours;document.getElementById('serviceHours').textContent=hours?'营业时间 '+hours:'';document.getElementById('serviceHours').hidden=!hours;
+  const config=SiteConfig.read().contact,phones=document.getElementById('contactPhones'),grid=document.getElementById('contactQrs');
+  // 只显示填了号码的客服电话；都没填时显示示例占位
+  (config.phones.some(item=>item.number)?config.phones.filter(item=>item.number):config.phones).forEach((item,index)=>{
+    const card=document.createElement('section');card.className='contact-phone';
+    const number=document.createElement('strong');number.textContent=item.number||(index?'0731-XXXXXXXX':'400-XXX-XXXX');card.append(number);
+    if(SiteConfig.validPhone(item.number)){const call=document.createElement('a');call.className='van-button van-button--primary van-button--small van-button--round';call.href='tel:'+item.number.replace(/-/g,'');call.innerHTML='<i class="van-icon van-icon-phone-o" aria-hidden="true"></i>拨打';call.setAttribute('aria-label','拨打'+item.number);card.append(call)}
+    phones.append(card);
+  });
+  grid.classList.toggle('single',config.qrs.length===1);
+  config.qrs.forEach(item=>{const figure=document.createElement('figure');figure.className='contact-qr';const image=document.createElement('img');image.src=item.image;image.alt='微信联系二维码';figure.append(image);grid.append(figure)});
+  document.getElementById('back').onclick=()=>{let internal=false;try{internal=new URL('.',document.referrer).href===new URL('.',location.href).href}catch(_){}if(internal&&history.length>1)history.back();else location.href='my-home.html'};
+})();
+</script></body></html>

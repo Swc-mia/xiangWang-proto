@@ -1,0 +1,467 @@
+/*
+ * 湘旺槟榔小程序 UI 规范 v2：朱砂红 #D9302A + 白底 + 金色点缀（见项目根目录《湘旺槟榔UI设计规范.html》）。
+ * 引入顺序：vendor/vant-4.10.2.css → brand.css → xw-vant.css（放最后，覆盖 Vant 变量）。
+ * 设计稿宽 375，原型按 px 写；规范说明见 pages/xiangwang-miniapp/ui-spec.html。
+ */
+
+/* ========== 1. 设计变量 ========== */
+:root{
+  /* 品牌色 */
+  --xw-primary:#D9302A;
+  --xw-primary-active:#B5241F;
+  --xw-tint:#FDECEA;
+  --xw-gradient:#D9302A;                                   /* 主按钮：纯色，不用渐变 */
+  --xw-faint:#FFF6F5;
+  /* 金色与黑金：只做点缀 */
+  --xw-gold:#C59A55;
+  --xw-gold-light:#FFE3A3;
+  --xw-bk-gold:#E2C48E;
+  --xw-bk:linear-gradient(135deg,#2B2825 0%,#161514 100%);
+  /* 背景渐变 */
+  --xw-gradient-wine-cream:linear-gradient(135deg,#E2453F 0%,#D9302A 100%);   /* 订单状态卡等小面积强调 */
+  --xw-gradient-soft:linear-gradient(180deg,#FDECEA 0%,#F5F5F5 100%);
+  --xw-gradient-cream:linear-gradient(135deg,#FFFFFF 0%,#F5F5F5 100%);
+  --xw-gradient-mist:linear-gradient(180deg,#FBE4E1 0,#FCEFED 120px,#F5F5F5 260px);  /* 子页面顶部渐变 */
+  --xw-sub-bg:linear-gradient(180deg,#FBE4E1 0,#FCEFED 120px,#F5F5F5 260px) top/100% 260px no-repeat,#F5F5F5;
+  --xw-nav-bg:#FBE6E3;
+  /* 文字 */
+  --xw-text:#1F1D1B;
+  --xw-text-2:#8A8683;
+  --xw-text-3:#B8B4B1;
+  /* 背景与边框 */
+  --xw-page:#F5F5F5;
+  --xw-surface:#FFFFFF;
+  --xw-cream:#F2F2F2;
+  --xw-border:#EEEEEE;
+  /* 语义色 */
+  --xw-warning:#E5730F;
+  --xw-danger:#D9302A;
+  /* 字号：标题 20 / 正文 15 / 辅助 14 / 说明 12 */
+  --xw-font-title:20px;
+  --xw-font-body:15px;
+  --xw-font-aux:14px;
+  --xw-font-note:12px;
+  /* 间距与圆角 */
+  --xw-gutter:16px;
+  --xw-radius-card:12px;
+  --xw-capsule-space:100px;
+
+  /* ---- Vant 基础变量 ---- */
+  --van-primary-color:#D9302A;
+  --van-success-color:#07c160;
+  --van-danger-color:#D9302A;
+  --van-warning-color:#E5730F;
+  --van-text-color:#1F1D1B;
+  --van-text-color-2:#8A8683;
+  --van-text-color-3:#B8B4B1;
+  --van-active-color:#F2F2F2;
+  --van-active-opacity:.7;
+  --van-background:#F5F5F5;
+  --van-background-2:#FFFFFF;
+  --van-background-3:#FFFFFF;
+  --van-border-color:#EEEEEE;
+  --van-font-size-xs:10px;
+  --van-font-size-sm:12px;
+  --van-font-size-md:14px;
+  --van-font-size-lg:17px;
+  --van-line-height-sm:18px;
+  --van-line-height-md:20px;
+  --van-line-height-lg:24px;
+  --van-radius-sm:4px;
+  --van-radius-md:8px;
+  --van-radius-lg:12px;
+  --van-base-font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --van-price-font:"DIN Alternate","DIN Condensed","Roboto Condensed",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+
+  /* 按钮：胶囊圆角 */
+  --van-button-default-height:44px;
+  --van-button-default-font-size:15px;
+  --van-button-default-color:#1F1D1B;
+  --van-button-default-background:#FFFFFF;
+  --van-button-default-border-color:#EEEEEE;
+  --van-button-large-height:48px;
+  --van-button-normal-font-size:14px;
+  --van-button-normal-padding:0 18px;
+  --van-button-small-height:30px;
+  --van-button-small-font-size:12px;
+  --van-button-small-padding:0 14px;
+  --van-button-mini-height:26px;
+  --van-button-mini-font-size:12px;
+  --van-button-mini-padding:0 10px;
+  --van-button-plain-background:#FFFFFF;
+  --van-button-round-radius:999px;
+  --van-button-disabled-opacity:1;
+
+  /* 单元格 */
+  --van-cell-font-size:15px;
+  --van-cell-line-height:24px;
+  --van-cell-vertical-padding:14px;
+  --van-cell-horizontal-padding:16px;
+  --van-cell-background:#FFFFFF;
+  --van-cell-active-color:#F2F2F2;
+  --van-cell-value-color:#8A8683;
+  --van-cell-value-font-size:14px;
+  --van-cell-label-color:#8A8683;
+  --van-cell-label-font-size:14px;
+  --van-cell-label-line-height:20px;
+  --van-cell-label-margin-top:4px;
+  --van-cell-icon-size:18px;
+  --van-cell-right-icon-color:#B8B4B1;
+  --van-cell-group-background:#FFFFFF;
+  --van-cell-group-title-color:#8A8683;
+  --van-cell-group-title-font-size:14px;
+  --van-cell-group-title-padding:16px 16px 8px;
+  --van-cell-group-inset-padding:0 16px;
+  --van-cell-group-inset-radius:12px;
+  --van-cell-group-inset-title-padding:16px 16px 8px;
+
+  /* 标签 */
+  --van-tag-font-size:12px;
+  --van-tag-line-height:18px;
+  --van-tag-padding:0 6px;
+  --van-tag-radius:4px;
+  --van-tag-medium-padding:2px 8px;
+  --van-tag-large-font-size:14px;
+  --van-tag-plain-background:#FFFFFF;
+  --van-tag-default-color:#8A8683;
+
+  /* 步进器 */
+  --van-stepper-background:#F5F5F5;
+  --van-stepper-button-icon-color:#1F1D1B;
+  --van-stepper-button-disabled-color:#F5F5F5;
+  --van-stepper-button-disabled-icon-color:#C8C8C8;
+  --van-stepper-button-round-theme-color:#D9302A;
+  --van-stepper-input-width:36px;
+  --van-stepper-input-height:28px;
+  --van-stepper-input-font-size:14px;
+  --van-stepper-radius:6px;
+
+  /* 弹层、遮罩、确认弹窗 */
+  --van-overlay-background:rgba(0,0,0,.45);
+  --van-popup-background:#FFFFFF;
+  --van-popup-round-radius:16px;
+  --van-popup-close-icon-size:20px;
+  --van-popup-close-icon-color:#B8B4B1;
+  --van-popup-close-icon-margin:12px;
+  --van-dialog-width:300px;
+  --van-dialog-radius:16px;
+  --van-dialog-background:#FFFFFF;
+  --van-dialog-font-size:16px;
+  --van-dialog-header-padding-top:24px;
+  --van-dialog-message-font-size:14px;
+  --van-dialog-message-padding:24px;
+  --van-dialog-has-title-message-text-color:#8A8683;
+  --van-dialog-confirm-button-text-color:#D9302A;
+
+  /* 轻提示 */
+  --van-toast-background:rgba(31,29,27,.9);
+  --van-toast-text-color:#fff;
+  --van-toast-font-size:14px;
+  --van-toast-radius:8px;
+  --van-toast-max-width:72%;
+  --van-toast-text-padding:10px 16px;
+
+  /* 空状态、加载 */
+  --van-empty-padding:32px 0;
+  --van-empty-image-size:112px;
+  --van-empty-description-margin-top:12px;
+  --van-empty-description-padding:0 40px;
+  --van-empty-description-color:#8A8683;
+  --van-empty-description-font-size:14px;
+  --van-empty-bottom-margin-top:20px;
+  --van-loading-spinner-color:#D9302A;
+  --van-loading-spinner-size:24px;
+  --van-loading-text-color:#8A8683;
+  --van-loading-text-font-size:14px;
+
+  /* 标签页、侧边导航、搜索 */
+  --van-tabs-default-color:#D9302A;
+  --van-tab-active-font-weight:600;
+  --van-tabs-nav-background:transparent;
+  --van-tabs-bottom-bar-color:#D9302A;
+  --van-tabs-bottom-bar-width:20px;
+  --van-tab-text-color:#8A8683;
+  --van-tab-active-text-color:#1F1D1B;
+  --van-tab-font-size:14px;
+  --van-sidebar-width:84px;
+  --van-sidebar-font-size:14px;
+  --van-sidebar-line-height:20px;
+  --van-sidebar-padding:18px 12px;
+  --van-sidebar-text-color:#8A8683;
+  --van-sidebar-background:#F5F5F5;
+  --van-sidebar-active-color:#F2F2F2;
+  --van-sidebar-selected-text-color:#D9302A;
+  --van-sidebar-selected-background:#FFFFFF;
+  --van-sidebar-selected-border-color:#D9302A;
+  --van-sidebar-selected-border-width:3px;
+  --van-sidebar-selected-border-height:16px;
+  --van-search-padding:0 16px;
+  --van-search-background:transparent;
+  --van-search-content-background:#FFFFFF;
+  --van-search-input-height:40px;
+  --van-search-left-icon-color:#B8B4B1;
+  --van-field-placeholder-text-color:#B8B4B1;
+  --van-field-input-text-color:#1F1D1B;
+  --van-field-word-limit-color:#B8B4B1;
+
+  /* 复选、单选 */
+  --van-checkbox-size:20px;
+  --van-checkbox-border-color:#CCCCCC;
+  --van-checkbox-checked-icon-color:#D9302A;
+  --van-checkbox-disabled-background:#F2F2F2;
+  --van-checkbox-disabled-icon-color:#EEEEEE;
+  --van-checkbox-label-color:#1F1D1B;
+  --van-radio-size:20px;
+  --van-radio-border-color:#CCCCCC;
+  --van-radio-checked-icon-color:#D9302A;
+  --van-radio-disabled-background:#F2F2F2;
+  --van-radio-disabled-icon-color:#EEEEEE;
+
+  /* 底部结算栏、商品操作栏、标题栏、底部 Tab */
+  --van-submit-bar-height:60px;
+  --van-submit-bar-z-index:1000;
+  --van-submit-bar-background:#FFFFFF;
+  --van-submit-bar-text-color:#1F1D1B;
+  --van-submit-bar-text-font-size:14px;
+  --van-submit-bar-price-color:#D9302A;
+  --van-submit-bar-price-font-size:14px;
+  --van-submit-bar-price-integer-font-size:22px;
+  --van-submit-bar-button-width:128px;
+  --van-submit-bar-button-height:44px;
+  --van-submit-bar-tip-color:#E5730F;
+  --van-submit-bar-tip-background:#FFF3E6;
+  --van-action-bar-background:#FFFFFF;
+  --van-action-bar-height:60px;
+  --van-action-bar-button-height:44px;
+  --van-action-bar-icon-width:56px;
+  --van-action-bar-icon-size:22px;
+  --van-action-bar-icon-color:#1F1D1B;
+  --van-action-bar-icon-text-color:#8A8683;
+  --van-action-bar-icon-font-size:12px;
+  --van-action-bar-icon-active-color:transparent;
+  --van-nav-bar-height:44px;
+  --van-nav-bar-background:transparent;
+  --van-nav-bar-icon-color:#1F1D1B;
+  --van-nav-bar-title-text-color:#1F1D1B;
+  --van-nav-bar-title-font-size:20px;
+  --van-tabbar-height:50px;
+  --van-tabbar-background:#FFFFFF;
+  --van-tabbar-item-font-size:12px;
+  --van-tabbar-item-text-color:#8A8683;
+  --van-tabbar-item-active-color:#D9302A;
+  --van-tabbar-item-active-background:#FFFFFF;
+  --van-tabbar-item-icon-size:22px;
+}
+
+/* ========== 2. 页面骨架 ========== */
+.xw-page{box-sizing:border-box;width:min(100%,390px);min-height:100dvh;margin:0 auto;background:var(--xw-page);color:var(--xw-text);font:14px/1.5 var(--van-base-font)}
+.xw-card{margin:0 var(--xw-gutter) 12px;padding:16px;border-radius:var(--xw-radius-card);background:var(--xw-surface)}
+.xw-card-title{margin:0 0 12px;font-size:var(--xw-font-body);font-weight:600;line-height:24px;color:var(--xw-text)}
+.xw-section-title{margin:0;font-size:var(--xw-font-title);font-weight:700;line-height:28px;color:var(--xw-text)}
+.xw-note{color:var(--xw-text-2);font-size:var(--xw-font-note);line-height:18px}
+.xw-warning-text{color:var(--xw-warning);font-size:var(--xw-font-note);line-height:18px}
+.van-cell-group--inset{margin-bottom:12px}
+/* 标题统一系统无衬线字体（覆盖 common.js 注入的宋体标题） */
+html[data-brand-surface="mobile"] body :is(h1,h2,h3,.xw-section-title,.van-nav-bar__title){font-family:var(--van-base-font);letter-spacing:0}
+
+/* ========== 3. 顶部标题栏：左对齐标题，右侧给胶囊留 100px ========== */
+.van-nav-bar.xw-nav-bar{background:transparent}
+.xw-nav-bar .van-nav-bar__content{justify-content:flex-start;gap:4px;padding:0 var(--xw-capsule-space) 0 var(--xw-gutter)}
+.xw-nav-bar .van-nav-bar__title{max-width:none;margin:0;overflow:hidden;font-size:var(--xw-font-title);font-weight:700;line-height:28px;white-space:nowrap;text-overflow:ellipsis}
+.xw-nav-bar--sticky{position:sticky;top:0;z-index:100;background:var(--xw-nav-bg)!important}
+.xw-back{box-sizing:border-box;display:grid;place-items:center;flex:none;width:28px;height:28px;margin:0 0 0 -6px;padding:0;border:0;border-radius:50%;background:none;color:var(--xw-text);font-size:22px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xw-back .van-icon,.van-nav-bar .xw-back .van-icon{color:inherit}
+.xw-back:active{opacity:.6}
+/* 透明圆形返回：用在大图顶部（商品详情） */
+.xw-back--ghost{width:36px;height:36px;margin:0;border:0;background:rgba(31,29,27,.28);color:#fff;font-size:20px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.xw-back--ghost:active{background:rgba(31,29,27,.4)}
+
+/* ========== 4. 按钮：主按钮酒红渐变，次按钮描边，文字按钮 ========== */
+.van-button{font-weight:400;letter-spacing:.5px;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+/* 按钮里直接写文字（不包 van-button__content）时也垂直居中 */
+.van-button:not(:has(>.van-button__content)){display:inline-flex;align-items:center;justify-content:center}
+.van-button--block:not(:has(>.van-button__content)){display:flex}
+.van-button--primary:not(.van-button--plain){background:var(--xw-gradient);border-color:transparent;color:#fff}
+.van-button--primary:not(.van-button--plain):before{display:none}
+.van-button--primary:not(.van-button--plain):not(:disabled):active{background:var(--xw-primary-active)}
+.van-button--primary.van-button--plain{background:var(--xw-surface);border-color:var(--xw-primary);color:var(--xw-primary)}
+.van-button--primary.van-button--plain:active:before{opacity:.04}
+/* 浅底按钮：次级但需要强调时用（如「加入购物车」） */
+.van-button.xw-button--soft{background:var(--xw-tint);border:var(--van-button-border-width) solid var(--xw-tint);color:var(--xw-primary)}
+.van-button.xw-button--soft:active:before{opacity:.05}
+.van-button:disabled,.van-button.van-button--disabled{background:#E6E6E6!important;border-color:#E6E6E6!important;color:#FFFFFF!important;opacity:1;cursor:not-allowed}
+.van-button:disabled:before{display:none}
+.xw-text-button{display:inline-flex;align-items:center;gap:2px;margin:0;padding:0;border:0;background:none;color:var(--xw-primary);font:inherit;font-size:var(--xw-font-aux);cursor:pointer}
+.xw-text-button--muted{color:var(--xw-text-2)}
+.xw-text-button:active{opacity:.6}
+
+/* ========== 5. 单元格：正文 17、值和说明 14 ========== */
+.van-cell__title{min-width:0}
+.van-cell__value{flex:none;max-width:62%}
+.xw-cells--compact{--van-cell-font-size:14px;--van-cell-vertical-padding:10px;--van-cell-line-height:20px}
+.xw-cells--compact .van-cell__value{color:var(--xw-text);font-size:14px}
+.xw-cells--compact .van-cell:after{display:none}
+
+/* ========== 6. 标签：实心 / 描边 / 浅底 ========== */
+.van-tag{font-weight:500}
+.van-tag.xw-tag--soft{background:var(--xw-tint);color:var(--xw-primary)}
+.van-tag.xw-tag--muted{background:var(--xw-cream);color:var(--xw-text-2)}
+.van-tag.xw-tag--warning{background:#FFF3E6;color:var(--xw-warning)}
+/* 渐变工具类 */
+.xw-bg-wine-cream{background:var(--xw-gradient-wine-cream);color:#fff}.xw-bg-soft{background:var(--xw-gradient-soft)}.xw-bg-cream{background:var(--xw-gradient-cream)}.xw-bg-mist{background:var(--xw-gradient-mist)}
+.van-tag.xw-tag--warning{background:#FFF3E6;color:var(--xw-warning)}
+.van-tag.xw-tag--danger{background:#fdecea;color:var(--xw-danger)}
+
+/* ========== 7. 步进器（加减按钮可用原生 button + span） ========== */
+.van-stepper{display:inline-flex;align-items:center}
+.van-stepper__minus,.van-stepper__plus{cursor:pointer}
+.van-stepper__minus:disabled,.van-stepper__plus:disabled{color:var(--van-stepper-button-disabled-icon-color);background:var(--van-stepper-button-disabled-color);cursor:not-allowed}
+span.van-stepper__input{display:inline-flex;align-items:center;justify-content:center}
+
+/* ========== 8. 复选 / 单选：原生 input + Vant 图标 ========== */
+.van-checkbox{position:relative;gap:0}
+.xw-check-input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.xw-check-input:checked+.van-checkbox__icon .van-icon{color:#fff;background:var(--van-checkbox-checked-icon-color);border-color:var(--van-checkbox-checked-icon-color)}
+.xw-check-input:disabled+.van-checkbox__icon{cursor:not-allowed}
+.xw-check-input:disabled+.van-checkbox__icon .van-icon{color:transparent;background:var(--van-checkbox-disabled-background);border-color:var(--van-checkbox-disabled-icon-color)}
+.xw-check-input:focus-visible+.van-checkbox__icon .van-icon{outline:2px solid var(--xw-primary);outline-offset:2px}
+.van-checkbox__label{font-size:var(--xw-font-aux)}
+.van-radio__icon--disabled.van-radio__icon--checked .van-icon{color:transparent}
+
+/* ========== 9. 分段选择（Vant 无此组件，规范自定义） ========== */
+.xw-segment{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--xw-primary)}
+.xw-segment>button{flex:1;height:34px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.88);font:400 15px/34px var(--van-base-font);cursor:pointer;transition:background .2s,color .2s}
+.xw-segment>button[aria-selected="true"]{background:#fff;color:var(--xw-primary);font-weight:600;box-shadow:none}
+.xw-segment>button[aria-disabled="true"]{color:rgba(255,255,255,.45)}
+
+/* ========== 10. 底部弹层：带标题和关闭；用 .open 切换 ========== */
+.xw-overlay{position:fixed;inset:0;z-index:2000;background:var(--van-overlay-background);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.xw-overlay.open{opacity:1;visibility:visible}
+.van-popup.xw-popup{z-index:2001;left:50%;right:auto;width:min(100%,390px);max-height:80dvh;display:flex;flex-direction:column;overflow:hidden;color:var(--xw-text);transform:translate3d(-50%,100%,0);visibility:hidden;transition:transform .25s ease,visibility .25s}
+.van-popup.xw-popup.open{transform:translate3d(-50%,0,0);visibility:visible}
+.xw-popup__header{position:relative;flex:none;display:flex;align-items:center;justify-content:center;height:52px;padding:0 48px;font-size:var(--xw-font-body);font-weight:600}
+.xw-popup__close{display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.xw-popup__close.van-popup__close-icon--top-right{top:12px;right:12px}
+.xw-popup__body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--xw-gutter)}
+.xw-popup__footer{flex:none;padding:12px var(--xw-gutter) calc(12px + env(safe-area-inset-bottom))}
+
+/* ========== 11. 轻提示：居中，加 .show 显示 ========== */
+.van-toast.xw-toast,html body .account-toast{position:fixed;z-index:3000;top:50%;left:50%;right:auto;bottom:auto;box-sizing:border-box;width:-webkit-fit-content;width:fit-content;min-width:96px;max-width:72%;min-height:0;margin:0;padding:10px 16px;border-radius:8px;background:var(--van-toast-background);color:#fff;font-size:14px;line-height:20px;text-align:center;white-space:pre-wrap;transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility .15s}
+.van-toast.xw-toast.show,html body .account-toast.show{opacity:1;visibility:visible}
+
+/* ========== 12. 空状态、加载中 ========== */
+.van-empty__image svg{display:block;width:100%;height:100%}
+.van-empty__description{text-align:center}
+.van-empty__bottom .van-button{min-width:120px}
+
+/* ========== 13. 价格：¥ 小一号 ========== */
+.xw-price{display:inline-block;color:var(--xw-primary);font-family:var(--van-price-font);font-size:19px;font-weight:700;line-height:1.2;white-space:nowrap}
+.xw-price::first-letter{margin-right:1px;font-size:.72em}
+.xw-price--small{font-size:15px}
+.xw-price--large{font-size:28px}
+.xw-price--text{color:var(--xw-text)}
+.xw-price-origin{color:var(--xw-text-3);font-size:12px;font-weight:400;text-decoration:line-through}
+
+/* ========== 14. 底部结算栏 / 商品操作栏：限制在 390 画布内 ========== */
+.van-submit-bar.xw-submit-bar{left:50%;width:min(100%,390px);border-top:1px solid var(--xw-border);transform:translateX(-50%);padding-bottom:env(safe-area-inset-bottom)}
+.xw-submit-bar .van-submit-bar__text{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;color:var(--xw-text-2);font-size:var(--xw-font-aux);line-height:24px}
+.xw-submit-bar .van-submit-bar__price{font-size:20px;line-height:24px}
+.xw-submit-bar .van-submit-bar__button{font-size:15px;font-weight:400;letter-spacing:1px}
+.xw-submit-bar .van-submit-bar__price{font-family:var(--van-price-font)}
+.van-action-bar.xw-action-bar{left:50%;right:auto;width:min(100%,390px);padding:0 12px env(safe-area-inset-bottom) 0;border-top:1px solid var(--xw-border);transform:translateX(-50%);z-index:1000}
+.xw-action-bar .van-action-bar-icon{border:0;background:none;cursor:pointer}
+.xw-action-bar .van-action-bar-button{font-size:14px;font-weight:400;letter-spacing:.5px}
+.xw-action-bar .van-action-bar-button--warning{background:var(--xw-tint);border-color:var(--xw-tint);color:var(--xw-primary)}
+.xw-action-bar .van-action-bar-button--danger{background:var(--xw-gradient);border-color:transparent;color:#fff}
+.xw-action-bar .van-action-bar-button--danger:not(:disabled):active{background:var(--xw-primary-active)}
+.xw-action-bar .van-action-bar-button:before{display:none}
+
+/* ========== 15. 确认弹窗（原生 dialog 或遮罩内居中） ========== */
+dialog.xw-dialog{box-sizing:border-box;width:var(--van-dialog-width);max-width:calc(100% - 48px);padding:0;border:0;border-radius:var(--van-dialog-radius);background:var(--van-dialog-background);color:var(--xw-text);font-family:var(--van-base-font)}
+dialog.xw-dialog::backdrop{background:var(--van-overlay-background)}
+.xw-dialog-mask{position:fixed;inset:0;z-index:2000;display:none;place-items:center;background:var(--van-overlay-background)}
+.xw-dialog-mask.open{display:grid}
+.xw-dialog-mask>.van-dialog{position:relative;top:auto;left:auto;right:auto;transform:none;margin:0}
+.van-dialog__footer .van-button{background:transparent}
+.van-dialog__footer .van-dialog__cancel{color:var(--xw-text-2)}
+.van-dialog__footer .van-dialog__confirm{color:var(--xw-primary);font-weight:600}
+.van-dialog__footer .xw-dialog__confirm--danger{color:var(--xw-danger)}
+.van-dialog__footer .van-hairline--left:after{border-left-width:1px}
+
+/* ========== 16. 商品选购弹层（公共组件 product-selector，仅在引入本文件的页面生效） ========== */
+#skuSheet.product-selector-sheet{z-index:2001;padding:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:var(--xw-surface);font-family:var(--van-base-font)}
+.product-selector-shade{z-index:2000;background:var(--van-overlay-background)}
+.product-selector-sheet .sheet-head{position:relative;justify-content:flex-start;height:52px;margin:0}
+.product-selector-sheet .sheet-title{font-size:var(--xw-font-body);font-weight:600}
+.product-selector-sheet .sheet-close{position:absolute;top:12px;right:-4px;width:28px;height:28px;padding:4px;color:var(--xw-text-3)}
+.product-selector-sheet .sku-visual{width:96px;height:96px}
+.product-selector-sheet .sku-media{border-radius:8px;background-color:var(--xw-cream)}
+.product-selector-sheet .sku-copy h2{margin:2px 0 8px;font-size:15px;font-weight:600;line-height:1.45}
+.product-selector-sheet .sku-price{display:inline-block;color:var(--xw-primary);font-family:var(--van-price-font);font-size:22px;font-weight:700}
+.product-selector-sheet .sku-price::first-letter{margin-right:1px;font-size:.72em}
+.sku-price-rules{margin-top:6px;color:var(--xw-text-2);font-size:12px;line-height:20px}
+.sku-price-rules .active,.product-selector-sheet .sku-price-rules .active{color:var(--xw-primary);font-weight:600}
+.product-selector-sheet .inline-purchase-options{padding:12px 0 16px;border-top:1px solid var(--xw-border)}
+.product-selector-sheet .inline-quantity-row{display:flex;align-items:center;justify-content:space-between;margin-top:0}
+.product-selector-sheet .inline-quantity-heading{margin:0}
+.product-selector-sheet .inline-option-label{font-size:var(--xw-font-aux);font-weight:500}
+.product-selector-sheet .inline-stepper{display:inline-flex;align-items:center;gap:2px;height:28px;border:0}
+.product-selector-sheet .inline-stepper button{width:28px;height:28px;border-radius:6px 0 0 6px;background:var(--van-stepper-background);color:var(--xw-text);font-size:16px;line-height:28px}
+.product-selector-sheet .inline-stepper button+span+button{border-radius:0 6px 6px 0}
+.product-selector-sheet .inline-stepper span{width:36px;height:28px;border:0;background:var(--van-stepper-background);font-size:14px}
+.product-selector-sheet .sku-actions{display:flex;gap:10px}.product-selector-sheet .sku-actions button{flex:1;min-width:0;width:auto}.product-selector-sheet .sku-actions button[hidden]{display:none}
+.product-selector-sheet :is(#confirm,#buyNow){box-shadow:none!important;height:44px;border-radius:999px;background:var(--xw-gradient)!important;font-size:14px;font-weight:400;letter-spacing:.5px}
+.product-selector-sheet :is(#confirm,#buyNow):not(:disabled):active{background:var(--xw-primary-active)!important}
+.product-selector-sheet #confirm.is-secondary:not(:disabled){background:var(--xw-tint)!important;color:var(--xw-primary)!important}
+.product-selector-sheet :is(#confirm,#buyNow):disabled{background:#E6E6E6!important;color:#FFFFFF!important}
+
+/* ---------- 补充通用写法 ---------- */
+/* 表单行：输入框占满一行（不受单元格取值 62% 宽度限制） */
+.van-field .van-cell__value{flex:1;min-width:0;max-width:none;text-align:left}
+/* 开关：原型用 class 切换（.on），按钮去掉默认边框内边距 */
+button.van-switch{border:0;padding:0;cursor:pointer}
+.van-switch.on{background:var(--van-switch-on-background,var(--xw-primary))}
+.van-switch.on .van-switch__node{transform:translateX(calc(var(--van-switch-width,2em) - var(--van-switch-node-size,1em) - 4px))}
+/* 单元格做成按钮或链接 */
+button.van-cell{width:100%;border:0;text-align:left;font-family:inherit;cursor:pointer}
+a.van-cell{text-decoration:none;color:inherit}
+/* 二级页面顶部淡渐变（标题栏同时设透明底） */
+.xw-page--mist{background:var(--xw-gradient-mist) top/100% 280px no-repeat,var(--xw-page)}
+.xw-page--mist .xw-nav-bar,.xw-page--mist .van-nav-bar{background:transparent}
+
+/* ========== v2 标题栏：标题居中 17/500，左侧细线返回箭头 ========== */
+.xw-nav-bar .van-nav-bar__content{position:relative;justify-content:center!important;padding:0 100px!important}
+.xw-nav-bar .van-nav-bar__title{flex:none;max-width:100%;margin:0 auto!important;text-align:center;font-size:17px!important;font-weight:400!important;line-height:24px!important;color:var(--xw-text)}
+.xw-nav-bar .xw-back{position:absolute;left:8px;top:50%;width:36px;height:36px;margin:0!important;transform:translateY(-50%)}
+.xw-back>.van-icon{font-size:0!important;line-height:0}
+.xw-back>.van-icon::before{content:""!important;display:block;width:24px;height:24px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4.5 7.5 12l7.5 7.5'/%3E%3C/svg%3E") center/24px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4.5 7.5 12l7.5 7.5'/%3E%3C/svg%3E") center/24px no-repeat}
+/* Tab 页（商品分类、购物车）标题居左，字号字重和子页面标题一致（17 / 常规） */
+body[data-miniapp-tab] .xw-nav-bar .van-nav-bar__content{justify-content:flex-start!important;padding:0 100px 0 16px!important}
+body[data-miniapp-tab] .xw-nav-bar .van-nav-bar__title{margin:0!important;text-align:left;font-size:17px!important;font-weight:400!important;line-height:24px!important}
+/* 店员配送、我的订单：浅灰底不要粉色渐变，卡片保持白色 */
+html[data-brand-surface="mobile"] body:has(.xw-plain-page){background:#F5F5F5!important}
+.xw-back--ghost>.van-icon::before{width:20px;height:20px;-webkit-mask-size:20px;mask-size:20px}
+
+/* ========== v2 补充：库存条、黑金、氛围背景 ========== */
+/* 商品图低库存条：4–10 灰条「剩 N 包」，1–3 深色条「仅剩 N 包」数字亮金，0 售罄蒙层 */
+.xw-stock{position:absolute;left:0;right:0;bottom:0;z-index:1;height:22%;min-height:20px;display:flex;align-items:center;justify-content:center;gap:1px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;letter-spacing:.5px;pointer-events:none}
+.xw-stock b{font-family:var(--van-price-font);font-size:14px;margin:0 1px}
+.xw-stock--urgent{background:rgba(0,0,0,.72)}
+.xw-stock--urgent b{color:var(--xw-gold-light);font-size:15px}
+.xw-soldout{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(255,255,255,.55);pointer-events:none}
+.xw-soldout span{padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+.xw-soldout~img,.xw-is-soldout img{filter:grayscale(1);opacity:.6}
+/* 黑金：每屏最多一块 */
+.xw-bk{background:var(--xw-bk);color:#fff;border:1px solid rgba(197,154,85,.35)}
+.xw-bk-gold{color:var(--xw-bk-gold)}
+/* 「我的」页氛围背景 */
+.xw-page--atmos{background:linear-gradient(180deg,#FBE1DE 0%,#FDF0EE 34%,#F5F5F5 72%) top/100% 420px no-repeat,#F5F5F5}
+
+/* ========== 标题栏滚动态：滑动后吸顶区域变白 ========== */
+.xw-nav-bar,.orders-top,.detail-nav,main>.top{transition:background-color .2s,box-shadow .2s}
+html.xw-scrolled body .xw-nav-bar--sticky,
+html.xw-scrolled body .detail-nav,
+html.xw-scrolled body .orders-top,
+html.xw-scrolled body main>.top,
+html.xw-scrolled body main>.xw-nav-bar,
+html.xw-scrolled body main>.nav.xw-nav-bar{background:#FFFFFF!important;box-shadow:0 1px 0 rgba(31,29,27,.06)}

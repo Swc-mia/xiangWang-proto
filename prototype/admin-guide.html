@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>湘旺槟榔管理后台 · 操作手册</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand/wang-mark.svg">
+<style>
+:root{--wine:#811839;--wine-dark:#67122d;--tint:#f6e8e9;--text:#392d2c;--text2:#89746e;--text3:#a99790;--page:#faf6ef;--card:#fffdf9;--cream:#f4ebdd;--border:#e5d8c9;--warn:#b54708;--warn-bg:#fdf3e7;--ok:#2f7a55;--ok-bg:#eef7f1;--err:#d92d20}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--wine);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+/* 左侧目录 */
+.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 20px 40px 28px;border-right:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:18px;font-weight:700;color:var(--wine)}.brand img{width:28px}
+.toc .sub{margin:0 0 16px;color:var(--text2);font-size:13px}
+.search{width:100%;height:36px;margin-bottom:16px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:#fff;font:inherit;font-size:14px;outline:none}
+.search:focus{border-color:var(--wine);box-shadow:0 0 0 2px rgba(129,24,57,.12)}
+.toc h4{margin:18px 0 6px;color:var(--text3);font-size:12px;font-weight:600;letter-spacing:.05em}
+.toc a{display:block;padding:5px 10px;border-radius:8px;color:var(--text);font-size:14px;line-height:1.5}
+.toc a:hover{background:var(--tint);text-decoration:none}
+.toc a.on{background:var(--tint);color:var(--wine);font-weight:600}
+.toc a[hidden]{display:none}
+/* 正文 */
+main{padding:40px 56px 120px;min-width:0}
+.hero{margin-bottom:32px;padding:32px 36px;border-radius:20px;background:linear-gradient(135deg,var(--wine),#a8455f 60%,#d9b9a4);color:#fff}
+.hero h1{margin:0 0 8px;font-size:30px;line-height:1.3}
+.hero p{margin:0;opacity:.92}
+.hero .meta{margin-top:16px;font-size:13px;opacity:.85}
+section.chapter{margin-bottom:28px;padding:28px 32px;border:1px solid #efe5d9;border-radius:18px;background:var(--card)}
+section.chapter[hidden]{display:none}
+h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:22px;line-height:1.4}
+h2 .no{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:var(--wine);color:#fff;font-size:15px}
+.lead{margin:0 0 18px;color:var(--text2)}
+h3{margin:26px 0 10px;padding-left:10px;border-left:3px solid var(--wine);font-size:17px;line-height:1.4}
+h3:first-of-type{margin-top:10px}
+.open{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:0 10px;border:1px solid var(--border);border-radius:14px;color:var(--text2);font-size:12px;font-weight:400;line-height:24px;vertical-align:middle}
+.open:hover{border-color:var(--wine);color:var(--wine);text-decoration:none}
+ol.steps{counter-reset:s;margin:10px 0 14px;padding:0;list-style:none}
+ol.steps>li{position:relative;margin:0 0 10px;padding:0 0 0 40px}
+ol.steps>li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--wine);font-size:13px;font-weight:700}
+ul{margin:8px 0 14px;padding-left:22px}li{margin:4px 0}
+b.ui{padding:1px 6px;border-radius:5px;background:var(--cream);color:var(--wine-dark);font-weight:600;white-space:nowrap}
+.mean,.tip,.warn{margin:12px 0;padding:12px 16px;border-radius:12px;font-size:14px}
+.mean{background:#f7f1ea;border-left:4px solid #c9a98f}.mean::before{content:"这是什么意思";display:block;margin-bottom:2px;color:#8a6a52;font-size:12px;font-weight:700}
+.tip{background:var(--ok-bg);border-left:4px solid var(--ok)}.tip::before{content:"小技巧";display:block;margin-bottom:2px;color:var(--ok);font-size:12px;font-weight:700}
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn)}.warn::before{content:"注意";display:block;margin-bottom:2px;color:var(--warn);font-size:12px;font-weight:700}
+table{width:100%;margin:10px 0 16px;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid #efe5d9;text-align:left;vertical-align:top}
+th{background:#f7f1ea;color:var(--text2);font-weight:600}
+td:first-child{white-space:nowrap;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 14px}
+.flow span{padding:4px 12px;border-radius:14px;background:var(--tint);color:var(--wine);font-size:13px;font-weight:600}
+.flow i{color:var(--text3);font-style:normal}
+.qa dt{margin-top:14px;font-weight:700}.qa dt::before{content:"问：";color:var(--wine)}
+.qa dd{margin:4px 0 0;color:var(--text)}.qa dd::before{content:"答：";color:var(--ok);font-weight:700}
+.top{position:fixed;right:28px;bottom:28px;width:44px;height:44px;border:0;border-radius:50%;background:var(--wine);color:#fff;font-size:20px;box-shadow:0 6px 16px rgba(129,24,57,.3);cursor:pointer}
+.empty-search{display:none;padding:60px 0;color:var(--text3);text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border)}main{padding:24px 16px 80px}section.chapter{padding:20px}}
+@media print{.toc,.top{display:none}.layout{display:block}main{padding:0}section.chapter{break-inside:avoid-page;border:0}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="brand"><img src="assets/brand/wang-mark.svg" alt="">湘旺槟榔</div>
+  <p class="sub">管理后台操作手册</p>
+  <input class="search" id="search" type="search" placeholder="搜索：如 退款、取货码、发货">
+  <h4>开始使用</h4>
+  <a href="#s-start">1. 登录与界面</a>
+  <a href="#s-daily">2. 每天开店先做什么</a>
+  <h4>处理订单</h4>
+  <a href="#s-status">3. 看懂订单状态</a>
+  <a href="#s-takeaway">4. 外卖订单</a>
+  <a href="#s-pickup">5. 自提订单（核销取货码）</a>
+  <a href="#s-express">6. 快递订单（发货）</a>
+  <a href="#s-find">7. 查找订单与看详情</a>
+  <a href="#s-edit">8. 改收货信息、写备注</a>
+  <a href="#s-refund">9. 登记退款</a>
+  <h4>录入订单</h4>
+  <a href="#s-store">10. 到店收银</a>
+  <a href="#s-phone">11. 电话 / 微信下单</a>
+  <h4>商品与配置</h4>
+  <a href="#s-goods">12. 品类与商品</a>
+  <a href="#s-shipping">13. 配送配置</a>
+  <a href="#s-system">14. 系统配置（小程序内容、提醒）</a>
+  <h4>用户与账号</h4>
+  <a href="#s-users">15. 用户管理</a>
+  <a href="#s-accounts">16. 账号、角色与配送员</a>
+  <h4>数据与答疑</h4>
+  <a href="#s-data">17. 数据中心</a>
+  <a href="#s-auto">18. 系统会自动做的事</a>
+  <a href="#s-faq">19. 常见问题</a>
+  <a href="#s-words">20. 名词解释</a>
+</nav>
+
+<main id="content">
+  <div class="hero">
+    <h1>湘旺槟榔管理后台 · 操作手册</h1>
+    <p>按工作场景一步步讲：遇到什么事，在哪里点，点完会发生什么。新同事从第 1、2 章看起，日常查问题直接用左上角搜索。</p>
+    <div class="meta">适用：店长、店员、客服、商品运营 · 每章标题旁的「打开页面」可直接打开对应的原型页面</div>
+  </div>
+
+  <!-- 1 -->
+  <section class="chapter" id="s-start">
+    <h2><span class="no">1</span>登录与界面</h2>
+    <p class="lead">先认识后台长什么样，知道每个菜单是干什么的。</p>
+
+    <h3>登录后台 <a class="open" href="pages/admin-web/login.html" target="_blank">打开页面 ↗</a></h3>
+    <ol class="steps">
+      <li>打开后台地址，在右侧登录卡片输入 <b class="ui">手机号</b> 和 <b class="ui">密码</b>。</li>
+      <li>点 <b class="ui">登录</b>，成功后自动进入 <b class="ui">工作台</b>。</li>
+    </ol>
+    <div class="mean">手机号就是管理员在「账号管理」里给你建的账号。登录太久没操作会自动退出，页面提示「登录已过期，请重新登录」，重新登录即可。</div>
+    <div class="warn">提示「手机号或密码错误」：检查手机号是否输错、密码大小写。账号被禁用或所属角色被停用也登录不了，请找管理员。</div>
+
+    <h3>认识左侧菜单</h3>
+    <table>
+      <tr><th>菜单</th><th>用来做什么</th></tr>
+      <tr><td>工作台</td><td>打开就知道现在要处理什么：待发货、待自提、配送中、超时订单、库存预警和待办订单列表。</td></tr>
+      <tr><td>录入订单</td><td>顾客到店买东西收款（到店收银），或者把电话、微信下的单录进系统。</td></tr>
+      <tr><td>订单管理</td><td>查所有订单，发货、核销取货码、确认送达、登记退款。</td></tr>
+      <tr><td>商品管理</td><td>品类管理、商品列表（上下架、改价、改库存）、配送配置。</td></tr>
+      <tr><td>数据中心</td><td>经营概览、商品分析、用户分析。</td></tr>
+      <tr><td>用户管理</td><td>小程序用户列表，查看用户的订单、封禁违规用户。</td></tr>
+      <tr><td>系统管理</td><td>系统配置（小程序首页、推荐商品、客服、提醒）、账号管理、角色权限。</td></tr>
+    </table>
+    <div class="mean">你只能看到自己角色有权限的菜单。看不到某个菜单，说明你的角色没有这个页面的权限，需要管理员在「角色权限」里勾选。</div>
+
+    <h3>收起 / 展开侧栏</h3>
+    <ol class="steps">
+      <li>点左上角品牌名右边的 <b class="ui">☰</b> 图标，侧栏收起，只显示图标，内容区更宽。</li>
+      <li>收起后，鼠标移到图标上：有二级菜单的会弹出子菜单，单个页面会显示名称，点一下就能进入。</li>
+      <li>再点一次图标展开。</li>
+    </ol>
+    <div class="mean">「录入订单」「订单管理」内容比较宽，进入时侧栏会自动收起；在这两页展开 / 收起不影响其他页面。</div>
+
+    <h3>个人设置与退出 <a class="open" href="pages/admin-web/profile.html" target="_blank">打开页面 ↗</a></h3>
+    <ol class="steps">
+      <li>点侧栏左下角你的头像和名字，向上弹出菜单。</li>
+      <li>选 <b class="ui">个人设置</b>：可以换头像、改密码（新密码 8–20 位，必须包含字母和数字）。</li>
+      <li>选 <b class="ui">退出登录</b>，确认后回到登录页。公用电脑用完请务必退出。</li>
+    </ol>
+
+    <h3>后台通用的操作习惯</h3>
+    <ul>
+      <li><b>开关都要确认</b>：上下架、启用停用、封禁等开关，点了会先弹窗确认，点「确认」才生效，点错了点「取消」就行。</li>
+      <li><b>列表只滚数据</b>：订单、商品、用户等列表，标题和筛选固定在上面，只有表格滚动，分页一直在底部。</li>
+      <li><b>表头可排序</b>：表头带 ⇅ 的列可以点：第一次从大到小，第二次从小到大，第三次恢复默认。</li>
+      <li><b>下拉框可搜索</b>：选项多时，点开下拉框可以直接打字搜索。</li>
+      <li><b>手机号完整显示</b>：后台所有手机号都完整显示，方便联系顾客，请勿外传。</li>
+    </ul>
+  </section>
+
+  <!-- 2 -->
+  <section class="chapter" id="s-daily">
+    <h2><span class="no">2</span>每天开店先做什么</h2>
+    <p class="lead">开门营业前花一分钟，把这几件事做完，一整天不漏单。</p>
+
+    <h3>场景：早上开门 <a class="open" href="pages/admin-web/workbench.html" target="_blank">打开工作台 ↗</a></h3>
+    <ol class="steps">
+      <li>登录后进入 <b class="ui">工作台</b>，看顶部的待办数字：待发货、待自提、配送中、超时订单、库存预警。</li>
+      <li>点右上角 <b class="ui">开启语音提醒</b>，按钮变成「语音提醒已开启」。</li>
+      <li>如果 <b class="ui">超时订单</b> 不是 0，点它进入超时订单列表，优先处理。</li>
+      <li>如果 <b class="ui">库存预警</b> 不是 0，点它进入商品列表，看哪些商品快卖完了，及时补货、改库存。</li>
+      <li>看下面的 <b class="ui">待办订单</b> 列表，从上往下处理（超时的排在最前面）。</li>
+      <li>工作台页面保持打开，不要关。</li>
+    </ol>
+    <div class="mean">「开启语音提醒」是浏览器的要求：必须先手动点一次，网页才能发出声音。开启后，有新订单、订单超时、库存不足时电脑会语音播报，例如「您有新的外卖订单，请及时处理」。没处理的会按设置的间隔（默认 5 分钟）重复播报。</div>
+    <div class="tip">工作台和订单管理每 30 秒自动刷新一次。有新订单时顶部会出现「有 N 笔新订单」的提示，新订单那一行会闪一下高亮。</div>
+    <div class="warn">电脑不要静音、浏览器标签页不要关；电脑休眠或断网收不到提醒。</div>
+
+    <h3>场景：临时不想接单（忙不过来、提前打烊）</h3>
+    <ol class="steps">
+      <li>进入 <b class="ui">商品管理 → 配送配置</b>。</li>
+      <li>打开最上面的 <b class="ui">暂停接单</b> 开关，确认。</li>
+      <li>工作台顶部会显示红色提示「门店已暂停接单」。恢复时再关掉这个开关。</li>
+    </ol>
+    <div class="mean">暂停接单后，小程序顾客不能下单；已经下了的订单不受影响，照常处理。这个开关点了立即生效，不需要点保存。</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="chapter" id="s-status">
+    <h2><span class="no">3</span>看懂订单状态</h2>
+    <p class="lead">订单状态只表示「东西送到 / 取走没有」，退款单独记录，不是一种状态。</p>
+    <h3>四种订单的流程</h3>
+    <p><b>外卖</b>（店里送到顾客家）</p>
+    <div class="flow"><span>待付款</span><i>→</i><span>配送中</span><i>→</i><span>已完成</span></div>
+    <p><b>自提</b>（顾客自己来店里取）</p>
+    <div class="flow"><span>待付款</span><i>→</i><span>待自提</span><i>→</i><span>已完成</span></div>
+    <p><b>快递</b>（寄快递）</p>
+    <div class="flow"><span>待付款</span><i>→</i><span>待发货</span><i>→</i><span>待收货</span><i>→</i><span>已完成</span></div>
+    <p><b>到店</b>（顾客在店里直接买，后台到店收银录入）</p>
+    <div class="flow"><span>收款即已完成</span></div>
+
+    <h3>每个状态是什么意思、谁来动</h3>
+    <table>
+      <tr><th>状态</th><th>意思</th><th>下一步谁来做</th></tr>
+      <tr><td>待付款</td><td>顾客下了单还没付钱。</td><td>等顾客付款；30 分钟不付系统自动取消，不用管。</td></tr>
+      <tr><td>配送中</td><td>外卖已付款，店里要马上备货送出。</td><td>店员送货，送到后在小程序「店员配送」或后台点「确认送达」。</td></tr>
+      <tr><td>待自提</td><td>自提已付款，等顾客来店里取。</td><td>顾客到店报取货码，店员「核销取货码」。</td></tr>
+      <tr><td>待发货</td><td>快递已付款，要打包寄出。</td><td>店员寄出后点「发货」填快递单号。</td></tr>
+      <tr><td>待收货</td><td>快递已寄出，在路上。</td><td>顾客确认收货；10 天不确认系统自动确认。</td></tr>
+      <tr><td>已完成</td><td>订单结束。</td><td>无需操作；有问题可以登记退款。</td></tr>
+      <tr><td>已取消</td><td>没付款被取消，或全额退款后自动取消。</td><td>无需操作。</td></tr>
+    </table>
+    <div class="mean">订单旁边的红色 <b class="ui">超时</b> 标签：外卖付款后超过 60 分钟没送达、自提超过 24 小时没取、快递超过 24 小时没发货（时长可在配送配置里改）。超时只是提醒，订单状态不变。</div>
+    <div class="mean">「有退款」：订单上登记过退款就会出现在「有退款」页签里，并显示「部分退款 ¥30」这样的标签。退款不改变订单状态，只有全额退款时，还没完成的订单才会自动变成已取消。</div>
+  </section>
+
+  <!-- 4 -->
+  <section class="chapter" id="s-takeaway">
+    <h2><span class="no">4</span>外卖订单</h2>
+    <p class="lead">外卖是店里自己的人送。送货时用手机看地址、导航，送到后在手机上点送达，不用回电脑。</p>
+
+    <h3>场景：来了一单外卖</h3>
+    <ol class="steps">
+      <li>电脑播报「您有新的外卖订单」，工作台「配送中」数字 +1。</li>
+      <li>在工作台待办订单或 <b class="ui">订单管理 → 外卖 → 配送中</b> 找到这单，点 <b class="ui">查看详情</b>，看商品和买家留言，按单备货。</li>
+      <li>送货的店员打开手机微信里的小程序，进入 <b class="ui">我的 → 店员配送</b>。</li>
+      <li>「待送达」里每张卡片写着等了多久（超时标红）、送到哪（地址最大）、买家留言、商品和数量。点卡片底部的 <b class="ui">导航</b> 图标打开地图导航；联系不上点 <b class="ui">拨号</b> 图标打给顾客。</li>
+      <li>把东西交给顾客，点卡片上的 <b class="ui">确认送达</b>，再点确认。订单变为已完成，后台同步更新。</li>
+      <li>想看收货人、商品明细，点卡片进入 <b class="ui">配送详情</b>，详情页底部也能确认送达。</li>
+    </ol>
+    <div class="mean">「店员配送」只有被设为配送员的店员能用，顾客看不到。还不是配送员的，请管理员在「账号管理」编辑该账号，选择他的「配送员小程序账号」（见第 16 章）。</div>
+    <div class="tip">忘了点送达也没关系：外卖配送中满 2 小时（配送配置里可改），系统会自动确认送达。顾客自己在小程序点「确认收货」也会完成。</div>
+
+    <h3>场景：在电脑上直接点送达</h3>
+    <ol class="steps">
+      <li>在 <b class="ui">订单管理</b> 找到这单（状态为配送中）。</li>
+      <li>在操作列点 <b class="ui">确认送达</b>，弹窗里点确认。</li>
+    </ol>
+
+    <h3>场景：外卖超时了</h3>
+    <ol class="steps">
+      <li>工作台「超时订单」数字变红，电脑播报超时提醒。</li>
+      <li>点 <b class="ui">超时订单</b>，进入订单列表（已自动勾选「仅看超时」）。</li>
+      <li>尽快送达；需要的话打电话给顾客说明情况。顾客要求退款时，按第 9 章登记退款。</li>
+    </ol>
+  </section>
+
+  <!-- 5 -->
+  <section class="chapter" id="s-pickup">
+    <h2><span class="no">5</span>自提订单（核销取货码）</h2>
+    <p class="lead">顾客在小程序付款后会拿到一个 4 位取货码，到店报码取货。</p>
+
+    <h3>场景：顾客来店里取货 <a class="open" href="pages/admin-web/order-list.html" target="_blank">打开订单管理 ↗</a></h3>
+    <ol class="steps">
+      <li>问顾客要 <b class="ui">取货码</b>（4 位数字，在顾客小程序的订单详情里）。</li>
+      <li>进入 <b class="ui">订单管理</b>，在第一个筛选框 <b class="ui">取货码</b> 里输入，按回车。</li>
+      <li>列表里只剩这一单，核对商品和顾客预留电话。</li>
+      <li>把商品交给顾客，点操作列 <b class="ui">核销取货码</b>。</li>
+      <li>弹窗会再显示一次取货码和要交给顾客的商品，核对无误点 <b class="ui">确认核销</b>。订单变为已完成。</li>
+    </ol>
+    <div class="mean">「核销」就是确认顾客已经把东西取走了。核销后订单完成，取货码作废。</div>
+    <div class="warn">一定要先核对取货码和商品再点核销；核销后不能撤回。如果订单有部分退款，弹窗里显示的是扣掉退款后要交给顾客的件数。</div>
+    <div class="tip">自提超过 24 小时没人来取会标「超时」。可以在订单详情看到顾客的预留电话，打电话提醒。</div>
+  </section>
+
+  <!-- 6 -->
+  <section class="chapter" id="s-express">
+    <h2><span class="no">6</span>快递订单（发货）</h2>
+    <p class="lead">快递单要打包寄出，再把快递单号填进系统，顾客才能查物流。</p>
+
+    <h3>场景：寄快递并发货</h3>
+    <ol class="steps">
+      <li>在工作台点 <b class="ui">待发货</b>，或在订单管理选 <b class="ui">快递 → 待发货</b>。</li>
+      <li>点 <b class="ui">查看详情</b>，看收货人、地址、商品和买家留言（比如「送人的，不要放价格单」）。</li>
+      <li>打包，交给快递员，拿到快递单号。</li>
+      <li>回到订单，点 <b class="ui">发货</b>。</li>
+      <li>在弹窗里选 <b class="ui">快递公司</b>、填 <b class="ui">快递单号</b>（必填），点确认。订单变为待收货。</li>
+    </ol>
+    <div class="mean">发货弹窗会列出要寄的商品；如果有商品已经退款，会划掉或扣除已退的件数，避免多寄。</div>
+    <div class="tip">顾客收到后在小程序确认收货，订单完成；发货后 10 天顾客还没确认，系统会自动确认收货。</div>
+    <div class="warn">快递单号填错了：目前不能直接改单号，请在商家备注里写明正确单号，并联系顾客说明。</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="chapter" id="s-find">
+    <h2><span class="no">7</span>查找订单与看详情</h2>
+    <p class="lead">订单管理是最常用的页面，学会筛选能很快找到要找的那一单。</p>
+
+    <h3>常用筛选（第一行）<a class="open" href="pages/admin-web/order-list.html" target="_blank">打开页面 ↗</a></h3>
+    <ul>
+      <li><b class="ui">取货码</b>：顾客到店报码，输入后回车。</li>
+      <li><b class="ui">开始时间 → 结束时间</b>：按下单时间查；旁边的 <b class="ui">今天 / 昨天 / 近 7 天</b> 点一下就填好并查询。</li>
+      <li><b class="ui">仅看超时</b>：勾上只看超时没处理的订单。</li>
+      <li><b class="ui">重置</b> 清空所有条件；<b class="ui">查询</b> 按当前条件查。</li>
+    </ul>
+    <h3>更多筛选</h3>
+    <ol class="steps">
+      <li>点 <b class="ui">更多筛选 ∨</b> 展开第二行。</li>
+      <li>可按 <b class="ui">订单编号</b>、<b class="ui">手机号</b>（下单人 / 收货人 / 取货人都能搜）、<b class="ui">商品名称</b>、<b class="ui">商品品类</b>、<b class="ui">用户 ID</b>、<b class="ui">订单来源</b>（小程序 / 后台录入）查。</li>
+      <li>收起后按钮会显示「更多筛选 (2)」，表示里面还有 2 个条件在生效，别忘了。</li>
+    </ol>
+    <div class="tip">顾客打电话来问订单，最快的办法：更多筛选 → 手机号，输入顾客手机号的一部分（比如后 4 位）即可。</div>
+
+    <h3>按配送方式和状态切换</h3>
+    <ul>
+      <li>上面一排是配送方式：<b class="ui">全部 / 外卖 / 自提 / 快递 / 到店</b>，后面的小数字是待处理的单数。系统会记住你上次选的。</li>
+      <li>下面一排是状态页签：待付款、配送中、待自提……最后的 <b class="ui">有退款</b> 单独列出有退款的订单。</li>
+    </ul>
+
+    <h3>看订单详情（抽屉）</h3>
+    <ol class="steps">
+      <li>在列表里点 <b class="ui">查看详情</b>，右侧滑出详情抽屉，列表还在后面，筛选和翻页都不丢。</li>
+      <li>抽屉标题栏右边是操作按钮（登记退款、发货、核销、确认送达，按状态显示），直接点就行。</li>
+      <li>看完点左上角 <b class="ui">×</b>、点灰色区域或按键盘 <b class="ui">Esc</b> 关闭。</li>
+    </ol>
+    <div class="mean">详情里能看到：订单进度、商家备注、商品明细和金额、退款记录、收货 / 自提 / 到店信息、订单信息（下单用户、来源、支付时间、微信支付单号）和操作记录。<b>操作记录</b> 会写清楚谁、在什么时间、做了什么，有纠纷时以它为准。</div>
+  </section>
+
+  <!-- 8 -->
+  <section class="chapter" id="s-edit">
+    <h2><span class="no">8</span>改收货信息、写备注</h2>
+
+    <h3>场景：顾客打电话说地址写错了</h3>
+    <ol class="steps">
+      <li>找到订单，打开详情。</li>
+      <li>在右侧「收货信息」卡片点 <b class="ui">修改</b>。</li>
+      <li>改收货人、手机号或地址（自提单改预留电话），点确认。</li>
+    </ol>
+    <div class="mean">只有待付款、待发货、配送中、待自提的订单能改；快递已发货、订单已完成或已取消就不能改了。外卖配送中改地址会提醒你「请同步告知骑手」。改了什么会记在操作记录里，例如「收货手机号：186… → 177…」。</div>
+
+    <h3>场景：给订单写个内部备注</h3>
+    <ol class="steps">
+      <li>打开订单详情，在顶部「商家备注」后面点 <b class="ui">✎</b>。</li>
+      <li>输入内容（最多 200 字，可换行），点 <b class="ui">保存</b>。</li>
+    </ol>
+    <div class="mean">商家备注只有后台能看到，顾客看不到。适合记「老顾客，多送两包」「顾客要求下午 5 点后送」这类信息。</div>
+  </section>
+
+  <!-- 9 -->
+  <section class="chapter" id="s-refund">
+    <h2><span class="no">9</span>登记退款</h2>
+    <p class="lead">钱怎么退给顾客（微信原路退回、现金等）按门店流程办；后台的「登记退款」是把这笔退款记下来，让账目、库存和数据中心准确。</p>
+
+    <h3>场景：顾客说少发了一包，退这一包的钱</h3>
+    <ol class="steps">
+      <li>找到订单，点 <b class="ui">登记退款</b>（列表操作列或详情标题栏都有）。</li>
+      <li>勾选要退的商品，填退几件。退款金额会按成交价自动算好，可以手动改。</li>
+      <li>选 <b class="ui">退款原因</b>（必填）：商品质量问题、少发漏发、发错商品、顾客不想要了、配送超时、其他；需要的话写备注。</li>
+      <li>点确认。订单上出现「部分退款 ¥X」标签，详情里多一条退款记录。</li>
+    </ol>
+    <div class="mean">一笔订单可以退多次，每个商品最多退到买的件数，总金额最多退到实付金额。弹窗里会写「最多可退 ¥X（已退 ¥Y）」。</div>
+
+    <h3>场景：整单退款</h3>
+    <ol class="steps">
+      <li>登记退款时勾选全部商品、全部件数，金额等于可退的全部金额，确认。</li>
+      <li>如果订单还没完成（配送中、待自提、待发货等），系统会自动把订单改为 <b class="ui">已取消</b>，原因「已全额退款」。</li>
+      <li>如果订单已经完成，订单保持已完成，只挂退款记录。</li>
+    </ol>
+
+    <h3>场景：退款登记错了</h3>
+    <ol class="steps">
+      <li>打开订单详情，在「退款记录」里找到那条，点 <b class="ui">删除</b>，确认。</li>
+      <li>如果之前是全额退款导致订单取消，删除后不再是全额退款，订单会自动恢复到原来的状态。</li>
+    </ol>
+    <div class="warn">小程序顾客看不到退款信息；被全额退款取消的订单在顾客那边只显示「已取消」。如需告知顾客，请电话或微信说明。</div>
+  </section>
+
+  <!-- 10 -->
+  <section class="chapter" id="s-store">
+    <h2><span class="no">10</span>到店收银</h2>
+    <p class="lead">顾客在店里直接买，用它收款记账，像收银机一样几秒钟一单。</p>
+
+    <h3>场景：顾客到店买了 3 包经典款和 1 盒礼盒装 <a class="open" href="pages/admin-web/order-create.html?mode=store" target="_blank">打开页面 ↗</a></h3>
+    <ol class="steps">
+      <li>点左侧菜单 <b class="ui">录入订单</b>，顶部选 <b class="ui">到店收银</b>（默认就是）。</li>
+      <li>左边是商品卡片。可以点左侧竖排的品类筛选，或在搜索框输入商品名。</li>
+      <li>在「湘旺槟榔 · 经典款」卡片右下角点 <b class="ui">+</b>，卡片变成「− 1 +」，再点两次 + 变成 3。</li>
+      <li>在「礼盒装」卡片点一次 <b class="ui">+</b>。</li>
+      <li>看右边「本单」：商品、单价、小计都列好了，底部显示商品合计。</li>
+      <li>核对 <b class="ui">实收金额</b>（默认等于合计，要抹零就改成实际收的钱，会显示「优惠 ¥X」）。</li>
+      <li>选 <b class="ui">收款方式</b>：线下收款（现金、扫店里的收款码等，默认）或线上收款。</li>
+      <li>需要的话在最下面 <b class="ui">关联会员</b>（输入顾客手机号或昵称）、写 <b class="ui">商家备注</b>。不关联就是散客。</li>
+      <li>收到钱后点底部 <b class="ui">完成收款 ¥X</b>。</li>
+    </ol>
+    <div class="mean">点完成收款后：生成一笔「到店」订单，状态直接是已完成，扣减库存、计入数据中心。页面不跳走，本单清空，可以马上收下一位；上方会显示「已收款 ¥X · 订单号」，点「查看」可以看这单详情，提示 10 秒后自动消失。</div>
+    <div class="mean">卡片上的价格旁边写「满3件¥8」是阶梯价：买够 3 件，这个商品每件按 8 元算，本单里单价会自动变。卡片左下角是库存：「仅剩 16」是橙色表示快卖完了，「已售罄」不能再加。加的数量不能超过库存。</div>
+    <div class="tip">键盘操作更快：在搜索框输入商品名，按回车直接把第一个商品加入本单。</div>
+    <div class="warn">点了完成收款就生成订单了，请先确认钱已收到。收错了：在订单管理找到这单登记退款。</div>
+  </section>
+
+  <!-- 11 -->
+  <section class="chapter" id="s-phone">
+    <h2><span class="no">11</span>电话 / 微信下单</h2>
+    <p class="lead">老顾客打电话或发微信订货，把单录进系统，之后像小程序订单一样发货、核销、送达。</p>
+
+    <h3>场景：老顾客微信说要 2 盒礼盒装，送到家 <a class="open" href="pages/admin-web/order-create.html?mode=phone" target="_blank">打开页面 ↗</a></h3>
+    <ol class="steps">
+      <li>进入 <b class="ui">录入订单</b>，顶部选 <b class="ui">电话 / 微信下单</b>。</li>
+      <li>左边点商品卡片的 <b class="ui">+</b> 选商品和数量（和到店收银一样）。</li>
+      <li>右边「配送」选 <b class="ui">外卖 / 自提 / 快递</b>：外卖、快递填收货人、手机号、地址；自提填预留电话。都可以不填。</li>
+      <li>「订单状态」选起始状态：
+        <ul>
+          <li>外卖：<b>配送中</b>（还没送）/ 已完成（已经送到了）；</li>
+          <li>自提：<b>待自提</b>（还没来取）/ 已完成；</li>
+          <li>快递：<b>待发货</b> / 待收货（已寄出，可填快递公司和单号）/ 已完成；快递可以填快递费。</li>
+        </ul>
+      </li>
+      <li>选 <b class="ui">收款方式</b>（默认线上收款）。</li>
+      <li>在「会员与备注」关联会员：输入手机号或昵称选中顾客，系统会自动带出他的默认收货地址。</li>
+      <li>核对实付金额，点 <b class="ui">提交订单 ¥X</b>。</li>
+    </ol>
+    <div class="mean">后台录入的订单都按「已经收到钱」处理，所以没有待付款。提交后扣库存、计入数据中心，订单列表里会标「后台录入」，之后在订单管理照常发货 / 核销 / 送达 / 退款。自提订单会自动生成取货码。</div>
+    <div class="tip">先在到店收银选了商品，再切到电话 / 微信下单，已选的商品会保留，不用重选。</div>
+  </section>
+
+  <!-- 12 -->
+  <section class="chapter" id="s-goods">
+    <h2><span class="no">12</span>品类与商品</h2>
+
+    <h3>场景：新增一个品类 <a class="open" href="pages/admin-web/product-data.html" target="_blank">打开品类管理 ↗</a></h3>
+    <ol class="steps">
+      <li>进入 <b class="ui">商品管理 → 品类管理</b>，点右上角 <b class="ui">新增品类</b>。</li>
+      <li>填品类名称（不能重名）、排序（数字越小越靠前）、状态，保存。</li>
+    </ol>
+    <div class="mean">品类就是小程序「商品分类」左边那一列。排序可以直接在列表里改，回车保存。停用的品类及其商品不在小程序显示。品类下还有商品时不能删除，要先把商品改到别的品类。</div>
+
+    <h3>场景：上架一个新商品 <a class="open" href="pages/admin-web/product-form.html" target="_blank">打开新增商品 ↗</a></h3>
+    <ol class="steps">
+      <li>进入 <b class="ui">商品管理 → 商品列表</b>，点右上角 <b class="ui">新增商品</b>。</li>
+      <li>填 <b class="ui">商品名称</b>、选 <b class="ui">商品品类</b>。</li>
+      <li>上传 <b class="ui">商品图片</b>（第 1 张是主图，最多 10 张，建议正方形）和 <b class="ui">商品详情图</b>（最多 20 张，宽 750px 最好）。图片 JPG / PNG / WebP，单张不超过 5MB。</li>
+      <li>填 SKU：<b class="ui">售价</b>、原价（划线价，可不填）、<b class="ui">库存</b>、<b class="ui">预警值</b>。</li>
+      <li>需要的话加 <b class="ui">阶梯价</b>：比如「起购 3 件，单价 27」，表示买够 3 件每件 27 元。</li>
+      <li>需要的话设 <b class="ui">限购</b>：单笔最多买几件、每人累计最多买几件，不填就是不限。</li>
+      <li>商品状态选 <b class="ui">上架</b>，点 <b class="ui">保存并上架</b>，确认。</li>
+    </ol>
+    <div class="mean"><b>预警值</b>：库存降到这个数或以下，商品列表标「库存预警」，工作台「库存预警」+1，并语音提醒，提醒你补货。<b>阶梯价</b> 在小程序下单和后台录入订单时会自动按数量算单价。</div>
+
+    <h3>场景：补货后改库存 / 改价格</h3>
+    <ol class="steps">
+      <li>在商品列表点商品名称或 <b class="ui">编辑</b>。</li>
+      <li>改库存或售价，点 <b class="ui">保存</b>，确认。</li>
+    </ol>
+    <h3>场景：临时下架某个商品</h3>
+    <ol class="steps">
+      <li>在商品列表找到商品，点「上架状态」开关，确认下架。</li>
+      <li>小程序里就看不到这个商品了，想卖时再打开。</li>
+    </ol>
+    <div class="tip">商品列表的「库存状态」筛选选「库存 ≤ 预警值（含售罄）」，就能一次看到所有要补货的商品。</div>
+    <div class="warn">删除商品不能恢复（历史订单里的商品信息会保留）。只是暂时不卖的话，用下架而不是删除。</div>
+  </section>
+
+  <!-- 13 -->
+  <section class="chapter" id="s-shipping">
+    <h2><span class="no">13</span>配送配置</h2>
+    <p class="lead">决定小程序能选哪些配送方式、外卖送多远、快递满多少能发、超时多久提醒。改完点右上角「保存」才生效（暂停接单除外）。</p>
+    <h3>各项是什么意思 <a class="open" href="pages/admin-web/shipping-config.html" target="_blank">打开页面 ↗</a></h3>
+    <table>
+      <tr><th>设置</th><th>意思</th></tr>
+      <tr><td>暂停接单</td><td>打开后小程序不能下单，点了立即生效。见第 2 章。</td></tr>
+      <tr><td>外卖 / 自提 / 快递开关</td><td>关掉的方式小程序里不显示，至少要开一种。</td></tr>
+      <tr><td>超时提醒</td><td>外卖付款后多少分钟没送达、自提多少小时没取、快递多少小时没发货算超时（默认 60 分钟 / 24 小时 / 24 小时）。</td></tr>
+      <tr><td>自动送达</td><td>外卖配送中满多少小时系统自动确认送达（默认 2 小时，可填 1–48）。防止店员忘点送达。</td></tr>
+      <tr><td>门店信息</td><td>门店名称、地址和定位（经纬度），自提导航和外卖范围都用它。</td></tr>
+      <tr><td>外卖配送区域</td><td>在地图上画出能送的范围（可以画多块）。顾客地址不在范围内就不能选外卖。</td></tr>
+      <tr><td>快递起送条件</td><td>满多少件或满多少钱才能选快递，可以分别开关，满足一个就行。快递目前免运费。</td></tr>
+    </table>
+    <div class="warn">改了配送区域、起送条件后一定要点保存，再用小程序试一下下单，确认生效。</div>
+  </section>
+
+  <!-- 14 -->
+  <section class="chapter" id="s-system">
+    <h2><span class="no">14</span>系统配置（小程序内容、提醒）</h2>
+    <p class="lead">小程序首页显示什么、推荐哪些商品、客服电话、后台语音提醒都在这里改，改完点右上角「保存」。</p>
+    <h3>场景：换首页轮播图、发公告 <a class="open" href="pages/admin-web/system-config.html" target="_blank">打开页面 ↗</a></h3>
+    <ol class="steps">
+      <li>进入 <b class="ui">系统管理 → 系统配置</b>。</li>
+      <li>「小程序首页」：点轮播图可以更换，点 <b class="ui">添加图片</b> 增加（最多 5 张），右上角 × 删除；在公告框里改公告文字（最多 300 字）。</li>
+      <li>点右上角 <b class="ui">保存</b>。</li>
+    </ol>
+    <h3>场景：调整小程序推荐的商品</h3>
+    <ol class="steps">
+      <li>在「推荐商品」模块，点搜索框会列出全部商品，点一下就加入推荐列表（最多 10 个）。</li>
+      <li>调整顺序：按住整行拖动，或点 <b class="ui">上移 / 下移</b>。排序号就是小程序里的显示顺序。</li>
+      <li>不想推荐了点 <b class="ui">移除</b>。最后点保存。</li>
+    </ol>
+    <div class="mean">推荐商品显示在小程序首页和购物车底部。一个都不选，小程序就不显示「推荐商品」这一栏。</div>
+    <h3>场景：改客服电话、营业时间</h3>
+    <ol class="steps">
+      <li>在「联系客服」填营业时间、客服电话（两个框，至少填一个）、上传客服二维码。</li>
+      <li>保存。小程序「联系客服」页只显示填了的电话。</li>
+    </ol>
+    <h3>场景：语音提醒太吵 / 想关掉某类提醒</h3>
+    <ol class="steps">
+      <li>在「提醒设置」里有五个开关：新订单、外卖超时、自提超时、快递超时、库存预警，关掉不想听的（会先确认）。</li>
+      <li>「未处理时重复提醒间隔」：每隔几分钟重复一次，默认 5 分钟。</li>
+      <li>「播报音量」拖动调整；「营业时间外不播报」打开后晚上不吵。</li>
+      <li>保存。</li>
+    </ol>
+  </section>
+
+  <!-- 15 -->
+  <section class="chapter" id="s-users">
+    <h2><span class="no">15</span>用户管理</h2>
+    <h3>场景：查一个顾客买过什么 <a class="open" href="pages/admin-web/user-list.html" target="_blank">打开页面 ↗</a></h3>
+    <ol class="steps">
+      <li>进入 <b class="ui">用户管理</b>，按昵称、手机号或用户 ID 搜索。</li>
+      <li>点 <b class="ui">查看详情</b>，看到这个顾客的订单数、消费金额、退款金额、最近下单。</li>
+      <li>点订单数或消费金额卡片，跳到订单管理，只看这个顾客的订单；点退款金额只看他有退款的订单。</li>
+    </ol>
+    <div class="mean">消费金额 = 他付过的钱 − 退给他的钱。用户的头像、昵称、手机号来自微信授权，后台不能改。</div>
+    <h3>场景：封禁恶意下单的用户</h3>
+    <ol class="steps">
+      <li>在用户列表或详情里，把「账号状态」开关关掉，确认。</li>
+      <li>封禁后他不能登录小程序、不能下单。解封时再打开开关。</li>
+    </ol>
+    <div class="mean">「注销冷静期」是用户自己申请注销账号，7 天后自动注销，期间他登录就会撤销；「已注销」的用户资料已清除，订单保留。这两种后台只能看，不能改。</div>
+  </section>
+
+  <!-- 16 -->
+  <section class="chapter" id="s-accounts">
+    <h2><span class="no">16</span>账号、角色与配送员</h2>
+    <p class="lead">一般只有店长 / 管理员操作这一章。</p>
+    <h3>场景：来了新店员，给他开账号 <a class="open" href="pages/admin-web/account-list.html" target="_blank">打开账号管理 ↗</a></h3>
+    <ol class="steps">
+      <li>先确认他的角色存在：<b class="ui">系统管理 → 角色权限</b>，比如「店员」角色勾选了工作台、录入订单、订单管理。没有就点 <b class="ui">新增角色</b> 建一个，勾选能看的页面。</li>
+      <li>进入 <b class="ui">系统管理 → 账号管理</b>，点 <b class="ui">新增账号</b>。</li>
+      <li>填 <b class="ui">登录账号</b>（不能重复，建好后不能改）、<b class="ui">员工姓名</b>，手机号、邮箱可不填；选 <b class="ui">角色</b>；设初始密码（至少 8 位，包含字母和数字），保存。</li>
+      <li>把登录账号和初始密码告诉他，让他登录后在「个人设置」改密码。忘记密码时，管理员在账号管理点「编辑」重新设一个即可。</li>
+    </ol>
+    <div class="mean">角色决定能看到哪些菜单。「超级管理员」是内置角色，拥有全部权限，不能停用也不能编辑。停用一个角色，这个角色下的所有账号都登录不了。</div>
+    <h3>场景：让店员能用手机送外卖（设为配送员）</h3>
+    <ol class="steps">
+      <li>先让店员用自己的微信打开一次小程序，并授权手机号（这样系统里才有他的小程序账号）。</li>
+      <li>在账号管理找到这个店员，点 <b class="ui">编辑</b>。</li>
+      <li>在 <b class="ui">配送员小程序账号</b> 下拉框里，输入他的小程序昵称或手机号搜索，选中他。</li>
+      <li>点 <b class="ui">保存修改</b>。列表「配送员」一列会显示他的小程序昵称和手机号。</li>
+      <li>店员打开小程序 → 我的，就能看到「店员配送」（见第 4 章）。</li>
+    </ol>
+    <div class="mean">选了就是配送员，清除（点输入框右边的 ×）就不是。一个小程序账号只能关联一个后台账号。</div>
+    <div class="warn">店员离职：先编辑账号清除「配送员小程序账号」，再禁用或删除账号。有过业务操作的账号不能删除，只能禁用。</div>
+    <h3>场景：店员离职 / 暂时不让登录</h3>
+    <ol class="steps">
+      <li>在账号管理把「状态」开关关掉（禁用），确认。禁用后他登录不了后台。</li>
+    </ol>
+  </section>
+
+  <!-- 17 -->
+  <section class="chapter" id="s-data">
+    <h2><span class="no">17</span>数据中心</h2>
+    <p class="lead">看生意好不好、什么卖得好、谁是老顾客。所有页面顶部都能切时间：今天、昨天、近 7 天、近 30 天、自定义。</p>
+    <h3>三个页面看什么</h3>
+    <table>
+      <tr><th>页面</th><th>内容</th></tr>
+      <tr><td><a href="pages/admin-web/analytics-overview.html" target="_blank">经营概览</a></td><td>销售额、订单数、下单人数、客单价、退款金额、退款率（都和上一个周期比涨跌）；销售趋势图；配送方式占比（外卖 / 自提 / 快递 / 到店）；下单时段分布；每日明细（可导出）。</td></tr>
+      <tr><td><a href="pages/admin-web/product-analysis.html" target="_blank">商品分析</a></td><td>商品排行（销量、销售额、下单人数、退款率）；品类销售额；退款原因分布；滞销商品（最近 N 天一件没卖出的，N 点右侧按钮选 7/15/30/60/90 天或自定义）。</td></tr>
+      <tr><td><a href="pages/admin-web/user-analysis.html" target="_blank">用户分析</a></td><td>新增用户、下单用户、新客、老客、复购率（下单 2 次及以上的人占比）、注册未下单人数；用户趋势图；新老客贡献（各自的销售额和人数占比）。想看谁消费最多，去「用户管理」点消费金额表头排序。</td></tr>
+    </table>
+    <div class="mean">统计按「付款时间」算；销售额 = 实付 − 已退款；没付款的订单不算；后台录入的订单（含到店收银）都算。每个指标旁的 ⓘ 鼠标移上去能看到具体算法。</div>
+    <div class="tip">数据不是实时的：今天的数据每 10 分钟更新一次，右上角显示「数据更新于 xx:xx」，点旁边的刷新图标可以手动刷新（1 分钟内只能刷新一次）。昨天及以前的数据每天凌晨 1 点重算，把后来登记的退款也算进去。</div>
+  </section>
+
+  <!-- 18 -->
+  <section class="chapter" id="s-auto">
+    <h2><span class="no">18</span>系统会自动做的事</h2>
+    <p class="lead">以下事情系统会自己处理，操作记录里写「系统」，不用人管。</p>
+    <table>
+      <tr><th>什么时候</th><th>系统做什么</th></tr>
+      <tr><td>下单 30 分钟没付款</td><td>自动取消订单，原因「超时未付款，系统自动取消」，库存还回去。</td></tr>
+      <tr><td>外卖配送中满 2 小时</td><td>自动确认送达，订单完成（时长在配送配置改）。</td></tr>
+      <tr><td>快递发货满 10 天</td><td>顾客没确认收货的，自动确认收货，订单完成。</td></tr>
+      <tr><td>每 1 分钟</td><td>检查有没有超时订单，标「超时」、进工作台、语音提醒。</td></tr>
+      <tr><td>全额退款时</td><td>还没完成的订单自动改为已取消；删除退款后不再全额，自动恢复。</td></tr>
+      <tr><td>每 30 秒</td><td>工作台和订单管理自动刷新，有新订单就提示。</td></tr>
+      <tr><td>每 10 分钟 / 凌晨 1 点</td><td>数据中心更新今天的数据 / 重算昨天及以前的数据。</td></tr>
+    </table>
+  </section>
+
+  <!-- 19 -->
+  <section class="chapter" id="s-faq">
+    <h2><span class="no">19</span>常见问题</h2>
+    <dl class="qa">
+      <dt>为什么没有听到新订单的声音？</dt>
+      <dd>检查：① 工作台右上角是否点了「开启语音提醒」（刷新页面后要重新点）；② 电脑和浏览器是否静音；③ 系统配置 → 提醒设置里「新订单提醒」是否打开；④ 是不是打开了「营业时间外不播报」且现在是营业时间外。</dd>
+      <dt>顾客说付了钱，后台找不到订单？</dt>
+      <dd>在订单管理 → 更多筛选 → 手机号输入顾客手机号，时间选「近 7 天」。还找不到，请顾客在小程序「我的订单」截图订单号，用订单编号查。</dd>
+      <dt>顾客取货码忘了 / 找不到？</dt>
+      <dd>用顾客的手机号在订单管理搜到这单，详情右侧「自提信息」里有取货码；核对身份后核销。</dd>
+      <dt>外卖送到了，但手机上忘了点送达？</dt>
+      <dd>不用担心，配送中满 2 小时系统会自动确认送达。也可以在电脑上订单管理里点「确认送达」。</dd>
+      <dt>到店收银收错了金额或商品？</dt>
+      <dd>在订单管理 → 到店，找到这单，登记退款把多收的钱退掉；商品录少了就再收一单。</dd>
+      <dt>小程序上看不到某个商品？</dt>
+      <dd>检查：商品是否上架；库存是否为 0（已售罄）；商品所在品类是否停用。</dd>
+      <dt>顾客选不了外卖？</dt>
+      <dd>顾客地址不在配送配置画的配送区域里，或者外卖开关被关了，或者门店暂停接单了。可以建议顾客选自提或快递。</dd>
+      <dt>为什么某个订单标了「超时」？</dt>
+      <dd>超过了配送配置里设置的时长还没送达 / 取货 / 发货。尽快处理即可，超时只是提醒，不影响订单。</dd>
+      <dt>订单号是怎么来的？能看出卖了多少单吗？</dt>
+      <dd>订单号是下单日期 8 位 + 6 位随机数，比如 20261130583920。后 6 位是随机的，看不出每天卖了多少单。退款单号前面带 TK。</dd>
+      <dt>操作点错了怎么办？</dt>
+      <dd>开关类操作都有二次确认，点「取消」即可。已经生效的：退款可以删除；收货信息可以再改；核销、发货、确认送达不能撤回，请在商家备注说明并联系管理员。</dd>
+    </dl>
+  </section>
+
+  <!-- 20 -->
+  <section class="chapter" id="s-words">
+    <h2><span class="no">20</span>名词解释</h2>
+    <table>
+      <tr><th>名词</th><th>意思</th></tr>
+      <tr><td>核销</td><td>确认自提顾客已经把东西取走，订单完成。</td></tr>
+      <tr><td>取货码</td><td>自提订单付款后生成的 4 位数字，顾客到店报码取货。</td></tr>
+      <tr><td>实付 / 实收金额</td><td>顾客实际付的钱。后台录入时可以改（抹零、优惠）。</td></tr>
+      <tr><td>阶梯价</td><td>买得越多越便宜：买够 N 件，每件按更低的价格算。</td></tr>
+      <tr><td>预警值</td><td>库存降到这个数及以下就提醒补货。</td></tr>
+      <tr><td>SKU</td><td>一个具体可卖的商品规格。本店一个商品就是一个 SKU。</td></tr>
+      <tr><td>超时</td><td>超过设置的时长还没送达 / 取货 / 发货，只是提醒。</td></tr>
+      <tr><td>部分退款 / 全额退款</td><td>退了一部分钱 / 退完了全部实付金额。</td></tr>
+      <tr><td>后台录入</td><td>不是顾客在小程序下的单，而是店员在后台录的（电话 / 微信下单、到店收银）。</td></tr>
+      <tr><td>到店</td><td>顾客在店里当场买、当场付钱的订单。</td></tr>
+      <tr><td>关联会员</td><td>把订单记到某个小程序用户名下，方便统计他的消费；不关联就是散客（未关联用户）。</td></tr>
+      <tr><td>商家备注</td><td>写在订单上的内部备注，只有后台能看到。</td></tr>
+      <tr><td>买家留言</td><td>顾客下单时写给店里的话，后台订单里黄色显示。</td></tr>
+      <tr><td>配送员小程序账号</td><td>后台账号上关联的店员自己的小程序账号。关联后他就是配送员，可以在小程序「店员配送」里用手机送外卖。</td></tr>
+      <tr><td>暂停接单</td><td>临时让小程序不能下单的总开关。</td></tr>
+    </table>
+  </section>
+  <div class="empty-search" id="emptySearch">没有找到相关内容，换个关键词试试</div>
+</main>
+</div>
+<button class="top" type="button" aria-label="回到顶部" onclick="scrollTo({top:0})">↑</button>
+<script>
+// 搜索：按关键词过滤章节（标题和正文都匹配），目录同步隐藏；滚动时目录高亮当前章节
+(() => {
+  const chapters = [...document.querySelectorAll('section.chapter')], links = [...document.querySelectorAll('.toc a')];
+  document.getElementById('search').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    let shown = 0;
+    chapters.forEach(c => { const hit = !q || c.textContent.toLowerCase().includes(q); c.hidden = !hit; if (hit) shown++; });
+    links.forEach(a => { a.hidden = !!q && document.querySelector(a.getAttribute('href')).hidden; });
+    document.getElementById('emptySearch').style.display = shown ? 'none' : 'block';
+  });
+  const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), { rootMargin: '-20% 0px -70% 0px' });
+  chapters.forEach(c => io.observe(c));
+})();
+</script>
+</body>
+</html>

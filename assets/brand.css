@@ -1,0 +1,83 @@
+/* 湘旺槟榔 v2：旺字果印，朱砂红 #D9302A / 白底 / 金色点缀。 */
+:root.xiangwang-brand{--xw-primary:#D9302A;--xw-hover:#B5241F;--xw-cream:#F2F2F2;--xw-gold:#C59A55;--xw-page:#F5F5F5;--xw-surface:#FFFFFF;--xw-tint:#FDECEA;--xw-border:#EEEEEE;--xw-text:#1F1D1B;--xw-muted:#8A8683;--brand:var(--xw-primary)!important;--primary:var(--xw-primary)!important;--primary-soft:var(--xw-tint)!important;--bg:var(--xw-page)!important;--card:var(--xw-surface)!important;--line:var(--xw-border)!important;--line-strong:#E0E0E0!important;--text:var(--xw-text)!important;--muted:var(--xw-muted)!important;--sub:#8A8683!important;--side:var(--xw-cream)!important;--h5-accent:var(--xw-primary)!important;--h5-accent-soft:var(--xw-tint)!important;--h5-ink:var(--xw-text)!important;--h5-line:var(--xw-border)!important;--h5-soft:var(--xw-page)!important;--viewer-canvas-bg:var(--xw-cream)!important;color-scheme:light}
+html.xiangwang-brand body{color:var(--xw-text);background:var(--xw-page)}
+html.xiangwang-brand [hidden]{display:none!important}
+html.xiangwang-brand input[type="checkbox"],html.xiangwang-brand input[type="radio"]{accent-color:var(--xw-primary)}
+html.xiangwang-brand :is(input,select,textarea):focus{border-color:var(--xw-primary)!important;outline-color:var(--xw-primary)!important}
+html.xiangwang-brand :is(button,a,input,select,textarea):focus-visible{outline-color:var(--xw-primary)!important}
+.xw-brand-mark{display:block;object-fit:contain;flex-shrink:0}
+.xw-brand-wordmark{display:block;width:220px;max-width:100%;height:auto;object-fit:contain}
+
+/* 小程序：白色内容卡片、浅灰页面、朱砂红操作；子页面顶部有一段浅红渐变。 */
+html[data-brand-surface="mobile"] body{background:linear-gradient(180deg,#FBE4E1 0,#FCEFED 120px,#F5F5F5 260px) top/100% 260px no-repeat,#F5F5F5!important}
+html[data-brand-surface="mobile"] body:has(main.home-page){background:#FFFFFF!important}
+/* 「我的」页：左上朱砂红、右上金色的柔光，往下过渡到浅灰 */
+html[data-brand-surface="mobile"] body:has(.my-page){background:radial-gradient(90% 70% at 0% 0%,rgba(217,48,42,.10) 0%,rgba(217,48,42,0) 65%) top/100% 340px no-repeat,radial-gradient(80% 70% at 100% 0%,rgba(197,154,85,.30) 0%,rgba(197,154,85,0) 72%) top/100% 340px no-repeat,linear-gradient(180deg,#FFFFFF 0%,#F5F5F5 340px) top/100% 340px no-repeat,#F5F5F5!important}
+html[data-brand-surface="mobile"] body :is(main.miniapp,main.app,main.page,.xw-page,.account-page,.account-panel,.page-content,.main-content){background:transparent!important}
+/* common.js 会给 .content 注入灰底，盖住顶部渐变；这里统一让内容容器透明 */
+html[data-brand-surface="mobile"] body main :is(.content,.page-content,.main-content){background:transparent!important}
+html[data-brand-surface="mobile"] body :is(.card,.work-card,.sub-card,.panel,.dialog,.sheet,.topbar,.nav-bar,.account-welcome,.account-tabs-shell,.cart-benefits,.cart-toolbar,.cart-item,.checkout,.miniapp-tabbar){background:var(--xw-surface)!important;border-color:var(--xw-border)!important}
+html[data-brand-surface="mobile"] body :is(.primary,.btn.primary,.login-button,.allow,.buy,.confirm,.submit,.save,.sku-confirm,.detail-checkout,.confirm-pay,.ok,.checkout-btn,.profile-save-button,.coupon-view-button,.h5-coupon-detail-use,.mobile-picker-confirm,.submit-support,.redeem,.member-promo-primary,.filter-confirm,.cocreate-publish,.cocreate-rule-confirm,.wechat-sheet-signin):not(:disabled){background:var(--xw-primary)!important;border-color:var(--xw-primary)!important;color:var(--xw-surface)!important}
+html[data-brand-surface="mobile"] body :is(.primary,.btn.primary,.checkout-btn,.wechat-sheet-signin):disabled{background:#E6E6E6!important;border-color:#E6E6E6!important;color:#FFFFFF!important}
+html[data-brand-surface="mobile"] body :is(.tabs button.on,.account-tab[aria-selected="true"],.category.on,.filter-pills button.on,.view-tabs button.on,.filter-parent.on,.filter-child.on){color:var(--xw-primary)!important;border-color:var(--xw-primary)!important;background:var(--xw-tint)!important}
+html[data-brand-surface="mobile"] body :is(.account-tab[aria-selected="true"],.miniapp-tabbar a[aria-current="page"],.sort.on){color:var(--xw-primary)!important}
+html[data-brand-surface="mobile"] body :is(.check:checked,.check.on,.wechat-sheet-agreement input:checked,.radio.on,.switch.on){background:var(--xw-primary)!important;border-color:var(--xw-primary)!important}
+html[data-brand-surface="mobile"] body .check:checked:after,html[data-brand-surface="mobile"] body .wechat-sheet-agreement input:checked:after{border-color:var(--xw-surface)!important}
+
+html[data-brand-surface="mobile"] body .miniapp-tabbar a{color:var(--xw-muted)}
+html[data-brand-surface="mobile"] body .wechat-login-sheet{background:var(--xw-surface);color:var(--xw-text)}
+html[data-brand-surface="mobile"] body .wechat-login-sheet::backdrop{background:rgba(0,0,0,.42)}
+html[data-brand-surface="mobile"] body .wechat-sheet-heading h2{display:flex;align-items:center;gap:8px}
+.wechat-sheet-heading .xw-brand-mark{width:36px;height:40px}
+html[data-brand-surface="mobile"] body .wechat-sheet-close{background:var(--xw-cream);color:var(--xw-muted)}
+html[data-brand-surface="mobile"] body :is(.wechat-sheet-agreement,#wechatLoginDescription){color:var(--xw-muted)}
+html[data-brand-surface="mobile"] body .wechat-sheet-agreement a{color:var(--xw-primary)}
+html[data-brand-surface="mobile"] body .wechat-sheet-handle{background:#DDDDDD}
+html[data-brand-surface="mobile"] body .wechat-sheet-home-indicator{background:var(--xw-text)}
+html[data-brand-surface="mobile"] body .wechat-sheet-agreement input{border-color:#BBBBBB}
+html[data-brand-surface="mobile"] body :is(.euhory-site-footer,.euhory-footer-brand){background:var(--xw-cream);border-color:var(--xw-border)}
+.euhory-footer-brand .xw-brand-wordmark{margin:0 auto 20px}
+.xw-account-brand{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--xw-primary);font-size:15px;font-weight:700;letter-spacing:1px}
+.xw-account-brand .xw-brand-mark{width:36px;height:40px}
+html[data-brand-surface="mobile"] body .points-card{background:var(--xw-cream)!important;color:var(--xw-primary)!important;border:1px solid var(--xw-border)}
+html[data-brand-surface="mobile"] body :is(.invite-task,.invite-task-card){background:var(--xw-tint)!important;border-color:var(--xw-border)!important}
+
+/* 关于品牌 */
+html[data-brand-surface="mobile"] .about-brand{padding:28px 22px 36px;background:var(--xw-surface);color:var(--xw-text)}
+.about-brand .xw-brand-wordmark{margin:0 auto 24px;width:240px}
+.about-brand h2{margin:0 0 10px;font-size:20px;color:var(--xw-primary)}
+.about-brand p{margin:0;font-size:14px;line-height:1.9;color:var(--xw-muted)}
+
+/* 管理后台：统一浅色导航，保留成功、警告、错误的语义色。 */
+html[data-brand-surface="admin"] body .side{background:var(--xw-cream)!important;color:var(--xw-text)!important;border-right:1px solid var(--xw-border)}
+html[data-brand-surface="admin"] body :is(.brand,.side-brand){color:var(--xw-primary)!important;background:var(--xw-cream)!important;border-color:var(--xw-border)!important}
+html[data-brand-surface="admin"] body :is(.brand,.side-brand) .xw-brand-mark{width:34px;height:40px;margin-right:10px;flex:none}
+html[data-brand-surface="admin"] body .app.collapsed .brand .xw-brand-mark{width:30px;height:36px;margin:0}
+html[data-brand-surface="admin"] body .side :is(.nav-head.nav-section-head,.nav-link,.nav-subhead,.ps-nav-row,.nav-head,.nav-group){color:var(--xw-text)!important}
+html[data-brand-surface="admin"] body .side :is(.nav-head.nav-section-head,.nav-link,.nav-subhead,.ps-nav-row):hover{background:var(--xw-tint)!important;color:var(--xw-primary)!important}
+html[data-brand-surface="admin"] body .side :is(.nav-head.nav-page-head.active,.nav-link.active,.ps-nav-row.active,.ps-nav-row.on,.ps-nav-row.ps-active){background:var(--xw-primary)!important;color:var(--xw-surface)!important}
+html[data-brand-surface="admin"] body .side :is(.nav-caret,.ps-nav-caret){color:var(--xw-muted)!important}
+html[data-brand-surface="admin"] body .side :is(.nav-icon,.ps-nav-icon){border-color:#CCCCCC;color:inherit}
+html[data-brand-surface="admin"] body .side-toggle{background:var(--xw-surface);border-color:var(--xw-border);color:var(--xw-primary)}
+html[data-brand-surface="admin"] body :is(.top,.card,.section-card,.dialog,.modal-content){background:var(--xw-surface);border-color:var(--xw-border)}
+html[data-brand-surface="admin"] body th{background:var(--xw-cream)!important;color:var(--xw-muted);border-color:var(--xw-border)}
+html[data-brand-surface="admin"] body tbody tr:hover{background:var(--xw-page)}
+html[data-brand-surface="admin"] body .avatar{background:var(--xw-tint);color:var(--xw-primary)}
+html[data-brand-surface="admin"] .login-page{background:var(--xw-page)}
+html[data-brand-surface="admin"] .login-panel{background:var(--xw-surface)}
+html[data-brand-surface="admin"] .login-inner .brand{background:transparent!important}
+html[data-brand-surface="admin"] .login-inner .brand .xw-brand-mark{width:50px;height:58px}
+html[data-brand-surface="admin"] .visual{background:var(--xw-cream)}
+html[data-brand-surface="admin"] .visual img{object-fit:contain;filter:none}
+html[data-brand-surface="admin"] .visual:after{display:none}
+html[data-brand-surface="admin"] .visual-copy{color:var(--xw-primary)}
+html[data-brand-surface="admin"] .visual-copy span{color:var(--xw-muted)}
+
+/* 原型查看器也使用同一品牌。 */
+.xw-viewer-mark{width:30px;height:34px;object-fit:contain;flex:none}
+.xw-viewer-name{font-size:14px;font-weight:700;color:var(--xw-primary);white-space:nowrap;margin-right:10px}
+html[data-brand-surface="viewer"] .top,html[data-brand-surface="viewer"] .side{background:var(--xw-surface);border-color:var(--xw-border)}
+html[data-brand-surface="viewer"] .tn.on{background:var(--xw-tint);color:var(--xw-primary)}
+html[data-brand-surface="viewer"] .tn.on:before{background:var(--xw-primary)}
+html[data-brand-surface="mobile"] #couponEntry,html[data-brand-surface="mobile"] #couponDiscountRow{display:none!important}
+html[data-brand-surface="admin"] .about-long-preview{background:#F2F2F2 url('brand/about-long.svg') top center/contain no-repeat!important}

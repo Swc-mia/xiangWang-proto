@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>录入订单 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 通用补充（建议并入 xw-antd.css）：带单位输入框 */
+    .xw-admin .ant-input-group-addon{border-color:var(--xw-border);background:var(--xw-subtle);color:var(--xw-text-2)}
+    .xw-admin .ant-input-group-addon:first-child{border-radius:8px 0 0 8px}.xw-admin .ant-input-group-addon:last-child{border-radius:0 8px 8px 0}
+    /* 搜索框 + 下拉（Ant Design Select 风格） */
+    .search-box{position:relative}
+    .search-box .ant-input-affix-wrapper{display:flex;align-items:center;height:36px;padding:0 11px;border:1px solid var(--xw-border);border-radius:8px;background:#fff;transition:border-color .2s,box-shadow .2s}
+    .search-box .ant-input-affix-wrapper:hover{border-color:var(--ant-primary-color-hover)}
+    .search-box .ant-input-affix-wrapper-focused{border-color:var(--ant-primary-color-hover);box-shadow:0 0 0 2px var(--ant-primary-color-outline)}
+    .search-box .ant-input-prefix{margin-right:8px;color:var(--xw-text-3)}
+    .search-box input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--xw-text);font-size:14px}
+    .xw-admin .search-drop{top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:320px;padding:4px;overflow-y:auto;border-radius:10px;background:#fff;box-shadow:0 6px 16px rgba(31,29,27,.12),0 3px 6px -4px rgba(31,29,27,.12)}
+    .search-drop .ant-select-item-option{display:flex;align-items:center;gap:12px;min-height:auto;padding:8px 10px;border-radius:8px;cursor:pointer;line-height:20px}
+    .search-drop .ant-select-item-option-active{background:var(--ant-primary-1)}
+    .search-drop .opt-main{flex:1;min-width:0}.search-drop .opt-main b{display:block;font-weight:500;color:var(--xw-text)}
+    .search-drop .opt-sub{display:block;color:var(--xw-text-3);font-size:12px}
+    .search-drop .opt-side{flex:none;text-align:right;color:var(--xw-text-2);font-size:12px}
+    .search-drop .ant-select-item-empty{padding:16px;color:var(--xw-text-3);text-align:center}
+    .goods-img{flex:none;width:40px;height:40px;object-fit:contain;border-radius:8px;background:#F2F2F2}
+    .user-card{display:flex;align-items:center;gap:12px;height:44px;padding:0 8px 0 12px;border:1px solid var(--ant-primary-3);border-radius:10px;background:var(--ant-primary-1)}
+    .user-card .opt-main{flex:1;min-width:0}.user-card .opt-main b{display:block;font-weight:500;color:var(--xw-text)}.user-card .opt-sub{color:var(--xw-text-3);font-size:12px}
+    .user-card .ant-btn-text{color:var(--xw-text-3)}
+    .stepper{display:inline-flex;align-items:center;border:1px solid var(--xw-border);border-radius:8px;background:#fff;overflow:hidden}
+    .stepper button{width:26px;height:26px;padding:0;border:0;background:var(--xw-subtle);color:var(--xw-text-2);font-size:16px;line-height:26px;cursor:pointer}
+    .stepper button:hover:not(:disabled){color:var(--ant-primary-color)}
+    .xw-admin .stepper .ant-input{width:40px;height:26px;padding:0 4px;border:0;border-radius:0;text-align:center}
+    /* ---------- 布局：页面不滚动；左边商品列表内部滚动，右边本单卡片内部滚动 ---------- */
+    .xw-scroll-page > .pos{flex:1;min-height:0}
+    .pos{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px}
+    .pos-goods{display:flex;min-height:0;padding:0;overflow:hidden}
+    /* 左侧竖排品类（同小程序商品分类）：米色底，选中项白底 + 酒红竖条 */
+    .cat-side{flex:none;width:128px;padding:0;background:#F2F2F2;overflow-y:auto}
+    .cat-side button{position:relative;display:block;width:100%;padding:14px 16px;border:0;background:none;color:var(--xw-text-2);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+    .cat-side button small{display:block;margin-top:2px;color:var(--xw-text-3);font-size:12px}
+    .cat-side button:hover{color:var(--ant-primary-color)}
+    .cat-side button.on{background:#FFFFFF;color:var(--ant-primary-color);font-weight:600}
+    .cat-side button.on::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--ant-primary-color)}
+    .goods-main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .goods-main .search-box{flex:none;margin:16px 20px 12px}
+    .wall-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 20px}
+    .goods-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+    .goods-tile{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #EEEEEE;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+    .goods-tile:hover{border-color:var(--ant-primary-color-hover);box-shadow:0 8px 20px rgba(217,48,42,.1)}
+    .goods-tile.picked{border-color:var(--ant-primary-color);box-shadow:0 0 0 1px var(--ant-primary-color) inset}
+    .goods-tile.out{opacity:.55}.goods-tile.out:hover{border-color:#EEEEEE;box-shadow:none}
+    .goods-tile .pic{display:grid;place-items:center;height:120px;background:linear-gradient(180deg,#f8f1e8,#f1e6d8)}.goods-tile .pic img{width:76px;height:100px;object-fit:contain}
+    .goods-tile .info{display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px}
+    .goods-tile b{display:-webkit-box;overflow:hidden;min-height:40px;font-weight:500;line-height:20px;color:var(--xw-text);-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .goods-tile .price{color:var(--ant-primary-color);font-size:17px;font-weight:600;line-height:24px}.goods-tile .tier{margin-left:6px;color:var(--xw-text-3);font-size:12px;font-weight:400}
+    .goods-tile .row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:26px}
+    .goods-tile .stock{flex:1;min-width:0;overflow:hidden;color:var(--xw-text-3);font-size:12px;white-space:nowrap;text-overflow:ellipsis}.goods-tile .stock.low{color:var(--ant-warning-color)}.goods-tile .stock.none{color:var(--ant-error-color)}
+    /* 卡片右下角：未加入时只有「+」，加入后变为 − 数量 + */
+    .tile-step{flex:none;display:inline-flex;align-items:center;gap:4px}
+    .tile-step button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--xw-gradient,var(--ant-primary-color));color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:transform .1s}
+    .tile-step button:active{transform:scale(.9)}
+    .tile-step button.minus{border:1px solid var(--ant-primary-color);background:#fff;color:var(--ant-primary-color)}
+    .tile-step button:disabled{background:#d9cfc5;cursor:not-allowed}
+    .tile-step .qty{min-width:18px;font-weight:600;text-align:center;color:var(--xw-text)}
+    .wall-empty{padding:64px 0;color:var(--xw-text-3);text-align:center}
+    /* 右侧：本单 + 会员 + 备注（+ 电话 / 微信下单的配送、状态），内部滚动；底部合计和按钮固定 */
+    .pos-cart{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+    .cart-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px 8px}
+    .cart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.cart-head h3{margin:0;font-size:16px;font-weight:500}
+    .cart-head .ant-btn-link{height:auto;padding:0;color:var(--xw-text-3)}.cart-head .ant-btn-link:hover{color:var(--ant-error-color)}
+    .last-order .last-close{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;background:none;color:#5f9a7c;cursor:pointer}.last-order .last-close:hover{color:#2f7a55}
+    .last-order{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 12px;border-radius:8px;background:#eef7f1;color:#2f7a55;font-size:13px}.last-order a{margin-left:auto}
+    .cart-line{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--xw-split,#f0e8df)}
+    .cart-line .goods-img{grid-row:span 2}
+    .cart-line b{overflow:hidden;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+    .cart-line .sub{font-weight:500;text-align:right}.cart-line .unit{color:var(--xw-text-3);font-size:12px}
+    .cart-empty{padding:28px 0;color:var(--xw-text-3);text-align:center}
+    .section-title{margin:18px 0 10px;color:var(--xw-text);font-size:14px;font-weight:500}
+    .field{margin-bottom:10px}.field label{display:block;margin-bottom:4px;color:var(--xw-text-2);font-size:13px}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .xw-admin .pos-cart .ant-input:not(.stepper .ant-input){height:36px}
+    .pos-cart .ant-segmented{margin-bottom:10px}
+    .cart-foot{flex:none;padding:12px 20px 16px;border-top:1px solid var(--xw-border);background:var(--xw-card)}
+    .foot-row{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:6px;color:var(--xw-text-2)}
+    .foot-row b{color:var(--xw-text);font-size:15px;font-weight:500}
+    .foot-row .ant-input-group-wrapper{width:150px}.foot-row .ant-input{text-align:right;font-weight:600}
+    .foot-row .discount{margin-right:8px;color:var(--ant-warning-color);font-size:12px}
+    .pay-btn{width:100%;height:48px;margin-top:4px;border-radius:24px;font-size:17px;font-weight:600}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><div class="page-head-left"><div class="ant-segmented mode-seg" id="modeSeg"><div class="ant-segmented-group"><label class="ant-segmented-item" data-mode="store"><div class="ant-segmented-item-label">到店收银</div></label><label class="ant-segmented-item" data-mode="phone"><div class="ant-segmented-item-label">电话 / 微信下单</div></label></div></div></div></div>
+    <!-- 两种模式共用：左边商品卡片墙，右边本单卡片（本单 →〔电话 / 微信下单：配送、订单状态〕→ 收款方式 → 会员与备注，底部合计和按钮固定） -->
+    <div class="pos">
+      <section class="glass-card pos-goods">
+        <nav class="cat-side" id="catTabs" aria-label="商品品类"></nav>
+        <div class="goods-main">
+          <div class="search-box"><span class="ant-input-affix-wrapper"><span class="ant-input-prefix" id="posSearchIcon"></span><input id="posSearch" autocomplete="off" placeholder="搜索商品，回车加入第一个"></span></div>
+          <div class="wall-scroll"><div class="goods-wall" id="goodsWall"></div></div>
+        </div>
+      </section>
+      <aside class="glass-card pos-cart">
+        <div class="cart-scroll">
+          <div class="cart-head"><h3>本单 <span class="text-2" id="cartCount"></span></h3><button class="ant-btn ant-btn-link" id="clearCart" type="button">清空</button></div>
+          <div class="last-order" id="lastOrder" hidden></div>
+          <div id="cartLines"></div>
+          <div id="phoneFields" hidden>
+            <div class="section-title">配送</div>
+            <div class="ant-segmented" id="typeSeg"><div class="ant-segmented-group"><label class="ant-segmented-item" data-type="takeaway"><div class="ant-segmented-item-label">外卖</div></label><label class="ant-segmented-item" data-type="pickup"><div class="ant-segmented-item-label">自提</div></label><label class="ant-segmented-item" data-type="express"><div class="ant-segmented-item-label">快递</div></label></div></div>
+            <div id="receiverFields">
+              <div class="field-row"><div class="field"><label for="rName">收货人</label><input class="ant-input" id="rName" maxlength="20"></div><div class="field"><label for="rPhone">收货手机号</label><input class="ant-input" id="rPhone" inputmode="tel" maxlength="11"></div></div>
+              <div class="field"><label for="rAddress">收货地址</label><input class="ant-input" id="rAddress" maxlength="100"></div>
+            </div>
+            <div class="field" id="pickupFields" hidden><label for="pPhone">预留电话</label><input class="ant-input" id="pPhone" inputmode="tel" maxlength="11"></div>
+            <div class="section-title">订单状态</div>
+            <div class="ant-segmented" id="statusSeg"><div class="ant-segmented-group"></div></div>
+            <div id="expressFields">
+              <div class="field"><label for="deliveryFee">快递费</label><span class="ant-input-group-wrapper" style="width:100%"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">¥</span><input class="ant-input" id="deliveryFee" type="number" min="0" step="0.01"></span></span></div>
+              <div class="field-row" id="shipFields"><div class="field"><label for="shipCompany">快递公司</label><select class="ant-input" id="shipCompany"><option value="">请选择快递公司</option><option>顺丰速运</option><option>中通快递</option><option>圆通速递</option><option>韵达快递</option><option>京东物流</option></select></div><div class="field"><label for="shipNo">快递单号</label><input class="ant-input" id="shipNo" maxlength="30"></div></div>
+            </div>
+          </div>
+          <div class="section-title">收款方式</div>
+          <div class="ant-segmented" id="posPay"><div class="ant-segmented-group"><label class="ant-segmented-item" data-pay="线下收款"><div class="ant-segmented-item-label">线下收款</div></label><label class="ant-segmented-item" data-pay="线上收款"><div class="ant-segmented-item-label">线上收款</div></label></div></div>
+          <div class="section-title">会员与备注</div>
+          <div class="search-box field" id="memberBox"><span class="ant-input-affix-wrapper"><span class="ant-input-prefix" id="memberIcon"></span><input id="memberInput" autocomplete="off" placeholder="关联会员：手机号 / 昵称"></span><div class="ant-select-dropdown search-drop" id="memberDrop" hidden></div></div>
+          <div class="user-card field" id="memberCard" hidden></div>
+          <input class="ant-input field" id="remark" maxlength="200" placeholder="商家备注">
+        </div>
+        <div class="cart-foot">
+          <div class="foot-row"><span>商品合计</span><b id="posSum">¥0</b></div>
+          <div class="foot-row" id="feeRow" hidden><span>快递费</span><b id="feeText">¥0</b></div>
+          <div class="foot-row"><span id="totalLabel">实收金额</span><span><span class="discount" id="posDiscount"></span><span class="ant-input-group-wrapper"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">¥</span><input class="ant-input" id="posTotal" type="number" min="0" step="0.01"></span></span></span></div>
+          <button class="ant-btn ant-btn-primary pay-btn" id="payBtn" type="button" disabled>完成收款</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/sku-pricing.js"></script><script src="../../assets/order-samples.js"></script><script src="../../assets/user-samples.js"></script><script src="../../assets/analytics-samples.js"></script>
+<script>
+// 录入订单：到店收银 / 电话 / 微信下单两种模式，共用左边商品卡片墙和右边本单卡片。
+// 到店收银：收款即完成（到店订单）；电话 / 微信下单：本单卡片里多出配送方式、收货信息、起始状态（录入的订单都视为已付款）。
+// 提交后扣减库存、计入数据中心；页面不跳走，本单清空接着录下一单，上方显示刚录入的订单，可点「查看」打开详情抽屉
+(() => {
+  const $ = id => document.getElementById(id), O = XWOrders, S = SkuPricing, A = XWAnt, esc = A.esc, money = O.money;
+  // 起始状态（第一个为默认）：外卖 配送中 / 已完成；自提 待自提 / 已完成；快递 待发货 / 待收货 / 已完成
+  const STATUSES = { takeaway: ['delivering', 'completed'], pickup: ['ready', 'completed'], express: ['paid', 'shipped', 'completed'] };
+  const CATEGORY = { hecheng: '和成天下', gouqi: '枸杞槟榔', kouweiwang: '口味王', xiangwang: '湘旺槟榔' };
+  const users = XWUsers.list().filter(u => u.status === 'normal');
+  const products = S.catalog.map(p => S.productById(p.id));
+  const norm = v => String(v || '').replace(/[·\s]/g, '').toLowerCase();
+  const quote = l => S.quote(S.productById(l.id), Math.max(1, l.qty || 1)).unitPrice;
+  const round = n => Math.round(n * 100) / 100;
+  // mode：store 到店收银 / phone 电话微信下单；cart：本单 { id, qty }，两种模式共用
+  let mode = 'store', cat = '', cart = [], touched = false, payMethod = '线下收款', member = null, last = null, type = 'takeaway', status = 'delivering';
+  $('posSearchIcon').innerHTML = A.icon('search'); $('memberIcon').innerHTML = A.icon('user');
+
+  // ---------- 商品卡片墙 ----------
+  // 商品按近 30 天销量从高到低排，常卖的在前；左侧品类筛选；搜索按名称 / 品类
+  const sales = {}; XWAnalytics.query(XWAnalytics.addDays(XWAnalytics.END, -29), XWAnalytics.END).products.forEach(p => sales[p.id] = p.qty);
+  const wallProducts = products.slice().sort((a, b) => (sales[b.id] || 0) - (sales[a.id] || 0));
+  const match = () => { const q = $('posSearch').value.trim(); return wallProducts.filter(p => (!cat || p.category === cat) && q.split(/[·\s]+/).every(k => norm(p.name + (CATEGORY[p.category] || '')).includes(norm(k)))); };
+  const tierText = p => { const t = S.quote(p, 1).priceTiers[0]; return t ? `满${t.minQty}件${money(t.price)}` : ''; };
+  // 库存：与商品列表一致（原型示例值），减去已录入订单占用的数量；≤ 预警值橙色「仅剩 N」，0 为售罄不能加
+  const BASE_STOCK = { SP202608210018: [128, 30], SP202608200031: [16, 20], SP202608190026: [264, 40], SP202608180019: [42, 15], SP202608170014: [0, 20], SP202608160011: [77, 18], SP202608150008: [8, 15] };
+  let usedStock = {};
+  const countUsed = () => { usedStock = {}; O.list().filter(o => o.source === 'admin' && o.status !== 'canceled').forEach(o => o.items.forEach(i => usedStock[i.id] = (usedStock[i.id] || 0) + i.qty)); };
+  const stockOf = p => Math.max(0, (BASE_STOCK[p.code] || [60])[0] - (usedStock[p.id] || 0));
+  const alertOf = p => (BASE_STOCK[p.code] || [60, 10])[1];
+  countUsed();
+  function renderWall() {
+    $('catTabs').innerHTML = [['', '全部'], ...Object.entries(CATEGORY)].map(([k, v]) => `<button type="button" data-cat="${k}" class="${k === cat ? 'on' : ''}">${v}<small>${wallProducts.filter(p => !k || p.category === k).length} 款</small></button>`).join('');
+    $('goodsWall').innerHTML = match().map(p => {
+      const l = cart.find(x => x.id === p.id), st = stockOf(p), out = st <= 0;
+      const stock = out ? '<span class="stock none">已售罄</span>' : st <= alertOf(p) ? `<span class="stock low" title="库存紧张">仅剩 ${st}</span>` : `<span class="stock">库存 ${st}</span>`;
+      const step = l ? `<span class="tile-step"><button class="minus" type="button" data-step="-1" data-id="${p.id}" aria-label="减少">−</button><span class="qty">${l.qty}</span><button type="button" data-step="1" data-id="${p.id}" aria-label="增加">+</button></span>`
+        : `<span class="tile-step"><button type="button" data-step="1" data-id="${p.id}" aria-label="加入本单" ${out ? 'disabled' : ''}>+</button></span>`;
+      return `<div class="goods-tile${l ? ' picked' : ''}${out ? ' out' : ''}"><span class="pic"><img src="../../assets/brand/${p.image}" alt=""></span><span class="info"><b title="${esc(p.name)}">${esc(p.name)}</b><span class="price">${money(S.quote(p, 1).basePrice)}<span class="tier">${tierText(p)}</span></span><span class="row">${stock}${step}</span></span></div>`;
+    }).join('') || '<div class="wall-empty">没有匹配的商品</div>';
+  }
+  // 加减数量：不能超过库存，减到 0 移出本单
+  function step(id, d) {
+    const p = S.productById(id), st = stockOf(p), i = cart.findIndex(x => x.id === id);
+    if (d > 0) {
+      if (cart.length === 0) hideLast(); // 开始录下一单时收起上一单提示
+      if (st <= 0) return A.message('该商品已售罄', 'warning');
+      if (i > -1 && cart[i].qty >= st) return A.message('库存仅剩 ' + st + ' 件', 'warning');
+      if (i > -1) cart[i].qty += 1; else cart.push({ id, qty: 1 });
+    } else if (i > -1) { cart[i].qty -= 1; if (cart[i].qty < 1) cart.splice(i, 1); }
+    render();
+  }
+  $('goodsWall').onclick = e => { const b = e.target.closest('[data-step]'); if (b) step(b.dataset.id, Number(b.dataset.step)); };
+  $('catTabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; renderWall(); } };
+  $('posSearch').oninput = renderWall;
+  $('posSearch').onkeydown = e => { if (e.key !== 'Enter') return; const first = match().find(p => stockOf(p) > 0); if (first) { if (!cart.some(x => x.id === first.id)) step(first.id, 1); $('posSearch').select(); } };
+
+  // ---------- 本单卡片 ----------
+  const feeOf = () => mode === 'phone' && type === 'express' ? Math.max(0, round(Number($('deliveryFee').value) || 0)) : 0;
+  function render() {
+    const sum = round(cart.reduce((s, l) => s + quote(l) * l.qty, 0)), count = cart.reduce((s, l) => s + l.qty, 0), fee = feeOf();
+    $('cartCount').textContent = count ? `· ${count} 件` : '';
+    $('cartLines').innerHTML = cart.map(l => { const p = S.productById(l.id), u = quote(l); return `<div class="cart-line"><img class="goods-img" src="../../assets/brand/${p.image}" alt=""><b title="${esc(p.name)}">${esc(p.name)}</b><span class="sub">${money(round(u * l.qty))}</span><span class="unit">${money(u)} / 件</span><span class="stepper"><button type="button" data-step="-1" data-id="${l.id}" aria-label="${l.qty <= 1 ? '移除' : '减少'}">−</button><input class="ant-input" data-qty="${l.id}" inputmode="numeric" value="${l.qty}" aria-label="数量"><button type="button" data-step="1" data-id="${l.id}" aria-label="增加">+</button></span></div>`; }).join('') || '<div class="cart-empty">点左侧商品的「+」加入本单</div>';
+    // 实收 / 实付金额默认等于商品合计 + 快递费，可改（抹零 / 优惠），改小后显示优惠多少
+    if (!touched) $('posTotal').value = round(sum + fee);
+    const total = round(Number($('posTotal').value) || 0), off = round(sum + fee - total);
+    $('posSum').textContent = money(sum); $('feeRow').hidden = !fee; $('feeText').textContent = money(fee);
+    $('posDiscount').textContent = touched && off > 0 ? '优惠 ' + money(off) : '';
+    $('totalLabel').textContent = mode === 'store' ? '实收金额' : '实付金额';
+    const verb = mode === 'store' ? '完成收款' : '提交订单';
+    $('payBtn').disabled = !cart.length; $('payBtn').textContent = cart.length ? verb + ' ' + money(total) : verb;
+    $('posPay').querySelectorAll('[data-pay]').forEach(b => b.classList.toggle('ant-segmented-item-selected', b.dataset.pay === payMethod));
+    $('lastOrder').hidden = !last;
+    if (last) $('lastOrder').innerHTML = `${A.icon('check-circle')}<span>${last.type === 'store' ? '已收款' : '已录入'} ${money(last.total)} · ${last.no}</span><a href="order-detail.html?orderNo=${last.no}">查看</a><button class="last-close" type="button" aria-label="关闭">${A.icon('close')}</button>`;
+    renderWall();
+  }
+  // 上一单提示：提交后显示，10 秒后、开始加下一单的商品或点 × 时收起
+  let lastTimer = 0;
+  const hideLast = () => { clearTimeout(lastTimer); last = null; $('lastOrder').hidden = true; };
+  $('lastOrder').onclick = e => { if (e.target.closest('.last-close')) hideLast(); };
+  $('cartLines').onclick = e => { const b = e.target.closest('[data-step]'); if (b) step(b.dataset.id, Number(b.dataset.step)); };
+  $('cartLines').onchange = e => {
+    const id = e.target.dataset.qty; if (!id) return;
+    const i = cart.findIndex(x => x.id === id), n = Math.round(Number(e.target.value) || 0), st = stockOf(S.productById(id));
+    if (n > st) A.message('库存仅剩 ' + st + ' 件', 'warning');
+    if (n < 1) cart.splice(i, 1); else cart[i].qty = Math.min(n, st);
+    render();
+  };
+  $('cartLines').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.qty) e.target.blur(); };
+  $('posTotal').oninput = () => { touched = $('posTotal').value !== ''; render(); };
+  $('posPay').onclick = e => { const b = e.target.closest('[data-pay]'); if (b) { payMethod = b.dataset.pay; render(); } };
+  $('clearCart').onclick = () => { if (!cart.length) return; A.confirm({ title: '清空本单', content: '已选的商品会全部移除。', okText: '清空', danger: true, onOk: () => { cart = []; touched = false; render(); } }); };
+
+  // ---------- 下单用户（关联会员） ----------
+  // 手机号按原文、数字片段都能匹配；不选记为「未关联用户」；电话 / 微信下单选中后带出默认收货地址
+  function matchUser(u, q) {
+    const lower = q.toLowerCase(), digits = q.replace(/\D/g, ''), phoneDigits = (u.phone || '').replace(/\D/g, '');
+    if (u.name.toLowerCase().includes(lower) || u.id.toLowerCase().includes(lower) || (u.phone && u.phone.includes(q))) return true;
+    return !!digits && !!phoneDigits && digits.length === q.replace(/[\s*-]/g, '').length && phoneDigits.includes(digits);
+  }
+  const avatar = u => `<span class="xw-avatar">${esc(u.name.slice(0, 1))}</span>`;
+  (() => {
+    const box = $('memberBox'), input = $('memberInput'), drop = $('memberDrop'), wrap = box.querySelector('.ant-input-affix-wrapper');
+    let items = [], active = 0;
+    const draw = () => {
+      const q = input.value.trim(); items = q ? users.filter(u => matchUser(u, q)).slice(0, 8) : [];
+      active = Math.min(active, Math.max(0, items.length - 1));
+      drop.innerHTML = items.length ? items.map((u, i) => `<div class="ant-select-item ant-select-item-option${i === active ? ' ant-select-item-option-active' : ''}" data-i="${i}">${avatar(u)}<span class="opt-main"><b>${esc(u.name)}</b><span class="opt-sub">${esc(u.phone || '未绑定手机号')}</span></span><span class="opt-side">${u.id}</span></div>`).join('') : '<div class="ant-select-item-empty">没有匹配的会员，可不关联直接下单</div>';
+      drop.hidden = !q;
+    };
+    const close = () => { drop.hidden = true; wrap.classList.remove('ant-input-affix-wrapper-focused'); };
+    input.addEventListener('focus', () => { wrap.classList.add('ant-input-affix-wrapper-focused'); draw(); });
+    input.addEventListener('input', () => { active = 0; draw(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') return close();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length); draw(); }
+      if (e.key === 'Enter' && items[active]) { e.preventDefault(); close(); setMember(items[active]); }
+    });
+    drop.addEventListener('mousedown', e => e.preventDefault());
+    drop.addEventListener('click', e => { const o = e.target.closest('[data-i]'); if (o) { close(); setMember(items[Number(o.dataset.i)]); } });
+    document.addEventListener('mousedown', e => { if (!box.contains(e.target)) close(); });
+  })();
+  function setMember(u) {
+    member = u; $('memberBox').hidden = !!u; $('memberCard').hidden = !u;
+    if (!u) { $('memberInput').value = ''; return; }
+    $('memberCard').innerHTML = `${avatar(u)}<span class="opt-main"><b>${esc(u.name)}</b><span class="opt-sub">${esc(u.phone || '')} · ${u.id}</span></span><button class="ant-btn ant-btn-text" data-clear-member type="button" title="取消关联">${A.icon('close')}</button>`;
+    const addr = u.addresses.find(a => a.isDefault) || u.addresses[0];
+    if (addr) { $('rName').value = addr.name; $('rPhone').value = addr.phone; $('rAddress').value = addr.address; }
+    if (addr || u.phone) $('pPhone').value = (addr && addr.phone) || u.phone;
+  }
+  $('memberCard').onclick = e => { if (e.target.closest('[data-clear-member]')) setMember(null); };
+
+  // ---------- 电话 / 微信下单：配送方式、起始状态 ----------
+  function renderType() {
+    $('typeSeg').querySelectorAll('[data-type]').forEach(b => b.classList.toggle('ant-segmented-item-selected', b.dataset.type === type));
+    $('receiverFields').hidden = type === 'pickup'; $('pickupFields').hidden = type !== 'pickup'; $('expressFields').hidden = type !== 'express';
+    if (!STATUSES[type].includes(status)) status = STATUSES[type][0];
+    $('statusSeg').firstElementChild.innerHTML = STATUSES[type].map(s => `<label class="ant-segmented-item${s === status ? ' ant-segmented-item-selected' : ''}" data-status="${s}"><div class="ant-segmented-item-label">${O.STATUS[s]}</div></label>`).join('');
+    // 快递待收货 / 已完成时才填快递公司、单号
+    $('shipFields').hidden = !['shipped', 'completed'].includes(status);
+    render();
+  }
+  $('typeSeg').onclick = e => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; status = STATUSES[type][0]; renderType(); } };
+  $('statusSeg').onclick = e => { const b = e.target.closest('[data-status]'); if (b) { status = b.dataset.status; renderType(); } };
+  $('deliveryFee').oninput = render;
+
+  // ---------- 提交 ----------
+  const phoneOk = v => /^1[3-9]\d{9}$/.test(v) || /^1\d{2}\*{4}\d{4}$/.test(v);
+  $('payBtn').onclick = () => {
+    const total = round(Number($('posTotal').value));
+    if (!cart.length) return;
+    if ($('posTotal').value === '' || !(total >= 0)) return A.message('请填写' + $('totalLabel').textContent, 'warning');
+    const items = cart.map(l => { const p = S.productById(l.id); return { id: p.id, sku: p.code, name: p.name, image: p.image, qty: l.qty, price: quote(l) }; });
+    const remark = $('remark').value.trim();
+    if (mode === 'store') {
+      last = O.create({ type: 'store', status: 'completed', total, items, deliveryFee: 0, payMethod, remark, user: member ? { id: member.id, name: member.name, phone: member.phone } : { id: '', name: '未关联用户', phone: '' } });
+      A.message('已收款 ' + money(total));
+    } else {
+      // 收货信息、预留电话都可以不填；填了手机号才校验格式
+      const phone = (type === 'pickup' ? $('pPhone') : $('rPhone')).value.trim();
+      if (phone && !phoneOk(phone)) return A.message(type === 'pickup' ? '请填写正确的预留电话' : '请填写正确的收货手机号', 'warning');
+      if ($('deliveryFee').value !== '' && !(Number($('deliveryFee').value) >= 0)) return A.message('请填写正确的快递费', 'warning');
+      const shipped = type === 'express' && ['shipped', 'completed'].includes(status) && ($('shipCompany').value || $('shipNo').value.trim());
+      last = O.create({
+        type, status, total, items, deliveryFee: feeOf(), payMethod, remark,
+        user: member ? { id: member.id, name: member.name, phone: member.phone } : { id: '', name: '未关联用户', phone },
+        receiver: type === 'pickup' ? null : { name: $('rName').value.trim(), phone: $('rPhone').value.trim(), address: $('rAddress').value.trim() },
+        pickup: type === 'pickup' ? { phone: $('pPhone').value.trim() } : undefined,
+        logistics: shipped ? { company: $('shipCompany').value, no: $('shipNo').value.trim(), shippedAt: O.now() } : undefined
+      });
+      A.message('订单已录入');
+      ['rName', 'rPhone', 'rAddress', 'pPhone', 'deliveryFee', 'shipCompany', 'shipNo'].forEach(id => $(id).value = '');
+    }
+    cart = []; touched = false; setMember(null); $('remark').value = ''; countUsed(); $('posSearch').value = ''; $('posSearch').focus(); render();
+    clearTimeout(lastTimer); lastTimer = setTimeout(hideLast, 10000);
+  };
+
+  // ---------- 模式切换：默认到店收银，记住上次选择；地址栏 ?mode=phone 直接进电话 / 微信下单 ----------
+  // 本单商品两种模式共用；收款方式默认：到店收银线下收款，电话 / 微信下单线上收款
+  const MODE_KEY = 'xw-order-create-mode', q = new URLSearchParams(location.search).get('mode');
+  mode = (q || localStorage.getItem(MODE_KEY)) === 'phone' ? 'phone' : 'store';
+  function renderMode() {
+    $('modeSeg').querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('ant-segmented-item-selected', b.dataset.mode === mode));
+    $('phoneFields').hidden = mode !== 'phone';
+    payMethod = mode === 'store' ? '线下收款' : '线上收款';
+    localStorage.setItem(MODE_KEY, mode);
+    renderType();
+  }
+  $('modeSeg').onclick = e => { const b = e.target.closest('[data-mode]'); if (b && b.dataset.mode !== mode) { mode = b.dataset.mode; renderMode(); } };
+  renderMode();
+})();
+</script>
+</body>
+</html>

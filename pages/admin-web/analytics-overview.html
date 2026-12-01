@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>经营概览 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .range-card{padding:16px 24px}
+    .row-2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:20px;align-items:stretch}
+    .ant-card-head-title{display:flex;align-items:center}
+    .xw-admin .ant-card-body .ant-pagination{margin-bottom:0}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head"><h1 class="page-title">经营概览</h1></div>
+    <div class="stack">
+      <section class="glass-card range-card" id="range"></section>
+      <div class="kpis" id="kpis"></div>
+      <div class="row-2">
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">销售趋势<i class="info" data-tip="每天的销售额或订单数，按支付时间统计。">?</i></div><div class="ant-card-extra"><div class="ant-segmented" id="trendSeg"><div class="ant-segmented-group"><label class="ant-segmented-item ant-segmented-item-selected" data-k="sales"><div class="ant-segmented-item-label">销售额</div></label><label class="ant-segmented-item" data-k="orders"><div class="ant-segmented-item-label">订单数</div></label></div></div></div></div></div><div class="ant-card-body chart-body" id="trend"></div></div>
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">配送方式占比<i class="info" data-tip="外卖、自提、快递各自的订单数或销售额（实付 − 退款）及占比。">?</i></div><div class="ant-card-extra"><div class="ant-segmented" id="typeSeg"><div class="ant-segmented-group"><label class="ant-segmented-item ant-segmented-item-selected" data-k="orders"><div class="ant-segmented-item-label">订单数</div></label><label class="ant-segmented-item" data-k="sales"><div class="ant-segmented-item-label">销售额</div></label></div></div></div></div></div><div class="ant-card-body chart-body" id="types"></div></div>
+      </div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">下单时段分布<i class="info" data-tip="按支付时间所在的小时统计订单数，可用来安排外卖配送人手。">?</i></div></div></div><div class="ant-card-body chart-body" id="hours"></div></div>
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">每日明细<i class="info" data-tip="每天一行，口径与上方指标一致；导出为所选时间内的全部天数。">?</i></div><div class="ant-card-extra"><button class="ant-btn" id="exportBtn" type="button"></button></div></div></div><div class="ant-card-body">
+        <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content"><table style="table-layout:fixed">
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell" data-sort="day">日期</th><th class="ant-table-cell num" data-sort="sales">销售额</th><th class="ant-table-cell num" data-sort="orders">订单数</th><th class="ant-table-cell num" data-sort="buyers">下单人数</th><th class="ant-table-cell num" data-sort="avg">客单价</th><th class="ant-table-cell num" data-sort="refund">退款金额</th></tr></thead><tbody class="ant-table-tbody" id="dailyRows"></tbody>
+        </table></div></div></div><ul id="dailyPager"></ul></div>
+      </div></div>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/analytics-samples.js"></script><script src="../../assets/admin-charts.js"></script>
+<script>
+// 经营概览：这段时间卖得怎么样。销售额 = 实付 − 已退款，按支付时间统计
+(() => {
+  const A = XWAnalytics, C = XWCharts, $ = id => document.getElementById(id);
+  let data, trendKey = 'sales', typeKey = 'orders';
+  $('exportBtn').innerHTML = XWAnt.icon('export') + '<span>导出</span>';
+  function renderTrend() { C.line($('trend'), { labels: data.daily.map(d => C.shortDay(d.day)), series: [{ name: trendKey === 'sales' ? '销售额' : '订单数', color: C.BRAND, values: data.daily.map(d => d[trendKey]) }], fmt: trendKey === 'sales' ? C.yuan : C.count }); }
+  function renderTypes() { C.share($('types'), { items: data.byType.map(t => ({ name: t.name, value: t[typeKey], color: C.TYPE_COLORS[t.key] })), fmt: typeKey === 'sales' ? C.yuan : v => C.count(v) + ' 单' }); }
+  // 每日明细：默认按日期倒序；表头可点击排序（点一次降序、再点升序、第三次取消）
+  let dailySort = { key: '', dir: '' };
+  function renderDaily() { C.pager($('dailyPager'), dailySort.key ? XWAnt.sortRows(data.daily, dailySort, (d, k) => d[k]) : data.daily.slice().reverse(), rows => { $('dailyRows').innerHTML = rows.map(d => `<tr class="ant-table-row"><td class="ant-table-cell">${d.day}</td><td class="ant-table-cell num">${C.yuan(d.sales)}</td><td class="ant-table-cell num">${d.orders}</td><td class="ant-table-cell num">${d.buyers}</td><td class="ant-table-cell num">¥${d.avg.toFixed(1)}</td><td class="ant-table-cell num">${C.yuan(d.refund)}</td></tr>`).join(''); }); }
+  XWAnt.sortable(document.querySelector('#dailyRows').closest('table').querySelector('thead'), st => { dailySort = st; renderDaily(); });
+  C.rangeBar($('range'), '7d', (from, to) => {
+    data = A.query(from, to); const p = A.query(...A.previous(from, to));
+    // 指标口径（ⓘ 悬停可见）；「较上一周期」= 与所选时间等长的前一段时间对比
+    $('kpis').innerHTML = C.kpi('销售额', data.sales, p.sales, C.yuan, false, '所选时间内已付款订单的实付金额合计，减去这些订单已登记的退款；按支付时间统计，含后台录入的订单。')
+      + C.kpi('订单数', data.orders, p.orders, C.count, false, '所选时间内已付款的订单数；待付款、未付款取消的订单不计入。')
+      + C.kpi('下单人数', data.buyers, p.buyers, C.count, false, '所选时间内有已付款订单的用户数，同一用户多次下单只算 1 人。')
+      + C.kpi('客单价', data.avg, p.avg, v => '¥' + v.toFixed(1), false, '销售额 ÷ 订单数。')
+      + C.kpi('退款金额', data.refund, p.refund, C.yuan, true, '所选时间内付款的订单中，已登记的退款金额合计。')
+      + C.kpi('退款率', data.refundRate, p.refundRate, C.pct, true, '退款金额 ÷ 实付金额（未扣退款前）。');
+    renderTrend(); renderTypes();
+    C.bars($('hours'), { labels: data.hourly.map((_, h) => h + '时'), values: data.hourly, fmt: v => C.count(v) + ' 单', name: '订单数' });
+    renderDaily();
+  });
+  $('trendSeg').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; trendKey = b.dataset.k; $('trendSeg').querySelectorAll('[data-k]').forEach(x => x.classList.toggle('ant-segmented-item-selected', x === b)); renderTrend(); };
+  $('typeSeg').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; typeKey = b.dataset.k; $('typeSeg').querySelectorAll('[data-k]').forEach(x => x.classList.toggle('ant-segmented-item-selected', x === b)); renderTypes(); };
+  $('exportBtn').onclick = () => C.csv(`每日明细_${data.from}_${data.to}.csv`, [['日期', '销售额', '订单数', '下单人数', '客单价', '退款金额'], ...data.daily.map(d => [d.day, d.sales, d.orders, d.buyers, d.avg.toFixed(2), d.refund])]);
+})();
+</script>
+</body>
+</html>

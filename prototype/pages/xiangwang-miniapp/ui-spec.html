@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>小程序 UI 规范 · 湘旺槟榔</title>
+  <script src="../../assets/common.js"></script>
+  <link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css">
+  <link rel="stylesheet" href="../../assets/brand.css">
+  <link rel="stylesheet" href="../../assets/xw-vant.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style data-page-styles>
+    *{box-sizing:border-box}html,body{margin:0;background:var(--xw-page);font-family:var(--van-base-font);color:var(--xw-text)}
+    .spec-page{padding-bottom:32px}
+    .spec-section{margin:0 16px 12px;padding:16px;border-radius:12px;background:var(--xw-surface)}
+    .spec-section>h2{margin:0 0 12px;font-size:var(--xw-font-body);font-weight:600;line-height:24px}
+    .spec-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .spec-row+.spec-row,.spec-code+.spec-row,.spec-demo+.spec-row,.spec-section>.spec-code{margin-top:12px}
+    .spec-code{display:block;color:var(--xw-text-3);font:12px/18px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+    .spec-demo{overflow:hidden;border:1px dashed var(--xw-border);border-radius:12px;background:var(--xw-page)}
+    .spec-demo--pad{padding:12px}
+    /* 色板 */
+    .swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .swatch i{display:block;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(31,29,27,.08)}
+    .swatch b{display:block;margin-top:6px;font-size:var(--xw-font-note);font-weight:500;line-height:18px}
+    .swatch small{display:block;color:var(--xw-text-2);font:11px/16px ui-monospace,SFMono-Regular,Menlo,monospace}
+    /* 字号 */
+    .type-scale>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--xw-border)}
+    .type-scale>div:last-child{border-bottom:0}
+    .type-scale small{flex:none;color:var(--xw-text-3);font-size:var(--xw-font-note)}
+    /* 间距与圆角 */
+    .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:var(--xw-font-aux)}
+    .metrics span{display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;background:var(--xw-page)}
+    .metrics b{font-weight:600}
+    .layout-sample{padding:12px 16px;background:var(--xw-page)}
+    .layout-sample .xw-card{margin:0;box-shadow:0 0 0 1px var(--xw-border)}
+    .layout-sample .xw-card+.xw-card{margin-top:12px}
+    /* 标题栏示例 */
+    .capsule-space{flex:none;width:88px;height:32px;margin-left:auto;margin-right:-88px;border:1px dashed var(--xw-text-3);border-radius:16px;color:var(--xw-text-3);font-size:10px;line-height:30px;text-align:center}
+    .ghost-sample{position:relative;height:96px;background:var(--xw-cream)}
+    .ghost-sample .xw-back{position:absolute;top:12px;left:16px}
+    /* 底部 Tab 示例 */
+    .spec-demo .van-tabbar{border-top:1px solid var(--xw-border)}
+    .van-tabbar-item{border:0;background:none;font-family:inherit}
+    /* 把固定定位组件放进示例框静态展示 */
+    .spec-demo .van-submit-bar,.spec-demo .van-action-bar{position:relative;bottom:auto;left:auto;transform:none;width:100%}
+    .spec-demo .xw-popup{position:relative;z-index:auto;left:auto;width:100%;max-height:none;transform:none;visibility:visible;border-radius:16px 16px 0 0}
+    .spec-demo .xw-toast{position:relative;top:auto;left:auto;margin:16px auto;transform:none;opacity:1;visibility:visible}
+    .spec-demo .van-dialog{position:relative;top:auto;left:auto;right:auto;margin:16px auto;transform:none}
+    .spec-demo .van-empty{background:var(--xw-surface)}
+    .popup-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--xw-border);font-size:var(--xw-font-aux)}
+    .popup-row:last-child{border-bottom:0}
+  .grad-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grad-item{display:grid;gap:4px}.grad-swatch{display:block;height:56px;border-radius:12px;border:1px solid var(--xw-border)}.grad-item b{font-size:14px;color:var(--xw-text)}.grad-item small{font-size:12px;line-height:18px;color:var(--xw-text-2)}
+</style>
+</head>
+<body>
+<main class="xw-page spec-page">
+  <header class="van-nav-bar xw-nav-bar xw-nav-bar--sticky"><div class="van-nav-bar__content"><h1 class="van-nav-bar__title">小程序 UI 规范</h1></div></header>
+
+  <section class="spec-section">
+    <h2>色板</h2>
+    <div class="swatches">
+      <div class="swatch"><i style="background:#D9302A"></i><b>主色</b><small>#D9302A</small></div>
+      <div class="swatch"><i style="background:#B5241F"></i><b>按下</b><small>#B5241F</small></div>
+      <div class="swatch"><i style="background:#FDECEA"></i><b>浅底</b><small>#FDECEA</small></div>
+      <div class="swatch"><i style="background:linear-gradient(135deg,#D9302A,#D9302A)"></i><b>主按钮渐变</b><small>#D9302A→#D9302A</small></div>
+      <div class="swatch"><i style="background:#E5730F"></i><b>提醒</b><small>#E5730F</small></div>
+      <div class="swatch"><i style="background:#D9302A"></i><b>异常</b><small>#D9302A</small></div>
+      <div class="swatch"><i style="background:#1F1D1B"></i><b>文字</b><small>#1F1D1B</small></div>
+      <div class="swatch"><i style="background:#8A8683"></i><b>次要文字</b><small>#8A8683</small></div>
+      <div class="swatch"><i style="background:#B8B4B1"></i><b>弱文字</b><small>#B8B4B1</small></div>
+      <div class="swatch"><i style="background:#F5F5F5"></i><b>页面底</b><small>#F5F5F5</small></div>
+      <div class="swatch"><i style="background:#FFFFFF"></i><b>卡片</b><small>#FFFFFF</small></div>
+      <div class="swatch"><i style="background:#EEEEEE"></i><b>边框</b><small>#EEEEEE</small></div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2>渐变</h2>
+    <div class="grad-list">
+      <div class="grad-item"><span class="grad-swatch" style="background:var(--xw-gradient)"></span><b>主按钮渐变</b><small>#D9302A → #D9302A<br>主按钮、选中的分段</small></div>
+      <div class="grad-item"><span class="grad-swatch" style="background:var(--xw-gradient-wine-cream)"></span><b>酒红米黄</b><small>#D9302A → #D9302A → #F5F5F5<br>品牌头图、强调横幅</small></div>
+      <div class="grad-item"><span class="grad-swatch" style="background:var(--xw-gradient-soft)"></span><b>柔和底</b><small>#FDECEA → #F2F2F2<br>页面顶部氛围、卡片头部</small></div>
+      <div class="grad-item"><span class="grad-swatch" style="background:var(--xw-gradient-cream)"></span><b>米色卡片</b><small>#FFFFFF → #F2F2F2<br>浅色卡片、空状态</small></div>
+      <div class="grad-item"><span class="grad-swatch" style="background:var(--xw-gradient-mist)"></span><b>酒红雾面</b><small>酒红 8% → 透明<br>页面顶部淡淡的过渡</small></div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2>字号</h2>
+    <div class="type-scale">
+      <div><span style="font-size:20px;font-weight:700">页面标题</span><small>20 · 粗</small></div>
+      <div><span style="font-size:17px">正文 / 单元格 / 主按钮</span><small>17</small></div>
+      <div><span style="font-size:14px">辅助 / 列表商品名 / 值</span><small>14</small></div>
+      <div><span style="font-size:12px;color:var(--xw-text-2)">说明 / 标签 / 提示</span><small>12</small></div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2>间距与圆角</h2>
+    <div class="metrics">
+      <span>页面左右边距<b>16</b></span><span>卡片间距<b>12</b></span>
+      <span>卡片内边距<b>16</b></span><span>卡片圆角<b>12</b></span>
+      <span>弹层圆角<b>16</b></span><span>缩略图圆角<b>8</b></span>
+      <span>标签圆角<b>4</b></span><span>按钮圆角<b>胶囊</b></span>
+    </div>
+    <div class="spec-demo layout-sample" style="margin-top:12px"><div class="xw-card"><div class="xw-card-title">卡片标题</div><div class="xw-note">卡片内容</div></div><div class="xw-card"><div class="xw-note">卡片内容</div></div></div>
+    <code class="spec-code">.xw-card / .xw-card-title</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>顶部标题栏</h2>
+    <div class="spec-demo"><header class="van-nav-bar xw-nav-bar"><div class="van-nav-bar__content"><span class="van-nav-bar__title">商品分类</span><span class="capsule-space">胶囊</span></div></header></div>
+    <div class="spec-demo" style="margin-top:8px"><header class="van-nav-bar xw-nav-bar"><div class="van-nav-bar__content"><button class="xw-back" type="button" aria-label="返回"><i class="van-icon van-icon-arrow-left"></i></button><span class="van-nav-bar__title">确认订单</span><span class="capsule-space">胶囊</span></div></header></div>
+    <div class="spec-demo ghost-sample" style="margin-top:8px"><button class="xw-back xw-back--ghost" type="button" aria-label="返回"><i class="van-icon van-icon-arrow-left"></i></button></div>
+    <code class="spec-code">.van-nav-bar.xw-nav-bar / .xw-back / .xw-back--ghost</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>底部 Tab</h2>
+    <div class="spec-demo"><nav class="van-tabbar"><button class="van-tabbar-item van-tabbar-item--active" type="button"><span class="van-tabbar-item__icon"><i class="van-icon van-icon-home-o"></i></span><span class="van-tabbar-item__text">首页</span></button><button class="van-tabbar-item" type="button"><span class="van-tabbar-item__icon"><i class="van-icon van-icon-apps-o"></i></span><span class="van-tabbar-item__text">商品分类</span></button><button class="van-tabbar-item" type="button"><span class="van-tabbar-item__icon"><i class="van-icon van-icon-cart-o"></i></span><span class="van-tabbar-item__text">购物车</span></button><button class="van-tabbar-item" type="button"><span class="van-tabbar-item__icon"><i class="van-icon van-icon-user-o"></i></span><span class="van-tabbar-item__text">我的</span></button></nav></div>
+    <code class="spec-code">.van-tabbar（页面由 miniapp-shell.js 统一生成）</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>按钮</h2>
+    <button class="van-button van-button--primary van-button--large van-button--round" type="button">主按钮</button>
+    <div class="spec-row">
+      <button class="van-button van-button--primary van-button--normal van-button--round" type="button">主按钮</button>
+      <button class="van-button van-button--primary van-button--plain van-button--normal van-button--round" type="button">次按钮</button>
+      <button class="van-button xw-button--soft van-button--normal van-button--round" type="button">浅底按钮</button>
+    </div>
+    <div class="spec-row">
+      <button class="van-button van-button--default van-button--small van-button--round" type="button">默认</button>
+      <button class="van-button van-button--primary van-button--small van-button--round" type="button" disabled>不可用</button>
+      <button class="van-button van-button--primary van-button--mini van-button--round" type="button">选购</button>
+      <button class="xw-text-button" type="button">文字按钮</button>
+      <button class="xw-text-button xw-text-button--muted" type="button">全部商品<i class="van-icon van-icon-arrow"></i></button>
+    </div>
+    <code class="spec-code">.van-button--primary / --plain / .xw-button--soft / --round / .xw-text-button</code>
+  </section>
+
+  <section class="spec-section" style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 16px">单元格</h2>
+    <div class="van-cell-group van-cell-group--inset" style="margin:0 16px;box-shadow:0 0 0 1px var(--xw-border)">
+      <div class="van-cell van-cell--clickable"><div class="van-cell__title"><span>林晓 138****2068</span><div class="van-cell__label">湖南省长沙市芙蓉区 五一大道 66 号</div></div><i class="van-icon van-icon-arrow van-cell__right-icon"></i></div>
+      <div class="van-cell"><div class="van-cell__title">预留电话</div><div class="van-cell__value">13800132068</div></div>
+      <div class="van-cell van-cell--center"><div class="van-cell__title">微信支付</div><span class="van-radio__icon van-radio__icon--round van-radio__icon--checked"><i class="van-badge__wrapper van-icon van-icon-success"></i></span></div>
+    </div>
+    <div class="van-cell-group van-cell-group--inset xw-cells--compact" style="margin:12px 16px 0;box-shadow:0 0 0 1px var(--xw-border)">
+      <div class="van-cell"><div class="van-cell__title">商品总价</div><div class="van-cell__value">¥30</div></div>
+      <div class="van-cell"><div class="van-cell__title">运费</div><div class="van-cell__value">¥0</div></div>
+    </div>
+    <code class="spec-code" style="margin:12px 16px 0">.van-cell-group--inset / .van-cell / .xw-cells--compact</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>标签</h2>
+    <div class="spec-row">
+      <span class="van-tag van-tag--primary">实心</span>
+      <span class="van-tag van-tag--primary van-tag--plain">描边</span>
+      <span class="van-tag xw-tag--soft">满3包 ¥8/包</span>
+      <span class="van-tag xw-tag--muted">商品已下架</span>
+      <span class="van-tag xw-tag--warning">库存紧张</span>
+      <span class="van-tag xw-tag--danger">异常</span>
+    </div>
+    <code class="spec-code">.van-tag--primary / --plain / .xw-tag--soft / --muted / --warning / --danger</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>步进器 · 复选 · 单选</h2>
+    <div class="spec-row" style="justify-content:space-between">
+      <div class="van-stepper" data-spec-stepper><button class="van-stepper__minus" type="button" data-d="-1" disabled aria-label="减少"></button><span class="van-stepper__input">1</span><button class="van-stepper__plus" type="button" data-d="1" aria-label="增加"></button></div>
+      <label class="van-checkbox"><input class="xw-check-input" type="checkbox" checked><span class="van-checkbox__icon van-checkbox__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span><span class="van-checkbox__label">全选</span></label>
+      <label class="van-checkbox"><input class="xw-check-input" type="checkbox" disabled><span class="van-checkbox__icon van-checkbox__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span></label>
+      <span class="van-radio__icon van-radio__icon--round van-radio__icon--checked"><i class="van-badge__wrapper van-icon van-icon-success"></i></span>
+      <span class="van-radio__icon van-radio__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span>
+      <span class="van-radio__icon van-radio__icon--round van-radio__icon--disabled"><i class="van-badge__wrapper van-icon van-icon-success"></i></span>
+    </div>
+    <code class="spec-code">.van-stepper / .van-checkbox + .xw-check-input / .van-radio__icon--round</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>分段选择</h2>
+    <div class="xw-segment" role="tablist" data-spec-segment><button type="button" role="tab" aria-selected="true">外卖</button><button type="button" role="tab" aria-selected="false">自提</button><button type="button" role="tab" aria-selected="false" aria-disabled="true">快递</button></div>
+    <code class="spec-code">.xw-segment（不可选：aria-disabled）</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>价格</h2>
+    <div class="spec-row" style="align-items:baseline;gap:16px">
+      <span class="xw-price xw-price--large">¥30.00</span>
+      <span class="xw-price">¥30.00</span>
+      <span class="xw-price xw-price--small xw-price--text">¥30</span>
+      <del class="xw-price-origin">¥35</del>
+    </div>
+    <code class="spec-code">.xw-price / --large / --small / --text / .xw-price-origin</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>底部弹层</h2>
+    <div class="spec-demo"><section class="van-popup van-popup--round van-popup--bottom xw-popup"><div class="xw-popup__header">选择收货地址<button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" aria-label="关闭"><i class="van-icon van-icon-cross"></i></button></div><div class="xw-popup__body"><div class="popup-row"><span class="van-radio__icon van-radio__icon--round van-radio__icon--checked"><i class="van-badge__wrapper van-icon van-icon-success"></i></span><span style="flex:1">林晓　湖南省长沙市芙蓉区</span><i class="van-icon van-icon-edit" style="color:var(--xw-text-3)"></i></div></div><div class="xw-popup__footer"><button class="van-button van-button--primary van-button--round van-button--block" type="button">新增收货地址</button></div></section></div>
+    <div class="spec-row"><button class="van-button van-button--primary van-button--plain van-button--small van-button--round" type="button" data-open-popup>打开示例</button></div>
+    <code class="spec-code">.xw-overlay + .van-popup--bottom.van-popup--round.xw-popup（加 .open 显示）</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>轻提示 · 确认弹窗</h2>
+    <div class="spec-demo"><div class="van-toast van-toast--middle van-toast--text xw-toast">已加入购物车</div></div>
+    <div class="spec-demo" style="margin-top:8px"><section class="van-dialog van-popup van-popup--center"><div class="van-dialog__header">删除商品</div><div class="van-dialog__content"><p class="van-dialog__message van-dialog__message--has-title">确认将这 2 个商品删除？</p></div><div class="van-hairline--top van-dialog__footer"><button class="van-button van-button--default van-button--large van-dialog__cancel" type="button">我再想想</button><button class="van-button van-button--default van-button--large van-dialog__confirm xw-dialog__confirm--danger van-hairline--left" type="button">删除</button></div></section></div>
+    <div class="spec-row"><button class="van-button van-button--primary van-button--plain van-button--small van-button--round" type="button" data-show-toast>弹出轻提示</button></div>
+    <code class="spec-code">.van-toast.xw-toast（加 .show 显示）/ .van-dialog（.xw-dialog-mask 或 dialog.xw-dialog）</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>空状态 · 加载中</h2>
+    <div class="spec-demo"><div class="van-empty"><div class="van-empty__image"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52" fill="#FDECEA"/><path d="M30 38h8l6 30h28l6-22H41" fill="none" stroke="#D9C4C2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="78" r="4" fill="#D9C4C2"/><circle cx="70" cy="78" r="4" fill="#D9C4C2"/></svg></div><p class="van-empty__description">购物车还是空的</p><div class="van-empty__bottom"><button class="van-button van-button--primary van-button--plain van-button--small van-button--round" type="button">去逛逛</button></div></div></div>
+    <div class="spec-row" style="justify-content:space-around;margin-top:16px">
+      <div class="van-loading van-loading--circular"><span class="van-loading__spinner van-loading__spinner--circular"><svg class="van-loading__circular" viewBox="25 25 50 50"><circle cx="50" cy="50" r="20" fill="none"></circle></svg></span><span class="van-loading__text">加载中…</span></div>
+      <div class="van-loading van-loading--spinner van-loading--vertical"><span class="van-loading__spinner van-loading__spinner--spinner"><i class="van-loading__line van-loading__line--1"></i><i class="van-loading__line van-loading__line--2"></i><i class="van-loading__line van-loading__line--3"></i><i class="van-loading__line van-loading__line--4"></i><i class="van-loading__line van-loading__line--5"></i><i class="van-loading__line van-loading__line--6"></i><i class="van-loading__line van-loading__line--7"></i><i class="van-loading__line van-loading__line--8"></i><i class="van-loading__line van-loading__line--9"></i><i class="van-loading__line van-loading__line--10"></i><i class="van-loading__line van-loading__line--11"></i><i class="van-loading__line van-loading__line--12"></i></span><span class="van-loading__text">加载中…</span></div>
+    </div>
+    <code class="spec-code">.van-empty / .van-loading--circular / --spinner</code>
+  </section>
+
+  <section class="spec-section">
+    <h2>底部结算栏 · 商品操作栏</h2>
+    <div class="spec-demo"><div class="van-submit-bar xw-submit-bar"><div class="van-submit-bar__bar"><div class="van-submit-bar__text"><span>合计：</span><span class="van-submit-bar__price xw-price">¥30.00</span></div><button class="van-button van-button--primary van-button--round van-submit-bar__button" type="button">去结算</button></div></div></div>
+    <div class="spec-demo" style="margin-top:8px"><div class="van-action-bar xw-action-bar"><a class="van-action-bar-icon" href="customer-service.html"><i class="van-icon van-icon-service-o van-action-bar-icon__icon"></i>客服</a><button class="van-button van-button--warning van-button--large van-action-bar-button van-action-bar-button--warning van-action-bar-button--first" type="button">加入购物车</button><button class="van-button van-button--danger van-button--large van-action-bar-button van-action-bar-button--danger van-action-bar-button--last" type="button">立即购买</button></div></div>
+    <code class="spec-code">.van-submit-bar.xw-submit-bar / .van-action-bar.xw-action-bar</code>
+  </section>
+</main>
+
+<div class="xw-overlay" id="specOverlay"></div>
+<section class="van-popup van-popup--round van-popup--bottom xw-popup" id="specPopup" role="dialog" aria-modal="true" aria-labelledby="specPopupTitle">
+  <div class="xw-popup__header"><span id="specPopupTitle">选择收货地址</span><button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" aria-label="关闭" data-close-popup><i class="van-icon van-icon-cross"></i></button></div>
+  <div class="xw-popup__body"><div class="popup-row"><span class="van-radio__icon van-radio__icon--round van-radio__icon--checked"><i class="van-badge__wrapper van-icon van-icon-success"></i></span><span style="flex:1">林晓　湖南省长沙市芙蓉区 五一大道 66 号</span><i class="van-icon van-icon-edit" style="color:var(--xw-text-3)"></i></div><div class="popup-row"><span class="van-radio__icon van-radio__icon--round"><i class="van-badge__wrapper van-icon van-icon-success"></i></span><span style="flex:1">林晓　湖南省长沙市天心区 黄兴南路 99 号</span><i class="van-icon van-icon-edit" style="color:var(--xw-text-3)"></i></div></div>
+  <div class="xw-popup__footer"><button class="van-button van-button--primary van-button--round van-button--block" type="button" data-close-popup>新增收货地址</button></div>
+</section>
+<div class="van-toast van-toast--middle van-toast--text xw-toast" id="specToast" role="status"></div>
+<script>
+(()=>{
+  // 规范页演示交互：弹层、轻提示、步进器、分段选择
+  const overlay=document.getElementById('specOverlay'),popup=document.getElementById('specPopup'),toast=document.getElementById('specToast');
+  let toastTimer;
+  function closePopup(){overlay.classList.remove('open');popup.classList.remove('open')}
+  function openPopup(){overlay.classList.add('open');popup.classList.add('open')}
+  function showToast(text){toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1800)}
+  document.querySelector('[data-open-popup]').onclick=openPopup;
+  document.querySelectorAll('[data-close-popup]').forEach(button=>button.onclick=closePopup);
+  overlay.onclick=closePopup;
+  document.querySelector('[data-show-toast]').onclick=()=>showToast('已加入购物车');
+  document.querySelectorAll('[data-spec-stepper]').forEach(stepper=>stepper.onclick=event=>{
+    const button=event.target.closest('[data-d]');if(!button)return;
+    const output=stepper.querySelector('.van-stepper__input'),next=Math.max(1,Math.min(5,Number(output.textContent)+Number(button.dataset.d)));
+    output.textContent=next;stepper.querySelector('[data-d="-1"]').disabled=next<=1;stepper.querySelector('[data-d="1"]').disabled=next>=5;
+  });
+  document.querySelectorAll('[data-spec-segment]').forEach(segment=>segment.onclick=event=>{
+    const tab=event.target.closest('button');if(!tab)return;
+    if(tab.getAttribute('aria-disabled')==='true'){showToast('该方式暂不可选');return}
+    segment.querySelectorAll('button').forEach(button=>button.setAttribute('aria-selected',String(button===tab)));
+  });
+  if(typeof registerStates==='function')registerStates({'组件演示':{'默认':()=>{closePopup();toast.classList.remove('show')},'底部弹层':openPopup,'轻提示':()=>{closePopup();showToast('已加入购物车')}}});
+})();
+</script>
+</body>
+</html>

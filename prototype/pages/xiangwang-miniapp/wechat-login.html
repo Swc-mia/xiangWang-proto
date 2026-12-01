@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>微信登录弹窗 · 湘旺槟榔</title>
+  <script src="../../assets/components/miniapp-shell.js"></script>
+  <script src="../../assets/common.js"></script>
+  <link rel="stylesheet" href="../../assets/components/miniapp-shell.css">
+  <link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css">
+  <style data-page-styles>
+    html,body{margin:0;width:100%;height:100dvh;overflow:hidden;background:var(--xw-page)}
+    .wechat-login-preview{display:block;width:min(100%,390px);height:100dvh;margin:0 auto;border:0}
+    /* 登录弹窗按 Vant 底部弹层样式展示（弹窗结构由 miniapp-shell.js 生成，这里只覆盖样式） */
+    .wechat-login-sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;background:var(--xw-surface);color:var(--xw-text);font-family:var(--van-base-font)}
+    .wechat-login-sheet::backdrop{background:var(--van-overlay-background)}
+    .wechat-sheet-handle,.wechat-sheet-home-indicator{display:none}
+    .wechat-sheet-heading{position:relative;justify-content:center;height:52px;margin:0 0 8px}
+    .wechat-sheet-heading h2{display:flex;align-items:center;gap:6px;font:600 var(--xw-font-body)/24px var(--van-base-font)}
+    html[data-brand-surface="mobile"] body .wechat-sheet-heading h2 .xw-brand-mark{width:20px;height:24px;object-fit:contain}
+    .wechat-login-sheet:focus{outline:none}
+    html[data-brand-surface="mobile"] body .wechat-sheet-close.xw-popup__close{position:absolute;top:12px;right:-4px;background:none;color:var(--van-popup-close-icon-color);font-size:var(--van-popup-close-icon-size)}
+    .wechat-login-sheet #wechatLoginDescription{margin:0 0 20px;color:var(--xw-text-2);font-size:var(--xw-font-aux);line-height:20px;text-align:center}
+    .wechat-sheet-agreement{justify-content:center;gap:6px;margin:0 0 16px;color:var(--xw-text-2);font-size:var(--xw-font-note);line-height:18px}
+    html[data-brand-surface="mobile"] body .wechat-sheet-agreement input{width:18px;height:18px;border-color:var(--van-checkbox-border-color)}
+    .wechat-sheet-agreement input:checked{background:var(--van-checkbox-checked-icon-color);border-color:var(--van-checkbox-checked-icon-color)}
+    .wechat-sheet-agreement a{color:var(--xw-primary)}
+    html[data-brand-surface="mobile"] body .wechat-sheet-signin.van-button[aria-busy="true"]:disabled{background:var(--xw-tint)!important;border-color:var(--xw-tint)!important;color:var(--xw-primary)!important}
+    .wechat-sheet-message{margin:10px 0 0;color:var(--xw-danger);font-size:var(--xw-font-note)}
+  </style>
+<link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg"></head>
+<body>
+  <iframe class="wechat-login-preview" id="loginBackground" title="登录前的页面"></iframe>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const returnPage = params.get('return') || 'my-home';
+    const backgroundPage = ['home','purchase','cart','my-home'].includes(returnPage) ? returnPage : 'my-home';
+    document.getElementById('loginBackground').src = backgroundPage + '.html';
+    const sheet = window.openWechatLogin({
+      returnPage,
+      inviteCode: params.get('inviteCode') || params.get('invite'),
+      onDismiss: () => { location.href = backgroundPage + '.html'; }
+    });
+    // 套用 Vant 按钮和关闭图标写法
+    sheet.querySelector('.wechat-sheet-signin').classList.add('van-button', 'van-button--primary', 'van-button--large', 'van-button--round', 'van-button--block');
+    const closeButton = sheet.querySelector('.wechat-sheet-close');
+    closeButton.classList.add('xw-popup__close');
+    closeButton.innerHTML = '<i class="van-icon van-icon-cross" aria-hidden="true"></i>';
+    registerStates({
+      '微信登录状态': {
+        '默认': () => sheet.setLoginState('default'),
+        '登录中': () => { sheet.querySelector('input').checked = true; sheet.setLoginState('loading'); },
+        '登录失败': () => sheet.setLoginState('failed'),
+        '已取消': () => sheet.setLoginState('cancelled')
+      }
+    });
+  </script>
+</body>
+</html>

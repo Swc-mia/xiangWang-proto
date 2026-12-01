@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户分析 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .range-card{padding:16px 24px}
+    .row-2{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:20px;align-items:stretch}
+    .ant-card-head-title{display:flex;align-items:center}
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle}
+    .rank{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--xw-muted);color:var(--xw-text-2);font-size:12px}.rank.first{background:var(--ant-primary-2);color:var(--ant-primary-color);font-weight:500}
+    .sub-title{margin:20px 0 8px;color:var(--xw-text-2);font-size:12px}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head"><h1 class="page-title">用户分析</h1></div>
+    <div class="stack">
+      <section class="glass-card range-card" id="range"></section>
+      <div class="kpis" id="kpis"></div>
+      <div class="row-2">
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">用户趋势<i class="info" data-tip="每天新注册的用户数和有已付款订单的用户数。">?</i></div></div></div><div class="ant-card-body chart-body" id="trend"></div></div>
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">新老客贡献<i class="info" data-tip="所选时间内新客、老客各自的销售额（实付 − 退款）和人数占比。">?</i></div></div></div><div class="ant-card-body chart-body"><div class="sub-title" style="margin-top:0">销售额</div><div id="contribSales"></div><div class="sub-title">下单人数</div><div id="contribBuyers"></div></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/analytics-samples.js"></script><script src="../../assets/admin-charts.js"></script>
+<script>
+// 用户分析：客人从哪来、留不留得住。新客 = 首次下单在所选时间内；复购率 = 下单 ≥2 次的人数 ÷ 下单人数
+(() => {
+  const A = XWAnalytics, C = XWCharts, $ = id => document.getElementById(id), esc = C.esc, NEW = '#B5241F', OLD = '#E5730F';
+  C.rangeBar($('range'), '30d', (from, to) => {
+    const d = A.query(from, to), p = A.query(...A.previous(from, to));
+    $('kpis').innerHTML = C.kpi('新增用户', d.newUsers, p.newUsers, C.count, false, '所选时间内注册（首次微信登录小程序）的用户数。')
+      + C.kpi('下单用户', d.buyers, p.buyers, C.count, false, '所选时间内有已付款订单的用户数，多次下单只算 1 人。')
+      + C.kpi('新客', d.newBuyers, p.newBuyers, C.count, false, '第一笔已付款订单发生在所选时间内的用户。')
+      + C.kpi('老客', d.oldBuyers, p.oldBuyers, C.count, false, '所选时间之前已经下过单、在所选时间内再次下单的用户。')
+      + C.kpi('复购率', d.repeatRate, p.repeatRate, C.pct, false, '所选时间内下单 2 次及以上的用户 ÷ 下单用户。')
+      + C.kpi('注册未下单', d.noOrder, p.noOrder, C.count, true, '所选时间内注册、到现在还没有已付款订单的用户数。');
+    C.line($('trend'), { labels: d.daily.map(x => C.shortDay(x.day)), series: [{ name: '新增用户', color: NEW, values: d.daily.map(x => x.newUsers) }, { name: '下单用户', color: OLD, values: d.daily.map(x => x.buyers) }], fmt: C.count });
+    C.share($('contribSales'), { items: [{ name: '新客', value: d.newSales, color: NEW }, { name: '老客', value: d.oldSales, color: OLD }], fmt: C.yuan });
+    C.share($('contribBuyers'), { items: [{ name: '新客', value: d.newBuyers, color: NEW }, { name: '老客', value: d.oldBuyers, color: OLD }], fmt: v => C.count(v) + ' 人' });
+  });
+})();
+</script>
+</body>
+</html>

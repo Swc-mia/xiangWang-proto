@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>商品列表 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle}
+    .product-cell{display:flex;align-items:center;gap:12px;min-width:0}
+    .product-thumb{flex:none;width:48px;height:48px;border-radius:8px;background:#f4ebdd;color:var(--ant-primary-color);display:grid;place-items:center;overflow:hidden;font-size:11px;line-height:14px;text-align:center;letter-spacing:-.5px}
+    .product-thumb img{width:100%;height:100%;object-fit:cover}
+    .product-cell .info{min-width:0}.product-cell .info a{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .filter-grid>*{width:172px}
+    .cell-sub{display:block;color:var(--xw-text-3);font-size:12px}
+    .price del{display:block;color:var(--xw-text-3);font-size:12px}
+    .stock{display:flex;align-items:center;gap:8px}
+    .row-actions{display:flex;gap:16px;white-space:nowrap}.row-actions a{cursor:pointer}
+    /* 累计销量排序表头 */
+    .xw-admin th.ant-table-column-has-sorters{cursor:pointer}
+    .xw-admin th.ant-table-column-has-sorters:hover{background:var(--xw-muted)}
+    .ant-table-column-sorters{display:inline-flex;align-items:center;gap:6px}
+    .ant-table-column-sorter-inner{display:inline-flex;flex-direction:column;align-items:center;color:var(--xw-text-3);font-size:10px;line-height:0}
+    .ant-table-column-sorter-inner .anticon+.anticon{margin-top:-2px}
+    .ant-table-column-sorter-inner .active{color:var(--ant-primary-color)}
+    /* 品类多选（admin-category-picker 生成 .multi 结构）：仿 Ant Design 下拉框 */
+    .multi{position:relative}
+    .multi-trigger{width:100%;height:32px;padding:0 28px 0 11px;border:1px solid var(--xw-border);border-radius:8px;background:#fff;color:var(--xw-text);font:inherit;text-align:left;cursor:pointer;position:relative;transition:border-color .2s}
+    .multi-trigger span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .multi-trigger::after{content:"";position:absolute;right:12px;top:11px;width:6px;height:6px;border-right:1px solid var(--xw-text-3);border-bottom:1px solid var(--xw-text-3);transform:rotate(45deg)}
+    .multi-trigger:hover,.multi.open .multi-trigger{border-color:var(--ant-primary-color-hover)}
+    .multi.open .multi-trigger{box-shadow:0 0 0 2px var(--ant-primary-color-outline)}
+    .multi-menu{display:none;position:absolute;z-index:20;left:0;right:0;top:36px;padding:4px;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(57,45,44,.12)}
+    .multi.open .multi-menu{display:block}
+    .multi-option{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;cursor:pointer}
+    .multi-option:hover{background:var(--ant-primary-1)}
+    .multi-option input{accent-color:var(--ant-primary-color);margin:0}
+    /* 空 / 加载 / 失败 */
+    .list-state{padding:56px 16px;text-align:center}
+    .list-state .ant-empty-description,.list-state p{margin:8px 0 16px;color:var(--xw-text-3)}
+    .list-state h3{margin:12px 0 0;font-size:16px;font-weight:500;color:var(--xw-text)}
+    .list-state .state-icon{font-size:40px;line-height:1;color:var(--xw-text-3)}
+    .list-state .state-icon.error{color:var(--ant-error-color)}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><h1 class="page-title">商品列表</h1><div class="page-extra"><button class="ant-btn ant-btn-primary ant-btn-round" id="createProduct" type="button">新增商品</button></div></div>
+    <section class="glass-card list-card">
+      <div class="filter-row inline">
+        <div class="filter-grid">
+          <input class="ant-input" id="productName" type="search" placeholder="商品名称" aria-label="商品名称">
+          <input class="ant-input" id="productCode" type="search" placeholder="商品编号" aria-label="商品编号">
+          <input class="ant-input" id="skuCode" type="search" placeholder="SKU 编号" aria-label="SKU 编号">
+          <div data-multi="category" aria-label="商品品类"></div>
+          <select class="ant-input" id="stockStatus" aria-label="库存状态"><option value="">全部库存状态</option><option value="normal">库存正常</option><option value="warning">库存预警</option><option value="soldout">已售罄</option><option value="low">库存 ≤ 预警值（含售罄）</option></select>
+          <div class="filter-actions"><button class="ant-btn" id="resetBtn" type="button">重置</button><button class="ant-btn ant-btn-primary" id="searchBtn" type="button">查询</button></div>
+        </div>
+      </div>
+      <div class="ant-tabs ant-tabs-top" id="statusTabs"><div class="ant-tabs-nav" role="tablist"><div class="ant-tabs-nav-wrap"><div class="ant-tabs-nav-list"></div></div></div></div>
+      <div class="scroll-wrap" id="tableState">
+        <div class="scroll-body ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content">
+          <table style="table-layout:fixed;min-width:1000px"><colgroup><col><col style="width:120px"><col style="width:120px"><col style="width:150px"><col style="width:120px"><col style="width:100px"><col style="width:120px"></colgroup>
+            <thead class="ant-table-thead"><tr id="listHead"></tr></thead>
+            <tbody class="ant-table-tbody" id="productRows"></tbody>
+          </table>
+        </div></div></div></div><ul id="pager"></ul>
+      </div>
+      <div class="list-state" id="emptyState" hidden><div class="state-icon"></div><h3>没有符合条件的商品</h3><p>请调整筛选条件后重新查询</p><button class="ant-btn" id="emptyReset" type="button">重置筛选</button></div>
+      <div class="list-state" id="loadingState" hidden><div class="ant-spin ant-spin-spinning"><span class="ant-spin-dot ant-spin-dot-spin"><i class="ant-spin-dot-item"></i><i class="ant-spin-dot-item"></i><i class="ant-spin-dot-item"></i><i class="ant-spin-dot-item"></i></span></div><p>正在加载商品数据</p></div>
+      <div class="list-state" id="errorState" hidden><div class="state-icon error"></div><h3>商品列表加载失败</h3><p>网络异常，请稍后重新加载</p><button class="ant-btn ant-btn-primary" id="retryBtn" type="button">重新加载</button></div>
+    </section>
+  </main>
+</div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/sku-pricing.js"></script><script src="../../assets/product-categories.js"></script><script src="../../assets/admin-category-picker.js"></script>
+<script>
+// 商品列表：按名称、编号、SKU、品类、库存状态筛选，按上架状态分页签；上下架是单独的开关列，切换前二次确认；库存和上下架互不影响（无库存也能上架）
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt, esc = A.esc;
+  const products = [
+    { name: '和成天下槟榔 · 经典装', code: 'SP202608210018', brand: 'euhory', brandName: '湘旺槟榔', category: 'hecheng', sku: 6, price: '¥29–35', original: '¥39–45', stock: 128, alert: 30, sales: 286, status: 'online', updated: '2026-08-30 18:24', image: false },
+    { name: '口味王槟榔 · 经典装', code: 'SP202608200031', brand: 'euhory', brandName: '湘旺槟榔', category: 'kouweiwang', sku: 9, price: '¥69', original: '¥79', stock: 16, alert: 20, sales: 128, status: 'online', updated: '2026-08-30 16:08', image: true },
+    { name: '枸杞槟榔 · 经典装', code: 'SP202608190026', brand: 'euhory', brandName: '湘旺槟榔', category: 'gouqi', sku: 4, price: '¥19', original: '¥25', stock: 264, alert: 40, sales: 541, status: 'online', updated: '2026-08-29 13:42', image: false },
+    { name: '口味王槟榔 · 分享装', code: 'SP202608180019', brand: 'chanel', brandName: '香奈儿', category: 'kouweiwang', sku: 6, price: '¥129–159', original: '¥159–189', stock: 42, alert: 15, sales: 86, status: 'online', updated: '2026-08-28 20:16', image: true },
+    { name: '和成天下槟榔 · 分享装', code: 'SP202608170014', brand: 'euhory', brandName: '湘旺槟榔', category: 'hecheng', sku: 8, price: '¥35', original: '¥45', stock: 0, alert: 20, sales: 94, status: 'offline', updated: '2026-08-28 10:05', image: false },
+    { name: '湘旺槟榔 · 经典款', code: 'SP202608160011', brand: 'converse', brandName: '匡威', category: 'xiangwang', sku: 6, price: '¥79', original: '¥99', stock: 77, alert: 18, sales: 174, status: 'online', updated: '2026-08-27 15:36', image: false },
+    { name: '枸杞槟榔 · 分享装', code: 'SP202608150008', brand: 'chanel', brandName: '香奈儿', category: 'gouqi', sku: 3, price: '¥49', original: '¥59', stock: 8, alert: 15, sales: 61, status: 'offline', updated: '2026-08-26 09:18', image: false }
+  ];
+  const skus = [
+    {code:'SKU0001',productCode:'SP202608210018',spec:'墨黑 / 标准款 / 小号',price:'¥29',original:'¥39',stock:42,alert:10,sales:160,enabled:true,updated:'2026-08-30 18:24'},
+    {code:'SKU0002',productCode:'SP202608210018',spec:'云朵白 / 标准款 / 小号',price:'¥29',original:'¥39',stock:51,alert:10,sales:90,enabled:true,updated:'2026-08-30 18:21'},
+    {code:'SKU0003',productCode:'SP202608210018',spec:'墨黑 / 加宽款 / 大号',price:'¥35',original:'¥45',stock:35,alert:10,sales:36,enabled:false,updated:'2026-08-30 17:58'},
+    {code:'SKU0004',productCode:'SP202608200031',spec:'燕麦米 / 标准款 / 小号',price:'¥69',original:'¥79',stock:8,alert:10,sales:61,enabled:true,updated:'2026-08-30 16:08'},
+    {code:'SKU0005',productCode:'SP202608200031',spec:'墨黑 / 标准款 / 大号',price:'¥69',original:'¥79',stock:5,alert:10,sales:39,enabled:true,updated:'2026-08-30 15:52'},
+    {code:'SKU0006',productCode:'SP202608200031',spec:'苔藓绿 / 加宽款 / 大号',price:'¥69',original:'¥79',stock:3,alert:10,sales:28,enabled:false,updated:'2026-08-30 15:40'},
+    {code:'SKU0007',productCode:'SP202608190026',spec:'暮光紫 / 经典款',price:'¥19',original:'¥25',stock:104,alert:15,sales:260,enabled:true,updated:'2026-08-29 13:42'},
+    {code:'SKU0008',productCode:'SP202608190026',spec:'云朵白 / 经典款',price:'¥19',original:'¥25',stock:88,alert:15,sales:181,enabled:true,updated:'2026-08-29 13:36'},
+    {code:'SKU0009',productCode:'SP202608190026',spec:'暮光紫 / 收藏款',price:'¥19',original:'¥25',stock:72,alert:15,sales:100,enabled:true,updated:'2026-08-29 13:30'},
+    {code:'SKU0010',productCode:'SP202608180019',spec:'曜石黑 / 标准款',price:'¥129',original:'¥159',stock:24,alert:8,sales:50,enabled:true,updated:'2026-08-28 20:16'},
+    {code:'SKU0011',productCode:'SP202608180019',spec:'山茶红 / 珠宝款',price:'¥159',original:'¥189',stock:18,alert:8,sales:36,enabled:true,updated:'2026-08-28 20:10'},
+    {code:'SKU0012',productCode:'SP202608170014',spec:'墨黑 / 标准款',price:'¥35',original:'¥45',stock:0,alert:10,sales:70,enabled:false,updated:'2026-08-28 10:05'},
+    {code:'SKU0013',productCode:'SP202608170014',spec:'苔藓绿 / 标准款',price:'¥35',original:'¥45',stock:0,alert:10,sales:24,enabled:false,updated:'2026-08-28 09:58'},
+    {code:'SKU0014',productCode:'SP202608160011',spec:'经典黑 / 小号',price:'¥79',original:'¥99',stock:31,alert:8,sales:82,enabled:true,updated:'2026-08-27 15:36'},
+    {code:'SKU0015',productCode:'SP202608160011',spec:'复古红 / 大号',price:'¥79',original:'¥99',stock:28,alert:8,sales:58,enabled:true,updated:'2026-08-27 15:30'},
+    {code:'SKU0016',productCode:'SP202608160011',spec:'帆布白 / 大号',price:'¥79',original:'¥99',stock:18,alert:8,sales:34,enabled:false,updated:'2026-08-27 15:24'},
+    {code:'SKU0017',productCode:'SP202608150008',spec:'珍珠白 / 单片装',price:'¥49',original:'¥59',stock:5,alert:8,sales:41,enabled:true,updated:'2026-08-26 09:18'},
+    {code:'SKU0018',productCode:'SP202608150008',spec:'珍珠白 / 双片装',price:'¥49',original:'¥59',stock:3,alert:7,sales:20,enabled:false,updated:'2026-08-26 09:12'}
+  ];
+  const STOCK = { normal: ['库存正常', 'ant-tag-success'], warning: ['库存预警', 'ant-tag-warning'], soldout: ['已售罄', 'ant-tag-error'] };
+  const CARET_UP = '<span class="anticon ant-table-column-sorter-up{on}"><svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z"/></svg></span>';
+  const CARET_DOWN = '<span class="anticon ant-table-column-sorter-down{on}"><svg viewBox="0 0 1024 1024" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z"/></svg></span>';
+  let activeTab = '', salesSort = 'none';
+  const categorySelect = AdminCategoryPicker.mount(document.querySelector('[data-multi="category"]'), { multiple: true });
+  document.querySelector('#emptyState .state-icon').innerHTML = A.icon('search');
+  document.querySelector('#errorState .state-icon').innerHTML = A.icon('close-circle');
+
+  const stockKind = p => p.stock === 0 ? 'soldout' : p.stock <= p.alert ? 'warning' : 'normal';
+  const filterValues = () => ({ name: $('productName').value.trim().toLowerCase(), productCode: $('productCode').value.trim().toLowerCase(), skuCode: $('skuCode').value.trim().toLowerCase(), categories: categorySelect.values(), stock: $('stockStatus').value });
+  const productMatches = (p, f) => (!f.name || p.name.toLowerCase().includes(f.name)) && (!f.productCode || p.code.toLowerCase().includes(f.productCode)) && (!f.categories.length || f.categories.includes(p.category));
+  const switchHtml = p => { const on = p.status === 'online'; return `<button class="ant-switch${on ? ' ant-switch-checked' : ''}" data-status="${p.code}" type="button" role="switch" aria-checked="${on}" aria-label="${on ? '已上架，点击下架' : '已下架，点击上架'}"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>`; };
+  // 累计销量表头：未排序时点击按降序，之后升降序切换
+  function salesSortHead() {
+    const label = salesSort === 'asc' ? '当前按销量升序，点击切换为降序' : salesSort === 'desc' ? '当前按销量降序，点击切换为升序' : '点击按销量降序排列';
+    return `<th class="ant-table-cell ant-table-column-has-sorters" id="salesSort" title="${label}" aria-label="${label}"><span class="ant-table-column-sorters"><span class="ant-table-column-title">累计销量</span><span class="ant-table-column-sorter-inner">${CARET_UP.replace('{on}', salesSort === 'asc' ? ' active' : '')}${CARET_DOWN.replace('{on}', salesSort === 'desc' ? ' active' : '')}</span></span></th>`;
+  }
+  function renderStatusTabs() {
+    $('statusTabs').querySelector('.ant-tabs-nav-list').innerHTML = [['', '全部'], ['online', '已上架'], ['offline', '已下架']].map(([value, label]) => `<div class="ant-tabs-tab${activeTab === value ? ' ant-tabs-tab-active' : ''}" data-tab="${value}"><div class="ant-tabs-tab-btn" role="tab">${label}</div></div>`).join('') + '<div class="ant-tabs-ink-bar ant-tabs-ink-bar-animated"></div>';
+    A.inkBar($('statusTabs'));
+  }
+  function render() {
+    const f = filterValues();
+    $('listHead').innerHTML = `<th class="ant-table-cell">商品信息</th><th class="ant-table-cell">商品品类</th><th class="ant-table-cell">销售价格</th><th class="ant-table-cell">库存</th>${salesSortHead()}<th class="ant-table-cell">上架状态</th><th class="ant-table-cell">操作</th>`;
+    const rows = products.filter(p => productMatches(p, f) && (!f.skuCode || skus.some(s => s.productCode === p.code && s.code.toLowerCase().includes(f.skuCode))) && (!activeTab || p.status === activeTab) && (!f.stock || (f.stock === 'low' ? p.stock <= p.alert : stockKind(p) === f.stock)));
+    if (salesSort !== 'none') rows.sort((a, b) => salesSort === 'asc' ? a.sales - b.sales : b.sales - a.sales);
+    A.pager($('pager'), rows, page => {
+      $('productRows').innerHTML = page.map(p => {
+        const [stockLabel, stockTag] = STOCK[stockKind(p)], category = esc(ProductCategories.label(p.category));
+        return `<tr class="ant-table-row"><td class="ant-table-cell"><div class="product-cell"><span class="product-thumb">${p.image ? '<img src="../../assets/euhory-login-hero.jpg" alt="商品图片">' : category}</span><div class="info"><a class="goods" href="product-form.html?mode=edit&id=${p.code}">${esc(p.name)}</a><span class="cell-sub">${p.code}</span></div></div></td>`
+          + `<td class="ant-table-cell">${category}</td><td class="ant-table-cell price"><span>${p.price}</span><del>${p.original}</del></td>`
+          + `<td class="ant-table-cell"><div class="stock"><span>${p.stock}</span><span class="ant-tag ${stockTag}">${stockLabel}</span></div></td>`
+          + `<td class="ant-table-cell">${p.sales}</td><td class="ant-table-cell">${switchHtml(p)}</td>`
+          + `<td class="ant-table-cell"><div class="row-actions"><a data-edit="${p.code}">编辑</a><a class="ant-btn-link danger" data-delete="${p.code}">删除</a></div></td></tr>`;
+      }).join('');
+    });
+    $('tableState').hidden = !rows.length; $('emptyState').hidden = !!rows.length;
+  }
+  function showState(state) {
+    $('tableState').hidden = state !== 'normal'; $('emptyState').hidden = state !== 'empty';
+    $('loadingState').hidden = state !== 'loading'; $('errorState').hidden = state !== 'error';
+  }
+  // 上下架、删除：二次确认后执行
+  function openStatus(code) {
+    const p = products.find(x => x.code === code), online = p.status === 'online';
+    A.confirm({ title: online ? '确认下架商品' : '确认上架商品', content: online ? `确认下架“${p.name}”吗？` : `确认上架“${p.name}”吗？`, okText: online ? '确认下架' : '确认上架', danger: online,
+      onOk: () => { p.status = online ? 'offline' : 'online'; render(); A.message((p.status === 'online' ? '商品已上架' : '商品已下架') + '，操作已记录'); } });
+  }
+  function openDelete(code) {
+    const p = products.find(x => x.code === code);
+    A.confirm({ title: '确认删除商品', content: `确认删除“${p.name}”吗？删除后不可恢复，历史订单仍保留商品快照。`, okText: '确认删除', danger: true,
+      onOk: () => { products.splice(products.indexOf(p), 1); render(); A.message('商品已删除，操作已记录'); } });
+  }
+  function reset() { $('productName').value = $('productCode').value = $('skuCode').value = $('stockStatus').value = ''; categorySelect.clear(); activeTab = ''; renderStatusTabs(); render(); }
+
+  $('listHead').onclick = e => { if (!e.target.closest('#salesSort')) return; salesSort = salesSort === 'desc' ? 'asc' : 'desc'; render(); };
+  $('productRows').onclick = e => {
+    const el = e.target.closest('[data-edit],[data-status],[data-delete]'); if (!el) return;
+    if (el.dataset.edit) location.href = `product-form.html?mode=edit&id=${el.dataset.edit}`;
+    if (el.dataset.status) openStatus(el.dataset.status);
+    if (el.dataset.delete) openDelete(el.dataset.delete);
+  };
+  $('statusTabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (!t) return; activeTab = t.dataset.tab; renderStatusTabs(); render(); };
+  $('searchBtn').onclick = () => { render(); A.message('已按筛选条件查询'); };
+  $('resetBtn').onclick = $('emptyReset').onclick = reset;
+  ['productName', 'productCode', 'skuCode'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') render(); }));
+  $('createProduct').onclick = () => location.href = 'product-form.html?mode=create';
+  $('retryBtn').onclick = () => { showState('normal'); render(); };
+  window.addEventListener('resize', () => A.inkBar($('statusTabs')));
+  // 地址栏参数：?product= 按商品名称、?productCode= 按商品编号预填筛选；?stock=low 库存预警（库存 ≤ 预警值，工作台「库存预警」进来）
+  const query = new URLSearchParams(location.search);
+  if (query.get('product')) $('productName').value = query.get('product');
+  if (query.get('productCode')) $('productCode').value = query.get('productCode');
+  if (query.get('stock') === 'low') $('stockStatus').value = 'low';
+  renderStatusTabs(); render();
+  const layout = () => document.querySelector('.xw-layout');
+  if (typeof registerStates === 'function') registerStates({ '列表状态': { '正常': () => { showState('normal'); render(); }, '筛选无结果': () => { $('productName').value = '不存在的商品'; render(); }, '加载中': () => showState('loading'), '加载失败': () => showState('error') }, '菜单状态': { '展开': () => layout().classList.remove('collapsed'), '收起': () => layout().classList.add('collapsed') } });
+})();
+</script>
+</body>
+</html>

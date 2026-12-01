@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+<head><script src="../../assets/sku-pricing.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>商品分类 · 湘旺槟榔</title>
+  <script src="../../assets/domestic-address.js"></script><script src="../../assets/delivery.js"></script>
+  <script src="../../assets/components/miniapp-shell.js"></script>
+  <script src="../../assets/components/product-selector.js"></script>
+  <link rel="stylesheet" href="../../assets/components/miniapp-shell.css">
+  <link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css">
+  <link rel="stylesheet" href="../../assets/components/product-selector.css">
+  <link rel="stylesheet" href="../../assets/brand.css">
+  <link rel="stylesheet" href="../../assets/xw-vant.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style data-page-styles>
+    *{box-sizing:border-box}body{margin:0;font-family:var(--van-base-font);font-size:14px;overflow:hidden}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}
+    .miniapp{width:390px;max-width:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+    .miniapp>.xw-nav-bar{flex:none}
+    .miniapp>
+    /* 白色胶囊搜索框 */
+    .xw-search{flex:none;margin:2px 0 12px;padding:0 12px!important}.xw-search .van-search__content{height:36px;padding-left:14px;border-radius:18px;background:#fff;box-shadow:none}.xw-search .van-field{--van-cell-font-size:13px;height:36px;padding:0 12px 0 0;background:transparent;align-items:center}.xw-search .van-field__left-icon{display:flex;align-items:center;margin-right:6px;color:var(--xw-text-3)}.xw-search .van-field__left-icon svg{width:16px;height:16px}.xw-search input::placeholder{color:#B8B4B1}
+    /* 白色面板：左侧品牌分类 + 右侧商品 */
+    .catalog-layout{display:grid;grid-template-columns:84px minmax(0,1fr);min-height:0;flex:1;border-radius:16px 16px 0 0;overflow:hidden;background:#fff}
+    .van-sidebar.categories{width:auto;background:#F7F7F7;padding-bottom:12px;overflow-y:auto;scrollbar-width:none}
+    .van-sidebar-item{position:relative;width:100%;padding:15px 6px;border:0;background:transparent;color:var(--xw-text-2);font:13px/18px var(--van-base-font);text-align:center;overflow-wrap:anywhere}
+    .van-sidebar-item:before{display:none}
+    .van-sidebar-item--select{background:#fff!important;color:var(--xw-text)!important;font-weight:600}
+    .van-sidebar-item--select:after{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 3px 3px 0;background:var(--xw-primary)}
+    .product-panel{min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#fff}
+    .result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px 2px}.result-heading h2{margin:0;font-size:16px;font-weight:600;color:var(--xw-text);overflow-wrap:anywhere}
+    .price-sort{display:inline-flex;align-items:center;gap:2px;flex:none;padding:2px 0;border:0;background:none;color:var(--xw-text-2);font-size:12px}.price-sort.on{color:var(--xw-primary);font-weight:600}.price-sort svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.price-sort path{opacity:.35}.price-sort[data-order="asc"] .up,.price-sort[data-order="desc"] .down{opacity:1}
+    /* 商品行 */
+    .products{padding:0 12px 16px}
+    .product{display:flex;gap:12px;width:100%;padding:12px 0;border:0;background:none;color:inherit;text-align:left}
+    .xw-media{position:relative;display:block;flex:none;width:80px;height:80px;border-radius:12px;overflow:hidden;background:#F7F7F7}
+    .product-media{display:block;width:100%;height:100%;object-fit:contain}
+    .product-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+    .product-name{display:block;margin:0;overflow:hidden;font-size:15px;line-height:21px;font-weight:600;color:var(--xw-text);white-space:nowrap;text-overflow:ellipsis}
+    .tier-tag{display:block;overflow:hidden;color:var(--xw-text-2);font-size:12px;line-height:17px;white-space:nowrap;text-overflow:ellipsis}
+    .product-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+    .product .xw-price{font-size:19px}
+    .product-action{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:var(--xw-primary);color:#fff}
+    .product-action svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+    .product.is-sold .xw-price{color:var(--xw-text-3)}
+    .product.is-sold .product-name{color:var(--xw-text-3)}
+    .sold-text{font-size:12px;color:var(--xw-text-3)}
+    /* 白色面板铺到屏幕底部，底部 Tab 悬浮在列表上方（透出内容） */
+    html body[data-miniapp-tab="purchase.html"] main.miniapp{padding-bottom:0!important}
+    .products{padding-bottom:calc(var(--miniapp-tab-height) + 16px)}.van-sidebar.categories{padding-bottom:var(--miniapp-tab-height)}
+    @media(max-width:350px){.catalog-layout{grid-template-columns:72px minmax(0,1fr)}.products{padding:0 10px 14px}.xw-media{width:68px;height:68px}.product{gap:8px}.product-name{font-size:13px}.product .xw-price{font-size:16px}}
+  </style>
+</head>
+<body>
+<main class="miniapp">
+  <header class="van-nav-bar xw-nav-bar"><div class="van-nav-bar__content"><h1 class="van-nav-bar__title">商品分类</h1></div></header>
+  <div class="van-search xw-search"><label class="van-search__content van-search__content--round"><span class="van-cell van-cell--borderless van-search__field van-field"><span class="van-field__left-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.2"/><path d="m20 20-4.4-4.4"/></svg></span><span class="van-cell__value van-field__value"><span class="van-field__body"><input class="van-field__control" type="search" id="productSearch" placeholder="搜索商品名称" aria-label="搜索商品名称"></span></span></span></label></div>
+  <div class="catalog-layout">
+    <nav class="van-sidebar categories" id="categoryRail" aria-label="品牌分类"></nav>
+    <section class="product-panel" id="productPanel" aria-labelledby="categoryTitle" tabindex="0">
+      <div class="result-heading"><h2 id="categoryTitle">全部商品</h2><button class="price-sort" id="priceSort" type="button" data-order="" aria-label="按价格排序：默认顺序">价格<svg viewBox="0 0 24 24" aria-hidden="true"><path class="up" d="M8 18V6M8 6 5 9m3-3 3 3"/><path class="down" d="M16 6v12m0 0-3-3m3 3 3-3"/></svg></button></div>
+      <div class="products" id="products"></div>
+      <section class="van-empty" id="empty" hidden><div class="van-empty__image"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52" fill="#FDECEA"/><circle cx="51" cy="51" r="20" fill="none" stroke="#D9C4C2" stroke-width="5"/><path d="m66 66 14 14" stroke="#D9C4C2" stroke-width="6" stroke-linecap="round"/></svg></div><p class="van-empty__description">暂无符合条件的商品</p><div class="van-empty__bottom"><button class="van-button van-button--primary van-button--plain van-button--small van-button--round" id="emptyReset" type="button"><span class="van-button__text">查看全部商品</span></button></div></section>
+    </section>
+  </div>
+</main>
+<div class="van-toast van-toast--middle van-toast--text xw-toast" id="purchaseToast" role="status"></div>
+<script src="../../assets/product-categories.js"></script>
+<script src="../../assets/common.js"></script>
+<script>
+// 演示商品与包装；选购复用首页的规格弹窗和购物车。
+const products=[
+  {id:'xw-hecheng-classic',category:'hecheng',name:'和成天下槟榔 · 经典装',price:30,original:35,image:'areca-hecheng.svg'},
+  {id:'xw-hecheng-sharing',category:'hecheng',name:'和成天下槟榔 · 分享装',price:50,original:59,image:'areca-hecheng.svg'},
+  {id:'xw-gouqi-classic',category:'gouqi',name:'枸杞槟榔 · 经典装',price:20,original:25,image:'areca-gouqi.svg'},
+  {id:'xw-gouqi-sharing',category:'gouqi',name:'枸杞槟榔 · 分享装',price:30,original:35,image:'areca-gouqi.svg'},
+  {id:'xw-kouweiwang-classic',category:'kouweiwang',name:'口味王槟榔 · 经典装',price:20,original:25,image:'areca-kouweiwang.svg'},
+  {id:'xw-kouweiwang-sharing',category:'kouweiwang',name:'口味王槟榔 · 分享装',price:30,original:35,image:'areca-kouweiwang.svg'},
+  {id:'xw-classic',category:'xiangwang',name:'湘旺槟榔 · 经典款',price:10,original:15,image:'areca-classic.svg'},
+  {id:'xw-select',category:'xiangwang',name:'湘旺槟榔 · 精选款',price:20,original:25,image:'areca-select.svg'},
+  {id:'xw-sharing',category:'xiangwang',name:'湘旺槟榔 · 分享装',price:30,original:35,image:'areca-sharing.svg'}
+];
+const byId=id=>document.getElementById(id),escape=ProductCategories.escape,params=new URLSearchParams(location.search);
+const search=byId('productSearch'),rail=byId('categoryRail'),grid=byId('products'),panel=byId('productPanel');
+// 价格排序：点一次从低到高，再点从高到低，第三次恢复默认顺序
+let priceOrder=params.get('view')==='price-asc'?'asc':params.get('view')==='price-desc'?'desc':'';
+let selectedCategory=ProductCategories.active().some(item=>item.id===params.get('category'))?params.get('category'):'';
+search.value=params.get('q')||'';
+if(params.get('view')==='search-results'&&!search.value)search.value='槟榔';
+if(params.get('view')==='search-empty')search.value='不存在的商品';
+// 阶梯价提示：显示最低一档，如「满 3 包 ¥27/包」；没有阶梯价不显示
+function tierTag(item){const tiers=SkuPricing.quote(item,1).priceTiers;if(!tiers.length)return '';const best=tiers[tiers.length-1];return '<span class="tier-tag">满 '+best.minQty+' 包 ¥'+best.price+'/包</span>'}
+function available(item){try{return SkuPricing.quote(SkuPricing.productById(item.id)||item,1).available}catch(_){return true}}
+function render(){
+  const categories=ProductCategories.active(),ids=new Set(categories.map(item=>item.id));
+  if(selectedCategory&&!ids.has(selectedCategory))selectedCategory='';
+  const focusedCategory=rail.contains(document.activeElement)?document.activeElement.dataset.category:null;
+  rail.innerHTML=[{id:'',name:'全部'},...categories].map(item=>'<button class="van-sidebar-item'+(selectedCategory===item.id?' van-sidebar-item--select':'')+'" data-category="'+escape(item.id)+'" type="button" aria-pressed="'+String(selectedCategory===item.id)+'">'+escape(item.name)+'</button>').join('');
+  if(focusedCategory!==null)[...rail.querySelectorAll('button')].find(button=>button.dataset.category===focusedCategory)?.focus({preventScroll:true});
+  const query=search.value.trim().toLowerCase();
+  const unitPrice=item=>SkuPricing.quote(item,1).unitPrice;
+  const rows=products.filter(item=>ids.has(item.category)&&(!selectedCategory||selectedCategory===item.category)&&(!query||(item.name+ProductCategories.label(item.category)).toLowerCase().includes(query)));
+  if(priceOrder)rows.sort((a,b)=>priceOrder==='asc'?unitPrice(a)-unitPrice(b):unitPrice(b)-unitPrice(a));
+  const sort=byId('priceSort');sort.dataset.order=priceOrder;sort.classList.toggle('on',Boolean(priceOrder));sort.setAttribute('aria-label','按价格排序：'+(priceOrder==='asc'?'从低到高':priceOrder==='desc'?'从高到低':'默认顺序'));
+  // 商品行：图（库存条）+ 名称 + 阶梯价提示 + 价格 + 「+」；不显示划线价；售罄不显示「+」
+  grid.innerHTML=rows.map(item=>{const sold=!available(item);return '<button class="product'+(sold?' is-sold':'')+'" type="button" data-product="'+item.id+'" aria-haspopup="dialog" aria-label="选购'+escape(item.name)+'"><span class="xw-media"><img class="product-media" src="../../assets/brand/'+item.image+'" alt="'+escape(item.name)+'包装示意">'+SkuPricing.stockBadge(SkuPricing.productById(item.id)||item)+'</span><span class="product-body"><span class="product-name">'+escape(item.name)+'</span>'+tierTag(item)+'<span class="product-bottom"><span class="xw-price">'+SkuPricing.money(SkuPricing.quote(item,1).unitPrice)+'</span>'+(sold?'<span class="sold-text">已售罄</span>':'<span class="product-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>')+'</span></span></button>'}).join('');
+  byId('categoryTitle').textContent=selectedCategory?ProductCategories.label(selectedCategory):'全部商品';
+  byId('empty').hidden=rows.length>0;grid.hidden=!rows.length;
+}
+function showAll(){selectedCategory='';search.value='';render();panel.scrollTop=0}
+rail.onclick=event=>{const button=event.target.closest('[data-category]');if(button){selectedCategory=button.dataset.category;render();panel.scrollTop=0}};
+search.oninput=()=>{render();panel.scrollTop=0};
+byId('priceSort').onclick=()=>{priceOrder=priceOrder===''?'asc':priceOrder==='asc'?'desc':'';render();panel.scrollTop=0};
+let toastTimer;
+function showMessage(text){const toast=byId('purchaseToast');toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1800)}
+grid.onclick=event=>{
+  const button=event.target.closest('[data-product]');if(!button)return;
+  // 点商品进入详情；点「+」直接弹出选购弹窗
+  if(!event.target.closest('.product-action')){location.href='product-detail.html?id='+encodeURIComponent(button.dataset.product);return}
+  const product=products.find(item=>item.id===button.dataset.product);
+  ProductSelector.open(product,item=>{try{SkuPricing.addCart(item);showMessage('已加入购物车')}catch(error){showMessage(error.message);return false}});
+};
+byId('emptyReset').onclick=showAll;
+window.addEventListener('storage',event=>{if(event.key==='xiangwang-product-categories')render()});
+render();
+if(typeof registerStates==='function')registerStates({'商品列表':{'当前页面':render,'全部商品':showAll,'价格从低到高':()=>{priceOrder='asc';render()},'价格从高到低':()=>{priceOrder='desc';render()},'搜索无结果':()=>{search.value='不存在的商品';render()}}});
+</script>
+</body>
+</html>

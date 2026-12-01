@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 参照 desi 后台登录页：奶油色底 + 柔和光斑，顶部品牌，左侧平台介绍，右侧玻璃登录卡片 */
+    .login{position:relative;overflow:hidden;min-height:100vh;display:flex;flex-direction:column}
+    .blob{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none}
+    .top-brand{position:relative;display:flex;align-items:center;gap:10px;padding:28px 48px;font-size:18px;line-height:26px;font-weight:500;color:var(--xw-text)}.top-brand img{width:32px;height:32px}
+    .login-main{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:96px;padding:0 48px 72px}
+    .intro{max-width:560px}.intro h1{margin:0;font-size:40px;line-height:1.25;font-weight:500;letter-spacing:-.02em;color:var(--xw-text)}
+    .intro h1 span{background:var(--xw-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .intro p{margin:16px 0 0;font-size:16px;color:var(--xw-text-2)}
+    .features{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+    .feature{display:flex;align-items:flex-start;gap:14px}.feature i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;font-style:normal;color:var(--ant-primary-color);background:#FFFFFF;box-shadow:0 2px 8px rgba(31,29,27,.06)}
+    .feature b{display:block;font-weight:500;color:var(--xw-text)}.feature span{display:block;margin-top:2px;font-size:13px;color:var(--xw-text-2)}
+    .card{width:100%;max-width:400px;padding:36px 36px 28px;box-sizing:border-box}
+    .card h2{margin:0 0 28px;font-size:26px;line-height:36px;font-weight:500;color:var(--xw-text)}
+    .card .ant-input-affix-wrapper{height:40px;border-radius:10px;border-color:var(--xw-border)}.card .ant-input-affix-wrapper .ant-input{height:auto}
+    .card .ant-input-prefix{color:var(--xw-text-3);margin-right:8px}.card .ant-input-suffix{color:var(--xw-text-3);cursor:pointer}
+    .card .ant-form-item{margin-bottom:20px}.card .ant-form-item-explain-error{margin-top:4px;font-size:12px}
+    .card .submit{width:100%;height:40px;margin-top:8px;border-radius:40px}
+    .card .ant-alert{margin-bottom:20px;border-radius:10px}
+    @media(max-width:960px){.intro{display:none}}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="login">
+  <span class="blob" style="left:-8%;top:-18%;width:620px;height:620px;background:#D9302A;opacity:.14"></span>
+  <span class="blob" style="right:-6%;bottom:-20%;width:560px;height:560px;background:#C59A55;opacity:.16"></span>
+  <span class="blob" style="left:38%;top:40%;width:320px;height:320px;background:#D9302A;opacity:.08;filter:blur(100px)"></span>
+  <div class="top-brand"><img src="../../assets/brand/wang-mark.svg" alt="">湘旺槟榔</div>
+  <div class="login-main">
+    <!-- 平台介绍：与后台菜单一一对应，只写已有的能力 -->
+    <div class="intro">
+      <h1>湘旺槟榔<br><span>门店经营管理后台</span></h1>
+      <p>小程序下单、门店履约、经营数据，一个后台管起来</p>
+      <div class="features" id="features"></div>
+    </div>
+    <div class="glass-card card">
+      <h2>账号登录</h2>
+      <div class="ant-alert ant-alert-error ant-alert-with-description" id="loginError" hidden><div class="ant-alert-content"><div class="ant-alert-message"></div></div></div>
+      <form class="ant-form ant-form-vertical" id="loginForm" novalidate>
+        <div class="ant-form-item" id="phoneItem"><span class="ant-input-affix-wrapper"><span class="ant-input-prefix" data-icon="mobile"></span><input class="ant-input" id="phone" maxlength="11" autocomplete="username" placeholder="手机号" inputmode="tel"></span><div class="ant-form-item-explain-error" hidden>请输入正确的手机号</div></div>
+        <div class="ant-form-item" id="pwdItem"><span class="ant-input-affix-wrapper ant-input-password"><span class="ant-input-prefix" data-icon="lock"></span><input class="ant-input" id="password" type="password" maxlength="64" autocomplete="current-password" placeholder="密码"><span class="ant-input-suffix" id="togglePwd" data-icon="eye-invisible" role="button" aria-label="显示密码"></span></span><div class="ant-form-item-explain-error" hidden>请输入密码</div></div>
+        <button class="ant-btn ant-btn-primary submit" type="submit">登录</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script>
+<script>
+// 后台登录：手机号 + 密码（手机号即账号管理里的登录账号）；账号被禁用、角色被停用时不能登录。原型：任意正确格式的手机号和非空密码即可进入工作台；密码填 000000 演示密码错误
+(() => {
+  const $ = id => document.getElementById(id), I = n => XWIcons.get(n);
+  document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = I(el.dataset.icon));
+  $('features').innerHTML = [
+    ['shopping', '商品管理', '品类、商品上下架、阶梯价'],
+    ['profile', '订单履约', '外卖、自提、快递，发货与核销'],
+    ['car', '配送配置', '外卖区域、快递起送、接单状态'],
+    ['user', '用户管理', '小程序用户、封禁与解封'],
+    ['bar-chart', '数据中心', '经营概览、商品与用户分析'],
+    ['sound', '语音提醒', '新订单、超时订单及时播报']
+  ].map(([icon, title, text]) => `<div class="feature"><i>${I(icon)}</i><div><b>${title}</b><span>${text}</span></div></div>`).join('');
+  $('togglePwd').onclick = () => { const show = $('password').type === 'password'; $('password').type = show ? 'text' : 'password'; $('togglePwd').innerHTML = I(show ? 'eye' : 'eye-invisible'); };
+  const setError = (item, bad) => { $(item).classList.toggle('ant-form-item-has-error', bad); $(item).querySelector('.ant-form-item-explain-error').hidden = !bad; $(item).querySelector('.ant-input-affix-wrapper').classList.toggle('ant-input-affix-wrapper-status-error', bad); };
+  const showAlert = text => { $('loginError').hidden = !text; $('loginError').querySelector('.ant-alert-message').textContent = text || ''; };
+  if (new URLSearchParams(location.search).has('expired')) { $('loginError').className = 'ant-alert ant-alert-warning'; showAlert('登录已过期，请重新登录'); }
+  $('loginForm').onsubmit = e => {
+    e.preventDefault();
+    const phoneBad = !/^1[3-9]\d{9}$/.test($('phone').value.trim()), pwdBad = !$('password').value;
+    setError('phoneItem', phoneBad); setError('pwdItem', pwdBad);
+    if (phoneBad || pwdBad) return;
+    $('loginError').className = 'ant-alert ant-alert-error';
+    if ($('password').value === '000000') return showAlert('手机号或密码错误');
+    showAlert(''); location.href = 'workbench.html';
+  };
+  if (typeof registerStates === 'function') registerStates({ '登录': { '默认': () => showAlert(''), '密码错误': () => { $('loginError').className = 'ant-alert ant-alert-error'; showAlert('手机号或密码错误'); }, '登录已过期': () => { $('loginError').className = 'ant-alert ant-alert-warning'; showAlert('登录已过期，请重新登录'); } } });
+})();
+</script>
+</body>
+</html>

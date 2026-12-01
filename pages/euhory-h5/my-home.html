@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>我的 · 湘旺槟榔</title>
+<script src="../../assets/components/euhory-shell.js"></script><script src="../../assets/common.js"></script><script src="../../assets/account.js"></script>
+<script src="../../assets/site-config.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/order-samples.js"></script>
+<link rel="stylesheet" href="../../assets/components/euhory-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" href="../../assets/brand/wang-mark.svg">
+<style data-page-styles>
+*{box-sizing:border-box}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+/* 顶部：酒红到米黄渐变，点击头像区进个人资料；右侧给胶囊留位 */
+.my-hero{position:relative;padding:0 0 44px;background:linear-gradient(180deg,#FBE1DE 0%,#FDF0EE 65%,rgba(253,240,238,0) 100%);color:var(--xw-text);overflow:hidden}
+.my-hero:after{content:"";position:absolute;right:-30px;top:-24px;width:180px;height:250px;background:url(../../assets/brand/wang-mark.svg) center/contain no-repeat;opacity:.08;pointer-events:none}
+.my-hero__bar{position:relative;z-index:1;display:flex;justify-content:flex-end;height:44px;padding:6px 7px 0 0}
+.my-capsule{display:flex;align-items:center;width:88px;height:32px;margin:0;padding:0;border:1px solid #E5E5E5;border-radius:16px;background:rgba(255,255,255,.75);color:var(--xw-text)}
+.my-capsule>span{display:grid;place-items:center;flex:1;height:100%}.my-capsule>i{width:1px;height:16px;background:#E5E5E5}.my-capsule svg{width:22px;height:22px}
+.my-profile{position:relative;z-index:1;display:flex;align-items:center;gap:16px;width:100%;margin:0;padding:12px 16px 0 20px;border:0;background:none;color:inherit;text-align:left}
+.my-profile img{flex:none;width:64px;height:64px;border:2px solid #fff;border-radius:50%;object-fit:cover;background:var(--xw-surface);box-shadow:0 4px 12px rgba(31,29,27,.08)}
+.my-profile__copy{flex:1;min-width:0}
+.my-profile__copy strong{display:block;overflow:hidden;font-size:var(--xw-font-title);font-weight:600;line-height:28px;white-space:nowrap;text-overflow:ellipsis}
+.my-profile__copy small{display:block;margin-top:2px;color:var(--xw-text-2);font-size:var(--xw-font-note);line-height:18px}
+.my-profile .van-icon{flex:none;color:var(--xw-text-3);font-size:16px}
+/* 功能入口：卡片上叠在渐变底上 */
+.my-body{position:relative;margin-top:-28px}
+.staff-entry{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:14px 16px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#2B2825 0%,#161514 100%)!important;border:1px solid rgba(197,154,85,.35)}
+.staff-entry .van-icon:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(226,196,142,.14);color:#E2C48E;font-size:22px}
+.staff-entry span{flex:1;min-width:0}.staff-entry b{display:block;font-size:var(--xw-font-body);font-weight:500;color:#E2C48E}.staff-entry small{display:block;margin-top:2px;color:rgba(255,255,255,.65);font-size:var(--xw-font-aux)}
+.staff-entry small em{color:#fff;font-style:normal;font-weight:600}.staff-entry .van-icon-arrow{color:#E2C48E}
+.my-functions{flex-wrap:wrap;padding:8px 0;box-shadow:0 8px 24px rgba(217,48,42,.08)}
+.my-functions .van-grid-item{flex-basis:33.333%}
+.my-functions .van-grid-item__content{padding:14px 4px;background:transparent}
+.my-functions .van-grid-item__icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--xw-tint);color:var(--xw-primary);font-size:22px}
+.my-functions .van-grid-item__text{margin-top:8px;color:var(--xw-text);font-size:var(--xw-font-aux);line-height:20px}
+.my-functions .van-grid-item:active .van-grid-item__content{background:var(--van-cell-active-color)}
+.my-story{margin:24px 16px 0}.my-story .xw-section-title{margin-bottom:12px}
+.my-story__cover{display:block;overflow:hidden;border-radius:var(--xw-radius-card);background:var(--xw-cream)}.my-story__cover img{display:block;width:100%;height:auto}
+.my-foot{margin:28px 0 8px;color:var(--xw-text-3);font-size:10px;letter-spacing:2px;text-align:center}.my-foot img{display:block;width:30px;height:35px;margin:0 auto 8px}
+/* 胶囊菜单弹窗 */
+.my-menu .van-dialog__header{padding-bottom:4px}
+.my-menu .van-cell-group{margin:8px 0 12px;background:transparent}.my-menu .van-cell{background:transparent;font-size:var(--xw-font-aux)}
+</style>
+</head><body><main class="xw-page my-page">
+<section class="my-hero">
+  <div class="my-hero__bar"><button class="my-capsule" id="personalMenu" type="button" aria-label="小程序菜单" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="1.7"/></svg></span><i aria-hidden="true"></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/></svg></span></button></div>
+  <button class="my-profile" id="profileEntry" type="button" aria-label="编辑个人资料"><img id="profileAvatar" src="../../assets/brand/avatar-default.svg" alt="头像"><span class="my-profile__copy"><strong id="profileNickname">用户2068</strong><small id="profileHint" hidden></small></span><i class="van-icon van-icon-arrow" aria-hidden="true"></i></button>
+</section>
+<div class="my-body">
+  <!-- 店员配送：被后台账号选为「配送员小程序账号」的用户才显示；顾客看不到 -->
+  <a class="xw-card staff-entry" id="staffEntry" href="staff-delivery.html" hidden><i class="van-icon van-icon-logistics" aria-hidden="true"></i><span><b>店员配送</b><small id="staffCount"></small></span><i class="van-icon van-icon-arrow" aria-hidden="true"></i></a>
+  <nav class="van-grid xw-card my-functions" aria-label="功能入口">
+    <a class="van-grid-item" href="orders.html" data-account-link><span class="van-grid-item__content van-grid-item__content--center"><i class="van-icon van-icon-orders-o van-grid-item__icon" aria-hidden="true"></i><span class="van-grid-item__text">我的订单</span></span></a>
+    <a class="van-grid-item" href="favorites.html" data-account-link><span class="van-grid-item__content van-grid-item__content--center"><i class="van-icon van-icon-like-o van-grid-item__icon" aria-hidden="true"></i><span class="van-grid-item__text">我的收藏</span></span></a>
+    <a class="van-grid-item" href="shipping-address.html" data-account-link><span class="van-grid-item__content van-grid-item__content--center"><i class="van-icon van-icon-location-o van-grid-item__icon" aria-hidden="true"></i><span class="van-grid-item__text">我的地址</span></span></a>
+    <a class="van-grid-item" href="customer-service.html"><span class="van-grid-item__content van-grid-item__content--center"><i class="van-icon van-icon-service-o van-grid-item__icon" aria-hidden="true"></i><span class="van-grid-item__text">联系客服</span></span></a>
+    <a class="van-grid-item" href="settings.html"><span class="van-grid-item__content van-grid-item__content--center"><i class="van-icon van-icon-setting-o van-grid-item__icon" aria-hidden="true"></i><span class="van-grid-item__text">设置</span></span></a>
+  </nav>
+  <section class="my-story" aria-labelledby="storyTitle"><h2 class="xw-section-title" id="storyTitle">品牌故事</h2><a class="my-story__cover" href="about-us.html" aria-label="了解湘旺槟榔品牌故事"><img id="brandStoryCover" src="../../assets/brand/brand-wide.svg" alt="湘旺槟榔品牌故事封面"></a></section>
+  <footer class="my-foot"><img src="../../assets/brand/wang-mark.svg" alt="">湘旺槟榔 · XIANGWANG</footer>
+</div></main>
+<script>
+// 店员配送入口：被后台账号选为「配送员小程序账号」的用户才显示，并显示待送达（外卖配送中）单数；原型默认按店员显示，查看器可切换为普通顾客
+(() => {
+  const KEY = 'xw-staff-bound', entry = document.getElementById('staffEntry');
+  function render() {
+    entry.hidden = localStorage.getItem(KEY) === '0';
+    const n = XWOrders.list().filter(o => o.type === 'takeaway' && o.status === 'delivering').length;
+    document.getElementById('staffCount').innerHTML = n ? `待送达 <em>${n}</em> 单` : '暂无待送达订单';
+  }
+  render();
+  if (typeof registerStates === 'function') registerStates({ '店员身份': {
+    '店员（已设为配送员）': () => { localStorage.setItem(KEY, '1'); render(); },
+    '普通顾客': () => { localStorage.setItem(KEY, '0'); render(); }
+  } });
+})();
+</script>
+<dialog class="xw-dialog my-menu" id="menuDialog" aria-labelledby="menuTitle"><div class="van-dialog__header" id="menuTitle">湘旺槟榔</div><button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" id="closeMenu" type="button" aria-label="关闭菜单"><i class="van-icon van-icon-cross"></i></button><nav class="van-cell-group"><a class="van-cell van-cell--clickable" href="about-us.html"><span class="van-cell__title">关于我们</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a><a class="van-cell van-cell--clickable" href="customer-service.html"><span class="van-cell__title">联系客服</span><i class="van-icon van-icon-arrow van-cell__right-icon"></i></a></nav></dialog>
+<script>
+(() => {
+ const account=XWAccount;
+ document.getElementById('brandStoryCover').src=SiteConfig.read().storyCover;
+ function render(){const user=account.profile(),logged=account.loggedIn();document.getElementById('profileAvatar').src=logged?user.avatar:'../../assets/brand/avatar-default.svg';document.getElementById('profileNickname').textContent=logged?user.nickname:'点击登录';document.getElementById('profileHint').textContent=logged?'':'微信快捷登录';document.getElementById('profileHint').hidden=logged;document.getElementById('profileEntry').setAttribute('aria-label',logged?'编辑个人资料':'微信登录')}
+ document.getElementById('profileEntry').onclick=()=>account.requireLogin(()=>{location.href='profile.html'});
+ window.addEventListener('click',event=>{const link=event.target.closest('[data-account-link]');if(link&&!account.loggedIn()){event.preventDefault();event.stopImmediatePropagation();account.requireLogin(()=>{location.href=link.getAttribute('href')})}},true);
+ document.getElementById('personalMenu').onclick=()=>document.getElementById('menuDialog').showModal();document.getElementById('closeMenu').onclick=()=>document.getElementById('menuDialog').close();
+ window.addEventListener('xiangwang:profilechange',render);window.addEventListener('xiangwang:authchange',render);window.addEventListener('pageshow',render);render();
+})();
+</script></body></html>

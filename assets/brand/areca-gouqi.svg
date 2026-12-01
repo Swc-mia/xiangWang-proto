@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img">
+  <title>枸杞槟榔槟榔包装示意</title>
+  <rect width="320" height="300" fill="#F7F7F7"/>
+  <ellipse cx="160" cy="276" rx="83" ry="7" fill="#E5D8C9"/>
+  <g transform="translate(83 20)">
+    <path d="M0 0h154l-6 20 6 232H0L6 20Z" fill="#9B243D" stroke="#9B243D" stroke-width="2"/>
+    <path d="M7 13h140M6 236h142" stroke="#E8C388" stroke-width="2"/>
+    <rect x="12" y="31" width="130" height="180" rx="3" fill="none" stroke="#E8C388"/>
+    <circle cx="77" cy="66" r="19" fill="none" stroke="#E8C388" stroke-width="1.5"/>
+    <path d="M67 72q-5-15 10-24 16 9 10 24-9 11-20 0Z" fill="#E8C388"/>
+    <text x="77" y="116" text-anchor="middle" fill="#E8C388" font-family="Microsoft YaHei,sans-serif" font-size="25" font-weight="700">枸杞槟榔</text>
+    <path d="M35 133h84" stroke="#E8C388" opacity=".7"/>
+    <text x="77" y="157" text-anchor="middle" fill="#FFFDF9" font-family="Microsoft YaHei,sans-serif" font-size="16" letter-spacing="6">槟榔</text>
+    <text x="77" y="187" text-anchor="middle" fill="#E8C388" font-family="Microsoft YaHei,sans-serif" font-size="11" letter-spacing="3">枸杞装</text>
+    <text x="77" y="225" text-anchor="middle" fill="#E8C388" font-family="Microsoft YaHei,sans-serif" font-size="7">商品包装示意</text>
+  </g>
+</svg>

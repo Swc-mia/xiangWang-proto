@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>我的订单</title>
+    <link rel="stylesheet" href="../../assets/components/miniapp-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><style data-page-styles>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--xw-page);color:var(--xw-text);font-family:var(--van-base-font)}
+button{font:inherit}
+html body main.miniapp{width:min(100%,390px);min-height:100dvh;margin:0 auto;padding-bottom:24px!important;background:var(--xw-page)}
+/* 顶部：标题栏、配送方式分段、状态页签一起吸顶 */
+.orders-top{position:sticky;top:0;z-index:100;background:var(--xw-nav-bg)}
+.type-bar{padding:4px 16px 0}
+.status-tabs{--van-tabs-line-height:44px}
+.status-tabs .van-tabs__nav{padding:0 4px;background:transparent}
+.status-tabs .van-tab{flex:1 1 0;min-width:0;padding:0;border:0;background:none;white-space:nowrap;cursor:pointer}
+.status-tabs .van-tab--active{font-weight:600}
+.status-tabs .van-tab--active:after{content:"";position:absolute;left:50%;bottom:6px;width:20px;height:3px;border-radius:2px;background:var(--xw-primary);transform:translateX(-50%)}
+/* 订单卡片 */
+#orderList{padding-top:4px}
+.order-card.xw-card{padding:0 16px;cursor:pointer}
+.order-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;border-bottom:1px solid var(--xw-cream)}
+.order-time{color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.order-status-text{font-size:var(--xw-font-aux);font-weight:600}
+.tone-warn{color:var(--xw-warning)}.tone-brand{color:var(--xw-primary)}.tone-muted{color:var(--xw-text-2)}
+.goods{display:flex;gap:12px;padding:12px 0 0}
+.goods-img{flex:none;width:64px;height:64px;border-radius:8px;background:var(--xw-cream);overflow:hidden}
+.goods-img img{display:block;width:100%;height:100%;object-fit:contain}
+.goods-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.goods-copy b{font-size:var(--xw-font-aux);font-weight:600;line-height:20px}
+.goods-price{display:flex;align-items:baseline;gap:6px;margin-top:auto}
+.goods-price span{color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.order-hint{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--xw-page);font-size:var(--xw-font-note);line-height:18px}
+.order-hint small{display:inline-flex;align-items:center;gap:4px;color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.order-hint.pickup-code{background:var(--xw-tint)}
+.order-hint.pickup-code span{color:var(--xw-text-2)}
+.order-hint.pickup-code b{color:var(--xw-primary);font-size:18px;letter-spacing:3px}
+.order-hint .van-icon{font-size:14px}
+.copy-order{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;background:none;color:var(--xw-text-2);cursor:pointer}
+.copy-order svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.total{padding:12px 0;color:var(--xw-text-2);font-size:var(--xw-font-note);text-align:right}
+.total b{color:var(--xw-text);font-size:16px}
+.order-card>footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 0;border-top:1px solid var(--xw-cream)}
+/* 空状态 */
+.orders-empty{margin:4px 16px 0;border-radius:12px;background:var(--xw-surface)}
+/* 支付弹层、确认弹窗 */
+.pay-merchant{padding:12px 0 20px;text-align:center}
+.pay-merchant span{display:block;color:var(--xw-text-2);font-size:var(--xw-font-aux)}
+.pay-merchant b{display:inline-block;margin-top:8px;font-size:32px}
+.pay-way{padding-left:0;padding-right:0;border-top:1px solid var(--xw-border)}
+
+/* ===== v2 规范：分段 + 下划线状态 Tab + 订单卡 ===== */
+html body .orders-top .van-nav-bar{background:transparent!important}
+html body .type-bar{padding:2px 12px 6px}
+html body .status-tabs .van-tab{color:var(--xw-text-2);font-size:14px}
+html body .status-tabs .van-tab--active{color:var(--xw-text);font-weight:600}
+html body .order-card.xw-card{margin:10px 12px 0;padding:0 14px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(31,29,27,.05)}
+html body .order-card>header{height:44px;border-bottom:1px solid var(--xw-border)}
+html body .order-time{font-size:12px;color:var(--xw-text-2)}
+html body .order-status-text{font-size:14px;font-weight:400}
+html body .tone-warn,html body .tone-brand,html body .tone-muted{color:var(--xw-text)}
+html body .tone-muted{color:var(--xw-text-2)}
+html body .goods{align-items:center;padding:12px 0 0}
+html body .goods-img{width:56px;height:56px;border-radius:12px;background:#F7F7F7}
+html body .goods-copy{justify-content:center;gap:4px}
+html body .goods-copy b{font-size:14px}
+html body .goods-price{margin-top:0}
+html body .goods-price .xw-price{font-size:13px;font-weight:400;color:var(--xw-text-2)}
+html body .order-hint{background:#F7F7F7;border-radius:10px}
+html body .order-hint.pickup-code{justify-content:space-between;padding:8px 12px;background:#F7F7F7}
+html body .order-hint.pickup-code span{font-size:12px}
+html body .order-hint.pickup-code b{font-family:var(--van-price-font);font-size:22px;font-weight:700;letter-spacing:3px;color:var(--xw-text)}
+html body .order-card>footer{align-items:center;gap:8px;padding:12px 0;border-top:0}
+html body .order-card .total{margin-right:auto;padding:0;font-size:12px;color:var(--xw-text-2);text-align:left}
+html body .order-card .total b{font-family:var(--van-price-font);font-size:17px;font-weight:700;color:var(--xw-text)}
+html body .order-card footer .van-button--small{height:30px;padding:0 14px;font-size:12px;font-weight:400;letter-spacing:.5px}
+html body .order-card footer .van-button--default{border-color:#DDDDDD;color:var(--xw-text-2);background:#fff}
+html body .order-card footer .van-button--primary,html body .order-card footer .van-button--primary:not(.van-button--plain){background:#fff!important;border-color:var(--xw-primary)!important;color:var(--xw-primary)!important}
+html body .order-card>header{border-bottom:1px solid #F2F2F2}
+html body .order-card .goods+footer,html body .order-card .order-hint+footer{border-top:1px dashed #EEEEEE;margin-top:12px}
+html body .orders-empty{margin:10px 12px 0;border-radius:16px}
+</style><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg"></head>
+  <body data-h5-source-id="109">
+    <header class="h5-site-header" data-h5-shell></header>
+    <section class="h5-overlay" id="h5Account" data-h5-account-shell></section>
+    <main class="miniapp">
+      <div class="orders-top">
+        <header class="van-nav-bar xw-nav-bar"><div class="van-nav-bar__content"><button class="back xw-back" type="button" aria-label="返回上一页"><i class="van-icon van-icon-arrow-left" aria-hidden="true"></i></button><span class="van-nav-bar__title">我的订单</span></div></header>
+        <div class="type-bar">
+          <div class="xw-segment" id="typeTabs" role="tablist" aria-label="配送方式"><button type="button" role="tab" data-type="takeaway">外卖</button><button type="button" role="tab" data-type="pickup">自提</button><button type="button" role="tab" data-type="express">快递</button></div>
+        </div>
+        <div class="van-tabs van-tabs--line status-tabs"><div class="van-tabs__wrap"><div class="van-tabs__nav van-tabs__nav--line" id="statusTabs" role="tablist" aria-label="订单状态"></div></div></div>
+      </div>
+      <section id="orderList"></section>
+      <section class="van-empty orders-empty" id="emptyOrders" hidden>
+        <div class="van-empty__image"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52" fill="#FDECEA"/><path d="M38 30h36v52l-9-6-9 6-9-6-9 6z" fill="none" stroke="#D9C4C2" stroke-width="5" stroke-linejoin="round"/><path d="M47 46h18M47 58h18" stroke="#D9C4C2" stroke-width="5" stroke-linecap="round"/></svg></div>
+        <p class="van-empty__description" id="emptyTitle">暂无订单</p>
+        <div class="van-empty__bottom"><button class="van-button van-button--primary van-button--plain van-button--small van-button--round" data-href="home.html" type="button">去逛逛</button></div>
+      </section>
+      <div class="xw-overlay" id="mask"></div>
+      <section class="van-popup van-popup--round van-popup--bottom xw-popup" id="listPaySheet" role="dialog" aria-modal="true" aria-labelledby="listPayTitle">
+        <div class="xw-popup__header"><span id="listPayTitle">微信支付</span><button class="layer-close xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" type="button" aria-label="关闭"><i class="van-icon van-icon-cross"></i></button></div>
+        <div class="xw-popup__body"><div class="pay-merchant"><span>湘旺槟榔</span><b class="xw-price xw-price--text" id="payAmount">¥0</b></div><div class="van-cell pay-way"><span class="van-cell__title">支付方式</span><span class="van-cell__value">微信支付</span></div></div>
+        <div class="xw-popup__footer"><button class="van-button van-button--primary van-button--round van-button--block" id="listConfirmPay" type="button">确认支付</button></div>
+      </section>
+      <div class="xw-dialog-mask" id="cancelDialog"><section class="van-dialog van-popup van-popup--center" role="dialog" aria-modal="true" aria-labelledby="cancelDialogTitle"><div class="van-dialog__header" id="cancelDialogTitle">取消订单</div><div class="van-dialog__content"><p class="van-dialog__message van-dialog__message--has-title">确认取消该订单吗？取消后订单将关闭。</p></div><div class="van-hairline--top van-dialog__footer"><button class="dialog-cancel van-button van-button--default van-button--large van-dialog__cancel" type="button">暂不取消</button><button class="van-button van-button--default van-button--large van-dialog__confirm van-hairline--left" id="listConfirmCancel" type="button">确认取消</button></div></section></div>
+      <div class="xw-dialog-mask" id="receiveDialog"><section class="van-dialog van-popup van-popup--center" role="dialog" aria-modal="true" aria-labelledby="receiveDialogTitle"><div class="van-dialog__header" id="receiveDialogTitle">确认收货</div><div class="van-dialog__content"><p class="van-dialog__message van-dialog__message--has-title">请确认已收到商品。确认后订单将变为已完成。</p></div><div class="van-hairline--top van-dialog__footer"><button class="dialog-cancel van-button van-button--default van-button--large van-dialog__cancel" type="button">暂不确认</button><button class="van-button van-button--default van-button--large van-dialog__confirm van-hairline--left" id="listConfirmReceive" type="button">确认收货</button></div></section></div>
+      <div class="van-toast van-toast--middle van-toast--text xw-toast" id="toast" role="status"></div>
+    </main>
+    <script src="../../assets/components/miniapp-shell.js"></script><script src="../../assets/common.js"></script><script src="../../assets/order-samples.js"></script>
+    <script>
+      (() => {
+        const O = window.XWOrders;
+        const query = new URLSearchParams(location.search);
+        // 地址参数：?type=外卖|自提|快递 的 key，?status=状态 key；查看器视图 ?view=type-status
+        const [viewType, viewStatus] = (query.get("view") || "").split("-");
+        let type = O.TYPES[query.get("type")] ? query.get("type") : O.TYPES[viewType] ? viewType : "takeaway";
+        let status = query.get("status") || viewStatus || "all";
+        if (!O.TABS[type].includes(status)) status = "all";
+        let forceEmpty = false, actingNo = "";
+        const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+
+        function toast(text) {
+          const el = document.getElementById("toast");
+          el.textContent = text;
+          el.classList.add("show");
+          clearTimeout(window.__toast);
+          window.__toast = setTimeout(() => el.classList.remove("show"), 1800);
+        }
+        // 切换页签后写回地址参数
+        function syncUrl() {
+          const q = new URLSearchParams(location.search);
+          q.delete("view");
+          q.set("type", type);
+          if (status === "all") q.delete("status"); else q.set("status", status);
+          history.replaceState(null, "", location.pathname + "?" + q.toString());
+        }
+        function tabLabel(key) {
+          return key === "all" ? "全部" : statusText(key);
+        }
+        // 卡片中间的提示：取货码、物流单号
+        function hintHtml(order) {
+          if (order.status === "ready")
+            return '<div class="order-hint pickup-code"><span>取货码</span><b>' + order.pickup.code + "</b></div>";
+          if (order.status === "shipped")
+            return '<div class="order-hint"><span>' + order.logistics.company + "</span><small>" + order.logistics.no + '<button class="copy-order" type="button" data-copy="' + order.logistics.no + '" data-copy-label="运单号" aria-label="复制运单号" title="复制运单号">' + copyIcon + "</button></small></div>";
+          return "";
+        }
+        // 各状态对应的操作按钮
+        function actionsHtml(order) {
+          const b = (style, text, action) => '<button class="van-button ' + (style === "primary" ? "van-button--primary" : style === "outline" ? "van-button--primary van-button--plain" : "van-button--default") + ' van-button--small van-button--round" type="button" data-order-action="' + action + '">' + text + "</button>";
+          if (order.status === "pending") return b("light", "取消订单", "cancel") + b("primary", "去支付", "pay");
+          if (order.status === "delivering") return b("light", "联系门店", "call") + b("outline", "确认收货", "receive");
+          if (order.status === "ready") return b("light", "联系门店", "call") + b("outline", "查看取货码", "detail");
+          if (order.status === "paid") return b("light", "联系客服", "service");
+          if (order.status === "shipped") return b("light", "查看物流", "detail") + b("outline", "确认收货", "receive");
+          return b("outline", "再来一单", "cart");
+        }
+        // 小程序不展示退款售后：后台标记退款的订单在这里显示为「已取消」
+        function statusText(key) {
+          return key === "refunded" ? "已取消" : O.STATUS[key];
+        }
+        function cardHtml(order) {
+          const tone = O.TONE[order.status] || "brand";
+          const goods = order.items
+            .map((i) => '<div class="goods"><div class="goods-img"><img src="../../assets/brand/' + i.image + '" alt="' + i.name + '"></div><div class="goods-copy"><b>' + i.name + '</b><div class="goods-price"><strong class="xw-price xw-price--small xw-price--text">' + O.money(i.price) + "</strong><span>×" + i.qty + "</span></div></div></div>")
+            .join("");
+          return (
+            '<article class="order-card xw-card" data-no="' + order.no + '" data-order-status="' + order.status + '" role="link" tabindex="0">' +
+            '<header><span class="order-time">' + order.createdAt + '</span><b class="order-status-text tone-' + tone + '">' + statusText(order.status) + "</b></header>" +
+            goods + hintHtml(order) +
+            '<footer><div class="total">共 ' + O.count(order) + " 件 " + (order.status === "pending" ? "应付" : "实付") + ' <b class="xw-price--text">' + O.money(order.total) + "</b></div>" + actionsHtml(order) + "</footer></article>"
+          );
+        }
+        function rowsFor() {
+          if (forceEmpty) return [];
+          const all = O.list();
+          return all.filter((order) => order.type === type && O.inTab(order, status));
+        }
+        function render() {
+          // 配送方式分段
+          typeTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.type === type)));
+          // 状态页签
+          statusTabs.innerHTML = O.TABS[type]
+            .map((key) => '<button class="van-tab van-tab--line' + (key === status ? " van-tab--active" : "") + '" type="button" role="tab" aria-selected="' + (key === status) + '" data-status="' + key + '"><span class="van-tab__text">' + tabLabel(key) + "</span></button>")
+            .join("");
+          const rows = rowsFor();
+          orderList.innerHTML = rows.map(cardHtml).join("");
+          orderList.hidden = !rows.length;
+          emptyOrders.hidden = !!rows.length;
+          emptyTitle.textContent = "暂无" + (status === "all" ? "" : tabLabel(status)) + O.TYPES[type] + "订单";
+        }
+        typeTabs.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-type]");
+          if (!button || button.dataset.type === type) return;
+          type = button.dataset.type;
+          status = "all";
+          syncUrl();
+          render();
+        });
+        statusTabs.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-status]");
+          if (!button) return;
+          status = button.dataset.status;
+          syncUrl();
+          render();
+        });
+
+        // 弹层：底部支付弹层带遮罩，确认弹窗自带遮罩
+        function openLayer(id) {
+          closeLayers();
+          const layer = document.getElementById(id);
+          if (layer.classList.contains("xw-popup")) mask.classList.add("open");
+          layer.classList.add("open");
+        }
+        function closeLayers() {
+          mask.classList.remove("open");
+          document.querySelectorAll(".xw-popup,.xw-dialog-mask").forEach((layer) => layer.classList.remove("open"));
+        }
+        document.querySelectorAll(".layer-close,.dialog-cancel").forEach((button) => (button.onclick = closeLayers));
+        mask.onclick = closeLayers;
+        document.querySelectorAll(".xw-dialog-mask").forEach((layer) => layer.addEventListener("click", (event) => { if (event.target === layer) closeLayers(); }));
+        function openDetail(no) {
+          location.href = "order-detail.html?order=" + encodeURIComponent(no);
+        }
+        orderList.addEventListener("click", (event) => {
+          const card = event.target.closest(".order-card");
+          if (!card) return;
+          const copy = event.target.closest("[data-copy]");
+          if (copy) {
+            navigator.clipboard?.writeText(copy.dataset.copy).catch(() => {});
+            return toast((copy.dataset.copyLabel || "订单号") + "已复制");
+          }
+          const button = event.target.closest("[data-order-action]");
+          if (!button) return openDetail(card.dataset.no);
+          const order = O.get(card.dataset.no), action = button.dataset.orderAction;
+          actingNo = order.no;
+          if (action === "pay") {
+            payAmount.textContent = "¥" + Number(order.total).toFixed(2);
+            openLayer("listPaySheet");
+          }
+          if (action === "cancel") openLayer("cancelDialog");
+          if (action === "receive") openLayer("receiveDialog");
+          if (action === "detail") openDetail(order.no);
+          if (action === "call") toast("拨打门店电话 " + order.store.phone);
+          if (action === "service") location.href = "customer-service.html";
+          if (action === "cart") toast("已加入购物车");
+        });
+        orderList.addEventListener("keydown", (event) => {
+          const card = event.target.closest(".order-card");
+          if (!card || event.target !== card || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          openDetail(card.dataset.no);
+        });
+        listConfirmPay.onclick = () => {
+          const order = O.get(actingNo);
+          const next = O.paidStatus(order.type);
+          O.update(actingNo, { status: next, paidAt: O.now(), pickup: order.pickup ? Object.assign({}, order.pickup, { code: order.pickup.code || "4172" }) : order.pickup, eta: order.eta || "16:30" }, { operator: "买家", action: "完成支付", detail: "微信支付 " + O.money(order.total) });
+          closeLayers();
+          render();
+          toast("支付成功，订单" + O.STATUS[next]);
+        };
+        listConfirmCancel.onclick = () => {
+          O.update(actingNo, { status: "canceled", canceledAt: O.now(), cancelReason: "买家取消订单" }, { operator: "买家", action: "取消订单", detail: "买家取消订单" });
+          closeLayers();
+          render();
+          toast("订单已取消");
+        };
+        listConfirmReceive.onclick = () => {
+          O.update(actingNo, { status: "completed", completedAt: O.now() }, { operator: "买家", action: "确认收货" });
+          closeLayers();
+          render();
+          toast("已确认收货");
+        };
+
+        render();
+        if (typeof registerStates === "function")
+          registerStates({
+            订单列表状态: {
+              有订单: () => { forceEmpty = false; closeLayers(); render(); },
+              空状态: () => { forceEmpty = true; closeLayers(); render(); },
+              支付弹层: () => { forceEmpty = false; type = "takeaway"; status = "pending"; render(); const order = O.list().find((o) => o.type === "takeaway" && o.status === "pending"); if (!order) return; actingNo = order.no; payAmount.textContent = "¥" + Number(order.total).toFixed(2); openLayer("listPaySheet"); },
+              取消确认: () => { forceEmpty = false; type = "takeaway"; status = "pending"; render(); const order = O.list().find((o) => o.type === "takeaway" && o.status === "pending"); if (!order) return; actingNo = order.no; openLayer("cancelDialog"); },
+            },
+            示例数据: {
+              当前数据: () => {},
+              恢复初始示例: () => { O.reset(); forceEmpty = false; render(); toast("已恢复初始示例订单"); },
+            },
+          });
+      })();
+    </script>
+    <script>
+      (() => {
+        const button = document.querySelector("main .back");
+        if (!button) return;
+        button.addEventListener(
+          "click",
+          (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            let internal = false;
+            try {
+              const referrer = new URL(document.referrer);
+              internal = new URL(".", referrer.href).href === new URL(".", location.href).href;
+            } catch (error) {}
+            if (internal && history.length > 1) {
+              history.back();
+              return;
+            }
+            location.href = "my-home.html";
+          },
+          true,
+        );
+      })();
+    </script>
+  </body>
+</html>

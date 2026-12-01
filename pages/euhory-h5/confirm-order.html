@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="mobile">
+  <head><script src="../../assets/sku-pricing.js"></script>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="proto-owner" content="ai-lab-confirm-order-v1" />
+    <title>确认订单</title>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+  <script src="../../assets/domestic-address.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/components/euhory-shell.js"></script><script src="../../assets/common.js"></script>
+
+
+
+
+<link rel="stylesheet" href="../../assets/components/euhory-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><style data-page-styles>
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--xw-page);color:var(--xw-text);font-family:var(--van-base-font)}
+button,input,textarea{font:inherit;color:inherit}
+html body main.miniapp{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html body main.miniapp>.nav{display:block!important}
+.content{padding:0 0 16px}
+/* 配送方式：外卖 / 自提 / 快递 分段 */
+.delivery-block{padding:12px}
+#deliveryDescription,#deliveryLimits,#checkoutLocateAddress{display:none!important}
+#deliveryDescription.warn:not([hidden]){display:block!important;margin:10px 4px 0;color:var(--xw-warning);font-size:var(--xw-font-note);line-height:18px}
+#pickupFields{margin-top:12px;padding:0 4px}
+#pickupStore{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--xw-font-aux);line-height:20px}
+#pickupStore:before{content:"\e6d9";flex:none;color:var(--xw-primary);font:18px/1 vant-icon}
+#pickupStore span{flex:1;min-width:0}
+.pickup-nav{flex:none;gap:2px}
+.pickup-phone{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--xw-border);font-size:var(--xw-font-aux)}
+.schedule-row{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:12px 4px 0;border-top:1px solid var(--xw-border);font-size:var(--xw-font-aux);line-height:20px}
+.schedule-row[hidden]{display:none}
+.schedule-row b{margin-left:auto;font-weight:500}
+.pickup-phone input{flex:1;min-width:0;margin:0;padding:0;border:0;background:transparent;text-align:right;font-size:var(--xw-font-aux);outline:none}
+/* 收货地址 */
+.xw-card.address-card{padding:0;overflow:hidden}
+.address{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:0;background:none;text-align:left;cursor:pointer}
+.address:active{background:var(--van-cell-active-color)}
+.address-icon{flex:none;color:var(--xw-primary);font-size:22px}
+.address-main{flex:1;min-width:0}
+.address-top{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.address-top b{font-size:var(--xw-font-body);font-weight:600;line-height:24px}
+.phone{color:var(--xw-text-2);font-size:var(--xw-font-aux)}
+.address-line{color:var(--xw-text-2);font-size:var(--xw-font-aux);line-height:20px}
+.empty-address{font-size:var(--xw-font-body);font-weight:600;line-height:24px}.empty-address small{display:none}
+.address-arrow{flex:none;color:var(--xw-text-3);font-size:16px}
+/* 商品 */
+.product-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.checkout-warning{display:flex;align-items:center;gap:4px;margin:0 0 4px;color:var(--xw-text-2);font-size:var(--xw-font-note);line-height:18px}
+.checkout-warning:before{content:"\e6d1";flex:none;font:14px/1 vant-icon}
+.item{display:flex;gap:12px;padding:12px 0;cursor:pointer}
+.item+.item{border-top:1px solid var(--xw-border)}
+.thumb{flex:none;width:72px;height:72px;border-radius:8px;background:var(--xw-cream)}
+.item-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.item-name{font-size:var(--xw-font-aux);font-weight:600;line-height:20px}
+.spec,.checkout-stock{display:none!important}
+.item-row{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+.item-row strong{display:inline-block;color:var(--xw-text);font-size:16px;font-weight:600}
+.item-row strong::first-letter{margin-right:1px;font-size:.72em}
+.item-qty{color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.item-type-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--xw-cream);color:var(--xw-text-2);font-size:var(--xw-font-note);font-weight:500;line-height:18px}
+.custom-section-tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:var(--xw-tint);color:var(--xw-primary);font-size:var(--xw-font-note)}
+.custom-order-notice p{margin:0;color:var(--xw-text-2);font-size:var(--xw-font-note);line-height:18px}
+/* 买家留言 */
+.message{position:relative}
+.message label{display:block;margin-bottom:8px}
+.message textarea{display:block;width:100%;height:72px;padding:10px 12px 24px;border:0;border-radius:8px;background:var(--xw-page);font-size:var(--xw-font-aux);line-height:20px;resize:none;outline:none}
+.message .counter{position:absolute;right:28px;bottom:24px;color:var(--xw-text-3);font-size:var(--xw-font-note);line-height:1}
+/* 价格明细、支付方式 */
+.price-details{padding:6px 0}
+.amount-row small{margin-left:6px;color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.amount-row b{font-weight:500}
+.amount-row.total .van-cell__title{font-weight:600}
+.amount-row.total .xw-price{font-size:20px}
+.coupon-entry{display:flex;width:100%;border:0;text-align:left}
+.payment-option{width:100%;border:0;text-align:left;cursor:pointer}
+.payment-label{display:flex;align-items:center;gap:10px}
+.payment-icon{color:#07c160;font-size:22px}
+/* 选择收货地址弹层 */
+.address-option{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--xw-border);cursor:pointer}
+.address-option:last-child{border-bottom:0}
+.addr-main{flex:1;min-width:0}
+.addr-main b{display:block;font-size:var(--xw-font-body);font-weight:500;line-height:24px}
+.addr-main span{display:block;margin-top:2px;color:var(--xw-text-2);font-size:var(--xw-font-aux);line-height:20px}
+.addr-default{display:none}
+.addr-edit{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--xw-text-3);font-size:18px;cursor:pointer}
+.addr-edit:active{background:var(--xw-cream)}
+.address-off-title{padding:14px 0 2px;color:var(--xw-text-2);font-size:var(--xw-font-note)}
+.address-option.off{cursor:not-allowed}
+.address-option.off b,.address-option.off .addr-main span{color:var(--xw-text-3)}
+.address-off-reason{display:block;margin-top:2px;color:var(--xw-warning);font-size:var(--xw-font-note)}
+.address-sheet-empty{padding:40px 0;color:var(--xw-text-2);font-size:var(--xw-font-aux);text-align:center}
+/* 优惠券弹层（小程序不显示优惠，入口保持隐藏） */
+.coupon-none,.coupon-option{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--xw-border);background:none;text-align:left}
+/* 支付弹层 */
+.merchant{padding:12px 0 20px;text-align:center}
+.merchant span{display:block;color:var(--xw-text-2);font-size:var(--xw-font-aux)}
+.merchant b{margin-top:8px;font-size:32px}
+.pay-way{padding-right:0;padding-left:0;border-top:1px solid var(--xw-border)}
+</style><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg"></head>
+  <body data-h5-source-id="16">
+    
+    <header class="h5-site-header" data-h5-shell></header>
+
+    <section class="h5-overlay" id="h5Account" data-h5-account-shell></section>
+    <main class="miniapp">
+      <header class="nav van-nav-bar xw-nav-bar xw-nav-bar--sticky"><div class="van-nav-bar__content"><button class="back xw-back" id="back" type="button" aria-label="返回上一页"><i class="van-icon van-icon-arrow-left" aria-hidden="true"></i></button><span class="title van-nav-bar__title">确认订单</span></div></header>
+      <div class="content">
+        <section class="block xw-card delivery-block">
+          <strong id="checkoutDeliveryLabel" hidden>外卖</strong>
+          <div class="xw-segment checkout-delivery-tabs" role="tablist" aria-label="配送方式"><button type="button" role="tab" data-checkout-delivery="takeaway">外卖</button><button type="button" role="tab" data-checkout-delivery="pickup">自提</button><button type="button" role="tab" data-checkout-delivery="express">快递</button></div>
+          <p class="delivery-note" id="deliveryDescription"></p><p class="delivery-limits" id="deliveryLimits" hidden></p><button class="checkout-location-action" id="checkoutLocateAddress" type="button" hidden>在地图上选择收货位置（外卖需要）</button>
+          <div id="pickupFields" hidden><p id="pickupStore"></p><input id="pickupName" type="hidden" value=""><label class="pickup-phone">预留电话<input id="pickupPhone" inputmode="tel" maxlength="11" placeholder="门店备好货后联系你" value="13800132068"></label></div>
+          <div class="schedule-row" id="scheduleRow" hidden><span>送达时间</span><b>立即送出</b></div>
+        </section>
+        <section class="block xw-card address-card" id="deliveryAddressBlock">
+          <button class="address" id="addressButton" type="button">
+            <i class="van-icon van-icon-location-o address-icon" aria-hidden="true"></i>
+            <div class="address-main">
+              <div id="addressFilled"><div class="address-top"><b id="receiver">林晓</b><span class="phone" id="phone">138****2068</span></div><div class="address-line" id="addressLine">湖南省长沙市芙蓉区 五一大道 66 号</div></div>
+              <div id="addressEmpty" hidden><div class="empty-address">添加收货地址</div></div>
+            </div>
+            <i class="van-icon van-icon-arrow address-arrow" aria-hidden="true"></i>
+          </button>
+        </section>
+        <section class="block xw-card">
+          <div class="xw-card-title product-section-title"><span>商品信息</span><span class="custom-section-tag" id="checkoutCustomTag" hidden>定制</span></div>
+          <div class="items" id="items"></div>
+        </section>
+        <section class="block xw-card custom-order-notice" id="customOrderNotice" hidden>
+          <div class="xw-card-title">定制说明</div>
+          <p>付款后进入制作流程，预计7-10天完成后安排发货。定制商品开始制作后不支持无理由取消或退换。</p>
+        </section>
+        <section class="block xw-card message">
+          <label class="xw-card-title" for="buyerNote">备注</label><textarea id="buyerNote" maxlength="100" placeholder="口味、送达等要求，选填"></textarea>
+          <div class="counter"><span id="noteCount">0</span>/100</div>
+        </section>
+        <section class="block van-cell-group van-cell-group--inset xw-cells--compact amounts price-details">
+          <button class="van-cell van-cell--clickable coupon-entry" id="couponEntry" type="button" hidden><span class="van-cell__title">优惠券</span><span class="van-cell__value coupon-entry-value" id="couponEntryValue">暂无可用</span></button>
+          <div class="amount-list">
+            <div class="van-cell amount-row"><span class="van-cell__title">商品总价<small id="goodsCount">共1件</small></span><span class="van-cell__value"><b id="goodsTotal">¥29</b></span></div>
+            <div class="van-cell amount-row shipping" id="shippingFeeRow"><span class="van-cell__title">运费</span><span class="van-cell__value"><b id="shippingFee">¥0</b></span></div>
+            <div class="van-cell amount-row discount" id="couponDiscountRow" hidden><span class="van-cell__title">优惠券抵扣</span><span class="van-cell__value"><b id="couponDiscountValue">-¥0</b></span></div>
+            <div class="van-cell amount-row custom-fee-row" id="customFeeRow" hidden><span class="van-cell__title">定制附加费</span><span class="van-cell__value"><b id="customFeeValue">¥29</b></span></div>
+            <div class="van-cell amount-row total"><span class="van-cell__title">应付金额</span><span class="van-cell__value"><b class="xw-price" id="orderTotal">¥37</b></span></div>
+          </div>
+        </section>
+        <!-- 支付方式只有微信支付，确认订单页不单独显示 -->
+      </div>
+      <footer class="van-submit-bar xw-submit-bar"><div class="van-submit-bar__bar"><div class="van-submit-bar__text"><span>合计：</span><span class="van-submit-bar__price xw-price" id="bottomTotal">¥29</span></div><button class="van-button van-button--primary van-button--round van-submit-bar__button" id="submitOrder" type="button">提交订单</button></div></footer>
+      <div class="xw-overlay" id="shade"></div>
+      <section class="van-popup van-popup--round van-popup--bottom xw-popup address-sheet" id="addressSheet" role="dialog" aria-modal="true" aria-labelledby="addressSheetTitle">
+        <div class="xw-popup__header"><span id="addressSheetTitle">选择收货地址</span><button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" id="addressClose" type="button" aria-label="关闭"><i class="van-icon van-icon-cross"></i></button></div>
+        <div class="xw-popup__body"><div class="address-options" id="addressOptions"></div></div>
+        <div class="xw-popup__footer"><button class="van-button van-button--primary van-button--round van-button--block" id="addAddressFromSheet" type="button">新增收货地址</button></div>
+      </section>
+      <section class="van-popup van-popup--round van-popup--bottom xw-popup coupon-sheet" id="couponSheet" role="dialog" aria-modal="true" aria-labelledby="couponSheetTitle">
+        <div class="xw-popup__header"><span id="couponSheetTitle">选择优惠券</span><button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" id="couponClose" type="button" aria-label="关闭"><i class="van-icon van-icon-cross"></i></button></div>
+        <div class="xw-popup__body"><button class="coupon-none" id="couponNone" type="button">不使用优惠券</button><div class="coupon-options" id="couponOptions"></div></div>
+      </section>
+      <section class="van-popup van-popup--round van-popup--bottom xw-popup pay-sheet" id="paySheet" role="dialog" aria-modal="true" aria-labelledby="paySheetTitle">
+        <div class="xw-popup__header"><span id="paySheetTitle">微信支付</span><button class="xw-popup__close van-popup__close-icon van-popup__close-icon--top-right" id="payClose" type="button" aria-label="关闭"><i class="van-icon van-icon-cross"></i></button></div>
+        <div class="xw-popup__body"><div class="merchant"><span>湘旺槟榔</span><b class="xw-price xw-price--text" id="payAmount">¥29.00</b></div><div class="van-cell pay-way"><span class="van-cell__title">支付方式</span><span class="van-cell__value wx-pay" id="payWayName">微信支付</span></div></div>
+        <div class="xw-popup__footer"><button class="van-button van-button--primary van-button--round van-button--block" id="confirmPay" type="button">确认支付</button></div>
+      </section>
+      <div class="van-toast van-toast--middle van-toast--text xw-toast" id="toast" role="status"></div>
+    </main>
+    <script>
+      let checkoutPickup = Delivery.selected() === 'pickup';
+      // 配送判断用的件数合计、商品金额（按阶梯价计算）
+      function checkoutDeliveryInput() { return [address, SkuPricing.total(checkoutItems), checkoutItems.reduce((sum, item) => sum + Number(item.qty), 0)]; }
+      function checkoutDeliveryOptions() { return Delivery.options(...checkoutDeliveryInput()); }
+      function checkoutDeliveryMode() { return Delivery.mode(...checkoutDeliveryInput()); }
+      function checkoutShippingQuote() { return Delivery.quote(); }
+      // 自提导航：小程序调用 wx.openLocation（门店经纬度和地址）打开微信地图，原型以提示代替
+      document.addEventListener('click',event=>{if(!event.target.closest('[data-pickup-nav]'))return;toast.textContent='打开微信地图导航：'+Delivery.read().storeAddress;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800)});
+      document.addEventListener('click',event=>{const tab=event.target.closest('[data-checkout-delivery]');if(!tab)return;const option=checkoutDeliveryOptions()[tab.dataset.checkoutDelivery];if(!option.ok&&(option.off||!(tab.dataset.checkoutDelivery==='takeaway'&&Delivery.hasLocation(Delivery.read().storeLocation))&&tab.dataset.checkoutDelivery!=='express')){toast.textContent=option.reason;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);return}Delivery.select(tab.dataset.checkoutDelivery);renderCheckoutPricing()});
+      function renderCheckoutDelivery() {
+        // 外卖随时可选：当前地址不在配送范围内时清空地址，让用户重新选（像外卖平台一样），不再自动改用其他方式
+        const config=Delivery.read(), storeReady=Delivery.hasLocation(config.storeLocation);
+        if(Delivery.selected()==='takeaway'&&address&&storeReady&&Delivery.takeawayReason(address)){address=null;addressFilled.hidden=true;addressEmpty.hidden=false;}
+        addressEmpty.querySelector('.empty-address').innerHTML=addresses.length?'请选择收货地址':'添加收货地址<small>用于接收本次购买的商品</small>';
+        const choice=Delivery.selected(), list=checkoutDeliveryOptions(), method=checkoutDeliveryMode();
+        checkoutPickup=method==='pickup';
+        checkoutDeliveryLabel.textContent=Delivery.labels[method];
+        // 不可选的方式置灰（仍可点，点了提示原因）；用户选的方式不可用时自动改用可用的方式，不覆盖用户偏好
+        document.querySelectorAll('[data-checkout-delivery]').forEach(tab=>{const key=tab.dataset.checkoutDelivery,active=key===method;tab.setAttribute('aria-selected',String(active));tab.hidden=!!list[key].off;const off=!list[key].ok&&!(key==='takeaway'&&storeReady)&&key!=='express';tab.setAttribute('aria-disabled',String(off));tab.title=off?list[key].reason:'';tab.tabIndex=active?0:-1});
+        // 自提是自动改用的（非用户所选）时仍显示收货地址，方便换成可外卖的地址
+        deliveryAddressBlock.hidden=checkoutPickup&&choice==='pickup';
+        pickupFields.hidden=!checkoutPickup;
+        pickupStore.innerHTML='<span>'+config.storeAddress+'</span><button class="pickup-nav van-button van-button--primary van-button--plain van-button--mini van-button--round" type="button" data-pickup-nav><i class="van-icon van-icon-guide-o" aria-hidden="true"></i>导航</button>';
+        checkoutLocateAddress.hidden=!address||Delivery.hasLocation(address.location);
+        const km=list.takeaway.km;
+        deliveryDescription.textContent=!list[method].ok?list[method].reason:method==='pickup'?'到店自提，不受距离限制':method==='takeaway'?(km===null?'':'距门店 '+km.toFixed(2)+'km，外卖送达'):'快递配送';
+        deliveryDescription.hidden=!deliveryDescription.textContent;
+        // 快递未满起送：可以选，页面提示还差多少，提交时拦截
+        deliveryDescription.classList.toggle('warn',!list[method].ok);
+        const limits=['takeaway','pickup','express'].filter(key=>key!==method&&!list[key].ok&&!list[key].off&&!(key==='takeaway'&&storeReady)&&key!=='express').map(key=>Delivery.labels[key]+'不可选：'+list[key].reason);
+        if(choice!==method&&!list[choice].ok&&!list[choice].off)limits.unshift(Delivery.labels[choice]+'暂不可选，已改用'+Delivery.labels[method]);
+        deliveryLimits.hidden=!limits.length;
+        deliveryLimits.innerHTML=limits.map(text=>'<span>'+text+'</span>').join('');
+        shippingFeeRow.hidden=checkoutPickup;
+      }
+      const ROUTE = {
+          home: "home.html",
+          address: "shipping-address.html",
+          addressForm: "address-form.html",
+          detail: "order-detail.html",
+        },
+        DEFAULT_ITEMS = SkuPricing.priceCart([
+          {
+            id: "xw-classic",
+            name: "湘旺槟榔 · 经典款",
+            spec: "标准装",
+            price: 10,
+            qty: 1,
+            image: "areca-classic.svg",
+          },
+        ]),
+        MULTI_ITEMS = SkuPricing.priceCart([
+          {
+            id: "xw-hecheng-classic",
+            name: "和成天下槟榔 · 经典装",
+            spec: "标准装",
+            price: 30,
+            qty: 2,
+            image: "areca-hecheng.svg",
+          },
+          {
+            id: "xw-gouqi-classic",
+            name: "枸杞槟榔 · 经典装",
+            spec: "标准装",
+            price: 20,
+            qty: 1,
+            image: "areca-gouqi.svg",
+          },
+        ]);
+      let checkoutItems = DEFAULT_ITEMS,
+        addresses = [],
+        address = null,
+        total = 10;
+      function readJson(k, f) {
+        try {
+          return JSON.parse(localStorage.getItem(k) || "null") || f;
+        } catch (e) {
+          return f;
+        }
+      }
+      function money(n) {
+        return "¥" + Number(n || 0).toFixed(Number(n) % 1 ? 2 : 0);
+      }
+      function load() {
+        checkoutItems = readJson("ai-lab-checkout-items", DEFAULT_ITEMS);
+        if (!Array.isArray(checkoutItems) || !checkoutItems.length)
+          checkoutItems = DEFAULT_ITEMS;
+        addresses = DomesticAddress.read();
+        // 自动回填地址：优先上次选的地址，其次默认地址；当前是外卖时超出配送范围的不回填（留空让用户选），不再自动取第一条
+        const sid = localStorage.getItem("ai-lab-selected-address");
+        const usable = (a) => a && !(Delivery.selected() === "takeaway" && Delivery.takeawayReason(a));
+        const picked = addresses.find((a) => String(a.id) === sid), fallback = addresses.find((a) => a.isDefault);
+        address = usable(picked) ? picked : usable(fallback) ? fallback : null;
+        render();
+      }
+      function render() {
+        checkoutItems = SkuPricing.priceCart(checkoutItems);
+        items.innerHTML = checkoutItems
+          .map(
+            (i) =>
+              '<article class="item"><div class="thumb ' +
+              (i.art === "badge" ? "badge-thumb" : "") +
+              '"></div><div class="item-copy"><div class="item-name">' +
+              i.name +
+              '</div><div class="spec">' +
+              i.spec +
+              " ×" +
+              i.qty +
+              '</div><div class="item-row"><strong>' +
+              money(i.price) +
+              "</strong></div></div></article>",
+          )
+          .join("");
+        total = SkuPricing.total(checkoutItems);
+        const itemCount = checkoutItems.reduce((s, i) => s + Number(i.qty), 0);
+        goodsCount.textContent = "共" + itemCount + "件";
+        goodsTotal.textContent =
+          orderTotal.textContent =
+          bottomTotal.textContent =
+            money(total);
+        payAmount.textContent = "¥" + total.toFixed(2);
+        addressFilled.hidden = !address;
+        addressEmpty.hidden = !!address;
+        if (address) {
+          receiver.textContent = address.name;
+          phone.textContent = address.phone;
+          addressLine.textContent = address.region + " " + address.detail;
+        }
+      }
+      function closePay() {
+        shade.classList.remove("open");
+        paySheet.classList.remove("open");
+        addressSheet.classList.remove("open");
+      }
+      // 选择收货地址：外卖时看地址是否在后台画的配送区域内，超出范围的归入「超出配送范围（n）」且不能选；
+      // 经纬度来自新增地址时的微信选点（wx.chooseLocation），无需接收费接口。快递、自提不限距离。
+      function renderAddressOptions() {
+        if (!addresses.length) {
+          addressOptions.innerHTML = '<div class="address-sheet-empty">暂无收货地址</div>';
+          return;
+        }
+        const takeaway = Delivery.selected() === "takeaway";
+        const reason = (a) => {
+          if (!takeaway) return "";
+          return Delivery.takeawayReason(a) ? "不在门店外卖配送区域内" : "";
+        };
+        // 每行：左边选中 / 未选图标，中间收货人和地址，右边编辑图标（灰色）；超出范围的不能选但可以编辑
+        const card = (a, off) => {
+          const on = !off && address && String(a.id) === String(address.id);
+          return '<div class="address-option' + (on ? " on" : "") + (off ? " off" : "") + '" data-address="' + a.id + '"' + (off ? ' aria-disabled="true"' : "") + '>' +
+            '<span class="van-radio__icon van-radio__icon--round' + (on ? " van-radio__icon--checked" : "") + (off ? " van-radio__icon--disabled" : "") + '" aria-hidden="true"><i class="van-badge__wrapper van-icon van-icon-success"></i></span><div class="addr-main"><b>' + a.name + "　" + a.phone + (a.isDefault ? '<em class="addr-default">默认</em>' : "") + "</b><span>" + a.region + " " + a.detail + "</span>" +
+            (off ? '<small class="address-off-reason">' + off + "</small>" : "") + '</div><button class="addr-edit" type="button" data-edit-address="' + a.id + '" aria-label="编辑地址"><i class="van-icon van-icon-edit"></i></button></div>';
+        };
+        const usable = addresses.filter((a) => !reason(a)), blocked = addresses.filter((a) => reason(a));
+        addressOptions.innerHTML = usable.map((a) => card(a, "")).join("") +
+          (blocked.length ? '<div class="address-off-title">超出配送范围（' + blocked.length + "）</div>" + blocked.map((a) => card(a, reason(a))).join("") : "");
+        addressOptions.onclick = (e) => {
+          const editBtn = e.target.closest("[data-edit-address]");
+          if (editBtn) {
+            // 编辑地址：保存后回到确认订单
+            localStorage.setItem("ai-lab-edit-address", editBtn.dataset.editAddress);
+            localStorage.setItem("ai-lab-address-return", "confirm");
+            location.href = ROUTE.addressForm;
+            return;
+          }
+          const row = e.target.closest("[data-address]");
+          if (!row || row.getAttribute("aria-disabled") === "true") return;
+          address = addresses.find((a) => String(a.id) === row.dataset.address);
+          localStorage.setItem("ai-lab-selected-address", address.id);
+          render();
+          closePay();
+        };
+      }
+      function openAddressSheet() {
+        closePay();
+        renderAddressOptions();
+        shade.classList.add("open");
+        addressSheet.classList.add("open");
+      }
+      function saveOrder(status) {
+        localStorage.setItem(
+          "ai-lab-current-order",
+          JSON.stringify({
+            id: (() => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + (Math.floor(Math.random() * 900000) + 100000); })(), // 订单号：年月日 + 6 位随机数
+            status,
+            items: checkoutItems,
+            address,
+            total,
+            buyerNote: buyerNote.value.trim(),
+            createdAt: "2026-08-20 14:36",
+            paidAt: status === "paid" ? "2026-08-20 14:37" : "",
+          }),
+        );
+      }
+      back.onclick = () => (location.href = ROUTE.home);
+      addressButton.onclick = () => {
+        if (address || addresses.length) return openAddressSheet();
+        localStorage.setItem("ai-lab-address-return", "confirm");
+        localStorage.removeItem("ai-lab-edit-address");
+        location.href = ROUTE.addressForm;
+      };
+      buyerNote.oninput = () =>
+        (noteCount.textContent = buyerNote.value.length);
+      submitOrder.onclick = () => {
+        if (!address && !checkoutPickup) {
+          toast.textContent = "请先添加收货地址";
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1400);
+          return;
+        }
+        shade.classList.add("open");
+        paySheet.classList.add("open");
+      };
+      payClose.onclick = addressClose.onclick = shade.onclick = closePay;
+      addAddressFromSheet.onclick = () => {
+        localStorage.setItem("ai-lab-address-return", "confirm");
+        localStorage.removeItem("ai-lab-edit-address");
+        location.href = ROUTE.addressForm;
+      };
+      confirmPay.onclick = () => {
+        saveOrder("paid");
+        location.href = ROUTE.detail;
+      };
+      load();
+    </script>
+    <script>
+      function checkoutAvailabilityText(i) {
+        return i.availability === "low"
+          ? "库存紧张"
+          : i.availability === "insufficient"
+            ? "库存不足或超过限购"
+            : i.availability === "sold"
+              ? "商品已售罄"
+              : i.availability === "off"
+                ? "商品已下架"
+                : "";
+      }
+      function invalidCheckoutItems() {
+        return checkoutItems.filter((i) =>
+          ["insufficient", "sold", "off"].includes(i.availability),
+        );
+      }
+      render = function () {
+        items.innerHTML = checkoutItems
+          .map((i) => {
+            const status = checkoutAvailabilityText(i),
+              invalid = ["insufficient", "sold", "off"].includes(
+                i.availability,
+              );
+            return (
+              '<article class="item ' +
+              (invalid ? "invalid" : "") +
+              '"><div class="thumb ' +
+              (i.art === "badge" ? "badge-thumb" : "") +
+              '"></div><div class="item-copy"><div class="item-name">' +
+              i.name +
+              "</div>" +
+              (status
+                ? '<span class="checkout-stock">' + status + "</span>"
+                : "") +
+              '<div class="item-row"><strong>' +
+              money(i.price) +
+              '</strong><span class="item-qty">×' +
+              i.qty +
+              "</span></div></div></article>"
+            );
+          })
+          .join("");
+        document.querySelector(".checkout-warning")?.remove();
+        const invalid = invalidCheckoutItems();
+        if (invalid.length) {
+          const warning = document.createElement("div");
+          warning.className = "checkout-warning";
+          warning.textContent =
+            invalid.length === checkoutItems.length
+              ? "商品状态已变化，暂时无法结算"
+              : "部分商品状态已变化，请返回购物车处理后再结算";
+          document
+            .querySelector(".content")
+            ?.insertBefore(
+              warning,
+              document.querySelector(".content .block:nth-of-type(3)"),
+            );
+        }
+        total = SkuPricing.total(checkoutItems);
+        const itemCount = checkoutItems.reduce((s, i) => s + Number(i.qty), 0);
+        goodsCount.textContent = "共" + itemCount + "件";
+        goodsTotal.textContent =
+          orderTotal.textContent =
+          bottomTotal.textContent =
+            money(total);
+        payAmount.textContent = "¥" + total.toFixed(2);
+        addressFilled.hidden = !address;
+        addressEmpty.hidden = !!address;
+        if (address) {
+          receiver.textContent = address.name;
+          phone.textContent = address.phone;
+          addressLine.textContent = address.region + " " + address.detail;
+        }
+        submitOrder.disabled = invalid.length > 0;
+        submitOrder.textContent = invalid.length
+          ? "商品状态有变化"
+          : "提交订单";
+      };
+      submitOrder.onclick = () => {
+        const invalid = invalidCheckoutItems();
+        if (invalid.length) {
+          const first = invalid[0];
+          toast.textContent = checkoutAvailabilityText(first);
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1400);
+          return;
+        }
+        if (!address && !checkoutPickup) {
+          toast.textContent = "请先添加收货地址";
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1400);
+          return;
+        }
+        shade.classList.add("open");
+        paySheet.classList.add("open");
+      };
+      function checkoutState(type) {
+        closePay();
+        load();
+        if (type === "low")
+          checkoutItems = [
+            {
+              id: "xw-classic",
+              name: "湘旺槟榔 · 经典款",
+              price: 10,
+              image: "areca-classic.svg",
+              qty: 1,
+              art: "mask",
+              availability: "low",
+            },
+          ];
+        if (type === "insufficient")
+          checkoutItems = [
+            {
+              id: "xw-classic",
+              name: "湘旺槟榔 · 经典款",
+              price: 10,
+              image: "areca-classic.svg",
+              qty: 2,
+              art: "mask",
+              availability: "insufficient",
+              availableQty: 1,
+            },
+          ];
+        if (type === "sold")
+          checkoutItems = [
+            {
+              id: "xw-classic",
+              name: "湘旺槟榔 · 经典款",
+              price: 10,
+              image: "areca-classic.svg",
+              qty: 1,
+              art: "mask",
+              availability: "sold",
+            },
+          ];
+        if (type === "off")
+          checkoutItems = [
+            {
+              id: "xw-gift",
+              name: "湘旺槟榔 · 礼盒装",
+              price: 50,
+              image: "areca-gift.svg",
+              qty: 1,
+              art: "bag",
+              availability: "off",
+            },
+          ];
+        if (type === "partial")
+          checkoutItems = [
+            {
+              id: "xw-classic",
+              name: "湘旺槟榔 · 经典款",
+              price: 10,
+              image: "areca-classic.svg",
+              qty: 1,
+              art: "mask",
+              availability: "normal",
+            },
+            {
+              id: "xw-gift",
+              name: "湘旺槟榔 · 礼盒装",
+              price: 50,
+              image: "areca-gift.svg",
+              qty: 1,
+              art: "bag",
+              availability: "off",
+            },
+          ];
+        render();
+      }
+      render();
+    </script>
+    
+    
+    <script>
+      const checkoutUnifiedBase = render;
+      render = function () {
+        items.innerHTML = checkoutItems
+          .map(
+            (i) =>
+              '<article class="item"><div class="thumb ' +
+              (i.art === "badge" ? "badge-thumb" : "") +
+              '"' +
+              (/^areca-[a-z]+\.svg$/.test(i.image || "")
+                ? ' style="background:#F2F2F2 url(../../assets/brand/' + i.image + ') center/contain no-repeat!important"'
+                : "") +
+              '></div><div class="item-copy"><div class="item-name">' +
+              i.name +
+              '</div><div class="item-row"><strong>' +
+              money(i.price) +
+              '</strong><span class="item-qty">×' +
+              i.qty +
+              "</span></div></div></article>",
+          )
+          .join("");
+        document
+          .querySelectorAll(".checkout-warning")
+          .forEach((x) => x.remove());
+        const invalid = invalidCheckoutItems();
+        if (invalid.length) {
+          const warning = document.createElement("div");
+          warning.className = "checkout-warning";
+          warning.textContent = "商品状态已变化，请返回购物车处理后再结算";
+          document
+            .querySelector(".content")
+            ?.insertBefore(
+              warning,
+              document.querySelector(".content .block:nth-of-type(3)"),
+            );
+        }
+        total = SkuPricing.total(checkoutItems);
+        const itemCount = checkoutItems.reduce((s, i) => s + Number(i.qty), 0);
+        goodsCount.textContent = "共" + itemCount + "件";
+        goodsTotal.textContent =
+          orderTotal.textContent =
+          bottomTotal.textContent =
+            money(total);
+        payAmount.textContent = "¥" + total.toFixed(2);
+        addressFilled.hidden = !address;
+        addressEmpty.hidden = !!address;
+        if (address) {
+          receiver.textContent = address.name;
+          phone.textContent = address.phone;
+          addressLine.textContent = address.region + " " + address.detail;
+        }
+        submitOrder.disabled = invalid.length > 0;
+        submitOrder.textContent = "提交订单";
+      };
+      render();
+      function syncCheckoutItemLinks() {
+        [...items.children].forEach((item) => {
+          item.setAttribute("role", "link");
+          item.tabIndex = 0;
+        });
+      }
+      function openCheckoutProduct(item) {
+        const index = [...items.children].indexOf(item),
+          product = checkoutItems[index];
+        if (!product) return;
+        location.href =
+          "product-detail.html?id=" +
+          encodeURIComponent(product.id) +
+          "&availability=" +
+          encodeURIComponent(product.availability || "normal");
+      }
+      const checkoutProductRouteRender = render;
+      render = function () {
+        checkoutProductRouteRender();
+        syncCheckoutItemLinks();
+      };
+      syncCheckoutItemLinks();
+      items.onclick = (event) => {
+        const item = event.target.closest(".item");
+        if (item && items.contains(item)) openCheckoutProduct(item);
+      };
+      items.onkeydown = (event) => {
+        const item = event.target.closest(".item");
+        if (
+          item &&
+          items.contains(item) &&
+          (event.key === "Enter" || event.key === " ")
+        ) {
+          event.preventDefault();
+          openCheckoutProduct(item);
+        }
+      };
+    </script>
+    <script>
+      const CHECKOUT_COUPONS = [];
+      let checkoutCouponChoice = "auto",
+        selectedCheckoutCoupon = null,
+        checkoutCouponDiscount = 0;
+      function checkoutGoodsAmount() {
+        return SkuPricing.total(checkoutItems);
+      }
+      function checkoutCouponSaving(coupon, goods) {
+        if (!coupon || goods < coupon.threshold) return 0;
+        if (coupon.type === "rate")
+          return Math.round(goods * (1 - coupon.rate) * 100) / 100;
+        return Math.min(goods, coupon.amount);
+      }
+      function eligibleCheckoutCoupons(goods) {
+        return CHECKOUT_COUPONS.filter(
+          (coupon) => checkoutCouponSaving(coupon, goods) > 0,
+        );
+      }
+      function resolveCheckoutCoupon(goods) {
+        const eligible = eligibleCheckoutCoupons(goods);
+        if (checkoutCouponChoice === "none") return null;
+        if (checkoutCouponChoice !== "auto")
+          return (
+            eligible.find((coupon) => coupon.id === checkoutCouponChoice) ||
+            null
+          );
+        return (
+          eligible.sort(
+            (a, b) =>
+              checkoutCouponSaving(b, goods) - checkoutCouponSaving(a, goods),
+          )[0] || null
+        );
+      }
+      function renderCheckoutPricing() {
+        const goods = checkoutGoodsAmount(),
+          eligible = eligibleCheckoutCoupons(goods);
+        selectedCheckoutCoupon = resolveCheckoutCoupon(goods);
+        checkoutCouponDiscount = checkoutCouponSaving(
+          selectedCheckoutCoupon,
+          goods,
+        );
+        total = Math.max(
+          0,
+          goods + checkoutShippingQuote().fee - checkoutCouponDiscount,
+        );
+        goodsTotal.textContent = money(goods);
+        shippingFee.textContent = "¥0";
+        renderCheckoutDelivery();
+        couponDiscountRow.hidden = !selectedCheckoutCoupon;
+        couponDiscountValue.textContent = "-" + money(checkoutCouponDiscount);
+        orderTotal.textContent = bottomTotal.textContent = money(total);
+        payAmount.textContent = "¥" + total.toFixed(2);
+        couponEntryValue.classList.toggle("on", !!selectedCheckoutCoupon);
+        couponEntryValue.innerHTML =
+          (selectedCheckoutCoupon
+            ? "已减" + money(checkoutCouponDiscount)
+            : eligible.length
+              ? eligible.length + "张可用"
+              : "暂无可用") + ' <i class="coupon-entry-arrow">›</i>';
+      }
+      function renderCouponOptions() {
+        const goods = checkoutGoodsAmount();
+        couponNone.classList.toggle("on", checkoutCouponChoice === "none");
+        couponOptions.innerHTML = CHECKOUT_COUPONS.map((coupon) => {
+          const saving = checkoutCouponSaving(coupon, goods),
+            eligible = saving > 0,
+            selected =
+              selectedCheckoutCoupon && selectedCheckoutCoupon.id === coupon.id,
+            reason = eligible
+              ? "可抵扣 " + money(saving)
+              : "还差 " +
+                money(Math.max(0, coupon.threshold - goods)) +
+                " 可用",
+            value =
+              coupon.type === "rate"
+                ? Math.round(coupon.rate * 10) + "<small>折</small>"
+                : coupon.amount + "<small>元</small>";
+          return (
+            '<button class="coupon-option ' +
+            (eligible ? "" : "disabled ") +
+            (selected ? "on" : "") +
+            '" type="button" data-coupon="' +
+            coupon.id +
+            '" ' +
+            (eligible ? "" : "disabled") +
+            '><span class="coupon-option-value">' +
+            value +
+            '</span><span class="coupon-option-copy"><b>' +
+            coupon.name +
+            "</b><span>满" +
+            coupon.threshold +
+            "元可用 · " +
+            coupon.scope +
+            "</span><em>" +
+            reason +
+            "</em></span><span></span></button>"
+          );
+        }).join("");
+        couponOptions.querySelectorAll("[data-coupon]:not(:disabled)").forEach(
+          (button) =>
+            (button.onclick = () => {
+              checkoutCouponChoice = button.dataset.coupon;
+              closePay();
+              render();
+            }),
+        );
+      }
+      const checkoutCouponBaseRender = render;
+      render = function () {
+        checkoutCouponBaseRender();
+        renderCheckoutPricing();
+      };
+      const checkoutCouponBaseClose = closePay;
+      closePay = function () {
+        checkoutCouponBaseClose();
+        couponSheet.classList.remove("open");
+      };
+      function openCouponSheet() {
+        closePay();
+        renderCouponOptions();
+        shade.classList.add("open");
+        couponSheet.classList.add("open");
+      }
+      couponEntry.onclick = openCouponSheet;
+      couponClose.onclick = closePay;
+      couponNone.onclick = () => {
+        checkoutCouponChoice = "none";
+        closePay();
+        render();
+      };
+      shade.onclick = () => closePay();
+      const checkoutCouponBaseSaveOrder = saveOrder;
+      saveOrder = function (status) {
+        const goods = checkoutGoodsAmount();
+        localStorage.setItem(
+          "ai-lab-current-order",
+          JSON.stringify({
+            id: (() => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + (Math.floor(Math.random() * 900000) + 100000); })(), // 订单号：年月日 + 6 位随机数
+            status,
+            items: checkoutItems,
+            address,
+            total,
+            buyerNote: buyerNote.value.trim(),
+            goodsTotal: goods,
+            shippingFee: checkoutShippingQuote().fee,
+            deliveryMode: checkoutDeliveryMode(),
+            shippingFree: checkoutShippingQuote().free,
+            pickup: checkoutPickup ? {name:'', phone:pickupPhone.value.trim(), storeName:Delivery.read().storeName, storeAddress:Delivery.read().storeAddress} : null,
+            coupon: selectedCheckoutCoupon
+              ? {
+                  id: selectedCheckoutCoupon.id,
+                  name: selectedCheckoutCoupon.name,
+                  type: selectedCheckoutCoupon.type,
+                }
+              : null,
+            couponDiscount: checkoutCouponDiscount,
+            createdAt: "2026-08-20 14:36",
+            paidAt: status === "paid" ? "2026-08-20 14:37" : "",
+          }),
+        );
+      };
+      render();
+    </script>
+    <script>
+      let checkoutPaymentMethod = "wechat";
+      function syncCheckoutPayment() {
+        checkoutPaymentMethod = "wechat";
+        document
+          .querySelectorAll("[data-payment]")
+          .forEach((button) =>
+            button.classList.toggle("on", button.dataset.payment === "wechat"),
+          );
+        paySheetTitle.textContent = "微信支付";
+        payWayName.textContent = "微信支付";
+      }
+      const checkoutPaymentBaseSaveOrder = saveOrder;
+      saveOrder = function (status) {
+        checkoutPaymentBaseSaveOrder(status);
+        const order = JSON.parse(
+          localStorage.getItem("ai-lab-current-order") || "{}",
+        );
+        order.paymentMethod = "wechat";
+        localStorage.setItem("ai-lab-current-order", JSON.stringify(order));
+      };
+      syncCheckoutPayment();
+    </script>
+    <script>
+      function syncCheckoutProductSpecs() {
+        document.querySelectorAll("#items .item").forEach((element, index) => {
+          const item = checkoutItems[index] || {};
+          let spec = element.querySelector(".spec");
+          if (!spec) {
+            spec = document.createElement("div");
+            spec.className = "spec";
+            element
+              .querySelector(".item-name")
+              ?.insertAdjacentElement("afterend", spec);
+          }
+          spec.textContent = (
+            Array.isArray(item.spec)
+              ? item.spec
+              : String(item.spec || "标准装").split(/[，,、|/]+/)
+          )
+            .map((v) => String(v).trim())
+            .filter(Boolean)
+            .join(" / ");
+        });
+      }
+      const checkoutSpecBaseRender = render;
+      render = function () {
+        checkoutSpecBaseRender();
+        syncCheckoutProductSpecs();
+      };
+      syncCheckoutProductSpecs();
+    </script>
+    <script>
+      (() => {
+        const query = new URLSearchParams(location.search),
+          queryCustom =
+            query.get("mode") === "custom" && query.get("product") === "bag",
+          design = query.get("design") || "D1023",
+          brand = query.get("brand") || "euhory",
+          quantity = Math.max(1, Math.min(99, Number(query.get("qty")) || 1)),
+          CUSTOM_FEE = 29,
+          customItems = [
+            {
+              id: "custom-bag-" + design,
+              name: "专属设计帆布包",
+              spec: "标准款",
+              price: 129,
+              qty: quantity,
+              art: "bag",
+              availability: "normal",
+              custom: true,
+              designId: design,
+              brand,
+            },
+          ],
+          normalDetailRoute = ROUTE.detail;
+        let customMode = queryCustom,
+          stateBoot = true;
+        function restoreCustomItems() {
+          checkoutItems = customItems.map((item) => Object.assign({}, item));
+          checkoutCouponChoice = "none";
+        }
+        function restoreNormalItems() {
+          const stored = readJson("ai-lab-checkout-items", DEFAULT_ITEMS);
+          checkoutItems = (
+            Array.isArray(stored) && stored.length ? stored : DEFAULT_ITEMS
+          ).map((item) => Object.assign({}, item));
+          checkoutCouponChoice = "auto";
+        }
+        function customFee() {
+          return CUSTOM_FEE;
+        }
+        const pricingBase = renderCheckoutPricing;
+        renderCheckoutPricing = function () {
+          pricingBase();
+          customFeeRow.hidden = !customMode;
+          if (customMode) {
+            const fee = customFee();
+            total += fee;
+            customFeeValue.textContent = money(fee);
+            orderTotal.textContent = bottomTotal.textContent = money(total);
+            payAmount.textContent = "¥" + total.toFixed(2);
+          }
+        };
+        const loadBase = load;
+        load = function () {
+          loadBase();
+          if (customMode) restoreCustomItems();
+          render();
+        };
+        const saveBase = saveOrder;
+        saveOrder = function (status) {
+          saveBase(status);
+          const saved = JSON.parse(
+            localStorage.getItem("ai-lab-current-order") || "{}",
+          );
+          if (customMode)
+            Object.assign(saved, {
+              custom: true,
+              customFee: CUSTOM_FEE,
+              customFeeTotal: customFee(),
+              customCycle: "7–10天",
+              designId: design,
+              product: "bag",
+              brand,
+              total,
+              items: checkoutItems,
+              goodsTotal: checkoutGoodsAmount(),
+            });
+          else
+            [
+              "custom",
+              "customFee",
+              "customFeeTotal",
+              "customCycle",
+              "designId",
+              "product",
+              "brand",
+            ].forEach((key) => delete saved[key]);
+          localStorage.setItem("ai-lab-current-order", JSON.stringify(saved));
+        };
+        function syncMode() {
+          document
+            .querySelector("main")
+            ?.classList.toggle("custom-checkout", customMode);
+          customOrderNotice.hidden = !customMode;
+          checkoutCustomTag.hidden = !customMode;
+          customFeeRow.hidden = !customMode;
+          couponEntry.hidden = true;
+          if (customMode) {
+            restoreCustomItems();
+            ROUTE.detail =
+              "order-detail.html?mode=custom&status=paid&qty=" +
+              quantity +
+              "&design=" +
+              encodeURIComponent(design);
+            back.onclick = () =>
+              (location.href =
+                "design-work-detail.html?flow=browse&product=bag&design=" +
+                encodeURIComponent(design) +
+                "&brand=" +
+                encodeURIComponent(brand));
+          } else {
+            restoreNormalItems();
+            ROUTE.detail = normalDetailRoute;
+            back.onclick = () => (location.href = ROUTE.home);
+          }
+          render();
+        }
+        function resetCheckoutState() {
+          stateBoot = false;
+          customMode = false;
+          closePay();
+          load();
+          syncMode();
+
+        }
+        syncMode();
+        if (typeof registerStates === "function")
+          registerStates({
+            页面状态: {默认: () => {
+                if (stateBoot) {
+                  stateBoot = false;
+                  customMode = queryCustom;
+                  syncMode();
+                  return;
+                }
+                resetCheckoutState();
+              },无收货地址: () => {
+                resetCheckoutState();
+                address = null;
+                render();
+              },多个商品: () => {
+                resetCheckoutState();
+                checkoutItems = MULTI_ITEMS.map((item) =>
+                  Object.assign({}, item),
+                );
+                render();
+              },库存不足: () => {
+                resetCheckoutState();
+                checkoutState("insufficient");
+              },商品失效: () => {
+                resetCheckoutState();
+                checkoutState("partial");
+              },支付失败: () => {
+                resetCheckoutState();
+                toast.textContent = "支付失败，请重新支付";
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 1800);
+              }},
+          });
+        setTimeout(() => {
+          stateBoot = false;
+          if (queryCustom) {
+            customMode = true;
+            syncMode();
+          }
+        }, 250);
+      })();
+    </script>
+    
+    
+    
+    <script>
+      (() => {
+        const button = document.querySelector("main .back");
+        if (!button) return;
+        button.setAttribute("type", "button");
+        button.setAttribute("aria-label", "返回上一页");
+        button.addEventListener(
+          "click",
+          (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            let internal = false;
+            try {
+              const referrer = new URL(document.referrer);
+              internal =
+                new URL(".", referrer.href).href ===
+                new URL(".", location.href).href;
+            } catch (error) {}
+            if (internal && history.length > 1) {
+              history.back();
+              return;
+            }
+            let fallback = "home.html";
+            if (
+              86 === 86 &&
+              new URLSearchParams(location.search).get("mode") === "custom"
+            )
+              fallback = "design-work-detail.html";
+            location.href = fallback;
+          },
+          true,
+        );
+      })();
+    </script>
+    
+    
+    <script>
+      (() => {
+        const itemTypeBaseRender = render;
+        render = function () {
+          itemTypeBaseRender();
+          const custom = !checkoutCustomTag.hidden;
+          checkoutCustomTag.hidden = true;
+
+          items.querySelectorAll(".item").forEach((element, index) => {
+            element.querySelector(".item-type-tag")?.remove();
+            const item = checkoutItems[index] || {};
+            const label = custom ? "定制" : "";
+            if (!label) return;
+            const tag = document.createElement("span");
+            tag.className =
+              "item-type-tag " +
+              "is-custom";
+            tag.textContent = label;
+            element.querySelector(".item-name")?.appendChild(tag);
+          });
+        };
+        render();
+      })();
+    </script>
+    
+    <script>
+      checkoutLocateAddress.onclick = () => {
+        if(!address)return;
+        if(!addresses.some(item=>String(item.id)===String(address.id)))addresses.push(address);
+        DomesticAddress.save(addresses);
+        localStorage.setItem('ai-lab-edit-address',address.id);
+        localStorage.setItem('ai-lab-address-return','confirm');
+        location.href=ROUTE.addressForm;
+      };
+      submitOrder.addEventListener('click', event => {
+        // 后台工作台开启「暂停接单」时不能提交
+        if(localStorage.getItem('xw-store-paused')==='1'){event.preventDefault();event.stopImmediatePropagation();toast.textContent='门店暂停接单，请稍后再来';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1600);return;}
+        renderCheckoutPricing();
+        const deliveryIssue=Delivery.issue(...checkoutDeliveryInput());
+        if(deliveryIssue){
+          event.preventDefault();event.stopImmediatePropagation();
+          toast.textContent=deliveryIssue;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1600);return;
+        }
+        if (checkoutPickup && !/^1[3-9]\d{9}$/.test(pickupPhone.value.trim())) {
+          event.preventDefault();event.stopImmediatePropagation();
+          toast.textContent = '请填写正确的预留电话';
+          toast.classList.add('show');setTimeout(() => toast.classList.remove('show'), 1600);
+        }
+      }, true);
+      window.addEventListener('focus', () => render());
+      window.addEventListener('storage', event => { if (['xiangwang-delivery-config','xiangwang-delivery-mode'].includes(event.key)) render(); });
+      if (typeof registerStates === 'function') registerStates({'配送场景':{
+        '当前地址': () => load(),
+        '外卖（范围内）': () => { load(); Delivery.select('takeaway'); const store=Delivery.read().storeLocation; address = {id:'near',name:'林晓',phone:'13800132068',region:'湖南省长沙市芙蓉区',detail:'五一大道 66 号',location:store?{lat:store.lat+0.01,lng:store.lng}:null}; render(); },
+        '超出外卖范围': () => { load(); Delivery.select('takeaway'); const store=Delivery.read().storeLocation; address = {id:'far',name:'林晓',phone:'13800132068',region:'湖南省长沙市岳麓区',detail:'麓山路 66 号',location:store?{lat:store.lat+0.04,lng:store.lng}:null}; render(); },
+        '快递未满起送': () => { load(); Delivery.select('express'); const store=Delivery.read().storeLocation; address = {id:'far',name:'林晓',phone:'13800132068',region:'湖南省长沙市岳麓区',detail:'麓山路 66 号',location:store?{lat:store.lat+0.04,lng:store.lng}:null}; checkoutItems = SkuPricing.priceCart([{id:'xw-classic',name:'湘旺槟榔 · 经典款',spec:'标准装',price:10,qty:2,image:'areca-classic.svg'}]); render(); },
+        '快递已满起送': () => { load(); Delivery.select('express'); const store=Delivery.read().storeLocation; address = {id:'far',name:'林晓',phone:'13800132068',region:'湖南省长沙市岳麓区',detail:'麓山路 66 号',location:store?{lat:store.lat+0.04,lng:store.lng}:null}; checkoutItems = SkuPricing.priceCart([{id:'xw-hecheng-classic',name:'和成天下槟榔 · 经典装',spec:'标准装',price:30,qty:5,image:'areca-hecheng.svg'}]); render(); },
+        '到店自提': () => { load(); Delivery.select('pickup'); render(); }
+      }});
+      render();
+    </script>
+  <script>
+// 外卖送达时间：只显示「立即送出」，不可选择；选外卖时显示
+(() => {
+  const basePricing = renderCheckoutPricing;
+  renderCheckoutPricing = function () { basePricing(); scheduleRow.hidden = checkoutDeliveryMode() !== 'takeaway'; };
+  scheduleRow.hidden = checkoutDeliveryMode() !== 'takeaway';
+})();
+</script>
+  <script>
+// 商品失效：确认订单只在「商品信息」标题下提示一行灰色小字，商品状态的处理在购物车完成
+(() => {
+  const base = render;
+  render = function () {
+    base();
+    document.querySelectorAll('.checkout-warning').forEach(x => x.remove());
+    const bad = invalidCheckoutItems();
+    if (!bad.length) return;
+    const tip = document.createElement('p');
+    tip.className = 'checkout-warning';
+    tip.textContent = bad.length === checkoutItems.length ? '商品状态已变化，请返回购物车处理' : '部分商品状态已变化，请返回购物车处理后再结算';
+    const list = document.getElementById('items');
+    list.parentElement.insertBefore(tip, list);
+  };
+  render();
+})();
+</script>
+
+</body>
+</html>
+
+

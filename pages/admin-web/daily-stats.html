@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="admin">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>每日统计 · 湘旺槟榔管理后台</title>
+  
+  <link rel="stylesheet" href="../../assets/admin-products.css">
+  <style>
+    .content{max-width:1600px}.page-head{margin-bottom:16px}.daily-filters{display:flex;align-items:end;gap:12px;margin-bottom:16px;padding:14px;border:1px solid #EEEEEE;border-radius:6px;background:#fff}.daily-filters label{display:grid;gap:6px;color:#8A8683;font-size:13px}.daily-filters input{width:164px;height:36px;padding:0 9px;border:1px solid #E0E0E0;border-radius:4px;color:#4A4745}.daily-filters .btn{margin-left:2px}.daily-table-wrap{overflow:auto;border:1px solid #EEEEEE;border-radius:6px;background:#fff}.table-toolbar{height:48px;padding:0 12px;display:flex;align-items:center;justify-content:flex-end;border-bottom:1px solid #e4e7ec}.export-button{height:30px;padding:0 12px;border:1px solid #b2c8f7;border-radius:4px;background:#fff;color:#D9302A;cursor:pointer}.daily-table{width:100%;min-width:1880px;border-collapse:collapse;table-layout:fixed}.daily-table th{height:44px;padding:0 12px;background:#F5F5F5;color:#8A8683;text-align:left;font-size:12px;font-weight:500;white-space:nowrap}.daily-table td{height:58px;padding:0 12px;border-top:1px solid #EEEEEE;color:#4A4745;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.daily-table th:first-child,.daily-table td:first-child{position:sticky;left:0;z-index:1;width:120px;background:#F5F5F5}.daily-table td:first-child{background:#fff;font-weight:600}.daily-table th:nth-child(2),.daily-table td:nth-child(2),.daily-table th:nth-child(5),.daily-table td:nth-child(5){text-align:right}.daily-empty{height:140px!important;text-align:center!important;color:#98a2b3!important;font-variant-numeric:normal!important}@media(max-width:760px){.daily-filters{flex-wrap:wrap}.daily-filters input{width:150px}}
+  </style>
+<link rel="stylesheet" href="../../assets/brand.css"><link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg"></head>
+<body>
+<div class="app" id="app">
+  <aside class="side"><div class="brand"><img class="xw-brand-mark" src="../../assets/brand/wang-mark.svg" alt="旺字果印"><span class="brand-name">湘旺槟榔</span></div><button class="side-toggle" id="sideToggle" type="button" aria-label="收起菜单">‹</button><nav class="nav" aria-label="管理后台菜单"></nav></aside>
+  <main class="main">
+    <header class="top"><div class="breadcrumb"><span>数据报表</span><span> / </span><strong>每日统计</strong></div><div class="admin"><span class="avatar">管</span><span>admin</span><span class="role">超级管理员</span></div></header>
+    <section class="content">
+      <div class="page-head"><h1>每日统计</h1></div>
+      <section class="daily-filters" aria-label="每日统计筛选"><label>统计日期<input id="dateFrom" type="date" value="2026-09-18"></label><label>至<input id="dateTo" type="date" value="2026-09-24"></label><button class="btn" id="reset" type="button">重置</button><button class="btn primary" id="query" type="button">查询</button></section>
+      <div class="daily-table-wrap"><div class="table-toolbar"><button class="export-button" id="exportCsv" type="button">导出</button></div><table class="daily-table"><thead><tr><th>日期</th><th>支付金额</th><th>支付订单数</th><th>售后订单数</th><th>售后金额</th><th>完成设计用户数</th><th>生成产品效果数</th><th>生成产品效果用户数</th><th>投稿作品数</th><th>投稿用户数</th><th>投票用户数</th><th>新增注册用户数</th><th>活跃用户数</th><th>独立访客数</th><th>访问次数</th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<script src="../../assets/admin-csv-export.js"></script><script src="../../assets/admin-unified-nav.js"></script>
+<script>
+const records=[
+  {date:'2026-09-24',payment:'28,460',orders:112,afterOrders:7,refund:'1,260',designUsers:486,effects:253,effectUsers:241,submissions:51,submitUsers:47,voters:386,registrations:92,activeUsers:1284,uv:2471,pv:10638},
+  {date:'2026-09-23',payment:'26,184',orders:104,afterOrders:5,refund:'860',designUsers:452,effects:231,effectUsers:222,submissions:45,submitUsers:42,voters:351,registrations:84,activeUsers:1196,uv:2318,pv:9854},
+  {date:'2026-09-22',payment:'24,730',orders:98,afterOrders:4,refund:'620',designUsers:418,effects:207,effectUsers:198,submissions:39,submitUsers:36,voters:322,registrations:76,activeUsers:1108,uv:2164,pv:9126},
+  {date:'2026-09-21',payment:'22,916',orders:91,afterOrders:6,refund:'1,040',designUsers:396,effects:194,effectUsers:186,submissions:43,submitUsers:40,voters:308,registrations:71,activeUsers:1042,uv:2039,pv:8614},
+  {date:'2026-09-20',payment:'31,508',orders:127,afterOrders:8,refund:'1,480',designUsers:534,effects:286,effectUsers:270,submissions:62,submitUsers:58,voters:427,registrations:108,activeUsers:1456,uv:2893,pv:12408},
+  {date:'2026-09-19',payment:'29,762',orders:119,afterOrders:5,refund:'920',designUsers:508,effects:271,effectUsers:259,submissions:57,submitUsers:53,voters:402,registrations:96,activeUsers:1372,uv:2701,pv:11652},
+  {date:'2026-09-18',payment:'27,194',orders:109,afterOrders:3,refund:'510',designUsers:471,effects:246,effectUsers:237,submissions:48,submitUsers:45,voters:368,registrations:88,activeUsers:1258,uv:2462,pv:10437}
+];
+const q=s=>document.querySelector(s);
+function filteredRecords(){const from=q('#dateFrom').value,to=q('#dateTo').value;return records.filter(row=>(!from||row.date>=from)&&(!to||row.date<=to))}
+function render(){const rows=filteredRecords();q('#dailyRows').innerHTML=rows.length?rows.map(row=>`<tr><td>${row.date}</td><td>¥${row.payment}</td><td>${row.orders.toLocaleString()}</td><td>${row.afterOrders.toLocaleString()}</td><td>¥${row.refund}</td><td>${row.designUsers.toLocaleString()}</td><td>${row.effects.toLocaleString()}</td><td>${row.effectUsers.toLocaleString()}</td><td>${row.submissions.toLocaleString()}</td><td>${row.submitUsers.toLocaleString()}</td><td>${row.voters.toLocaleString()}</td><td>${row.registrations.toLocaleString()}</td><td>${row.activeUsers.toLocaleString()}</td><td>${row.uv.toLocaleString()}</td><td>${row.pv.toLocaleString()}</td></tr>`).join(''):'<tr><td class="daily-empty" colspan="15">所选日期内暂无统计记录</td></tr>'}
+q('#exportCsv').onclick=()=>downloadCsv('每日统计.csv',['日期','支付金额','支付订单数','售后订单数','售后金额','完成设计用户数','生成产品效果数','生成产品效果用户数','投稿作品数','投稿用户数','投票用户数','新增注册用户数','活跃用户数','独立访客数','访问次数'],filteredRecords().map(row=>[row.date,row.payment,row.orders,row.afterOrders,row.refund,row.designUsers,row.effects,row.effectUsers,row.submissions,row.submitUsers,row.voters,row.registrations,row.activeUsers,row.uv,row.pv]));
+q('#query').onclick=render;q('#reset').onclick=()=>{q('#dateFrom').value='';q('#dateTo').value='';render()};q('#sideToggle').onclick=()=>{const collapsed=q('#app').classList.toggle('collapsed');q('#sideToggle').textContent=collapsed?'›':'‹'};render();
+</script>
+</body>
+</html>

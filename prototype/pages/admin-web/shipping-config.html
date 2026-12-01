@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>配送配置 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 通用补充（建议并入 xw-antd.css）：带单位输入框、禁用态输入框和主按钮、开关 */
+    .xw-admin .ant-input-group-addon{border-color:var(--xw-border);background:var(--xw-subtle);color:var(--xw-text-2)}
+    .xw-admin .ant-input-group-addon:first-child{border-radius:8px 0 0 8px}.xw-admin .ant-input-group-addon:last-child{border-radius:0 8px 8px 0}
+    .xw-admin .ant-input[disabled]{background:rgba(57,45,44,.04);color:var(--xw-text-3);cursor:not-allowed}
+    .xw-admin .ant-btn-primary[disabled],.xw-admin .ant-btn-primary[disabled]:hover{background:rgba(57,45,44,.06);color:var(--xw-text-3);box-shadow:none}
+    .xw-admin .ant-switch{flex:none}
+    /* 页面 */
+    .unit{width:320px}.unit .ant-input{text-align:right}
+    .type-row{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:16px;padding:14px 0}.type-row+.type-row{border-top:1px solid var(--xw-split)}
+    .type-row:first-child{padding-top:0}.type-row:last-child{padding-bottom:0}
+    .type-name{display:flex;align-items:center;gap:12px;font-weight:500}
+    .type-value{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--xw-text-2)}.type-value .unit+span{margin-left:12px}
+    .type-row.off .type-value{opacity:.45}
+    .ant-card.off .ant-card-body{opacity:.55}
+    .store-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:16px 20px}
+    .store-grid .ant-form-item{margin-bottom:0}
+    /* 外卖配送区域：左边地图，右边区域列表 */
+    .area-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px}
+    .map-box{position:relative;border:1px solid var(--xw-border);border-radius:12px;overflow:hidden;background:#faf6ef}.map-box svg{display:block;width:100%;height:auto;user-select:none;touch-action:none}
+    .map-box.drawing svg{cursor:crosshair}
+    .map-tip{position:absolute;left:12px;top:12px;padding:6px 12px;border-radius:8px;background:rgba(57,45,44,.78);color:#fff;font-size:12px;pointer-events:none}
+    .vertex{cursor:grab}.vertex:active{cursor:grabbing}.mid{cursor:copy}.area-shape{cursor:pointer}
+    .area-panel{display:flex;flex-direction:column;gap:8px}
+    .area-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--xw-border);border-radius:10px;background:#fff;cursor:pointer}
+    .area-item:hover{border-color:var(--ant-primary-4)}
+    .area-item.on{border-color:var(--ant-primary-color);background:var(--ant-primary-1)}.area-item i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--ant-primary-color);opacity:.4}.area-item.on i{opacity:1}
+    .area-item b{font-weight:500}.area-item small{color:var(--xw-text-3);font-size:12px}.area-item .ant-btn-link{margin-left:auto}
+    .area-empty{padding:20px 12px;border:1px dashed var(--xw-border);border-radius:10px;color:var(--xw-text-3);text-align:center}
+    .draw-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .area-tip{margin-top:4px;color:var(--xw-text-3);font-size:12px;line-height:20px}
+    .rule-row{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:16px;padding:14px 0}.rule-row+.rule-row{border-top:1px solid var(--xw-split)}
+    .rule-row:first-child{padding-top:0}.rule-row:last-child{padding-bottom:0}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head sticky-actions"><h1 class="page-title">配送配置</h1><div class="page-extra"><button class="ant-btn ant-btn-round" id="cancelBtn" type="button">取消</button><button class="ant-btn ant-btn-primary ant-btn-round" id="saveBtn" type="button">保存</button></div></div>
+    <div class="stack config-stack">
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">接单状态</div></div></div><div class="ant-card-body">
+        <div class="type-row"><div class="type-name"><button class="ant-switch" id="pauseSwitch" type="button" role="switch" aria-checked="false" aria-label="暂停接单"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>暂停接单</div><div class="type-value"><span class="status-dot" id="pauseText"></span></div></div>
+      </div></div>
+
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">配送方式</div></div></div><div class="ant-card-body">
+        <div class="type-row" data-type="takeaway"><div class="type-name"><button class="ant-switch" id="enTakeaway" data-name="外卖" type="button" role="switch" aria-checked="false" aria-label="外卖"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>外卖</div><div class="type-value"><span style="display:inline-flex;align-items:center;flex:none;white-space:nowrap">超时提醒<i class="info" data-tip="外卖付款后超过这个时长还没送达，订单标红色「超时」，进入工作台「超时订单」并语音提醒。只是提醒，不改订单状态。">?</i></span><span class="ant-input-group-wrapper unit"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">付款后</span><input class="ant-input" id="toTakeaway" type="number" min="1" step="1"><span class="ant-input-group-addon">分钟未送达</span></span></span><span class="pair" style="display:inline-flex;align-items:center;gap:12px"><span style="display:inline-flex;align-items:center;flex:none;white-space:nowrap">自动送达<i class="info" data-tip="店员送到后忘了点「确认送达」时兜底：外卖从付款开始算，满这个时长还是「配送中」的订单，系统自动改为已完成。店员在小程序或后台确认送达、顾客确认收货都会提前完成。">?</i></span><span class="ant-input-group-wrapper unit"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">配送中满</span><input class="ant-input" id="autoDone" type="number" min="1" max="48" step="1"><span class="ant-input-group-addon">小时</span></span></span></span></div></div>
+        <div class="type-row" data-type="pickup"><div class="type-name"><button class="ant-switch" id="enPickup" data-name="自提" type="button" role="switch" aria-checked="false" aria-label="自提"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>自提</div><div class="type-value"><span style="display:inline-flex;align-items:center;flex:none;white-space:nowrap">超时提醒<i class="info" data-tip="自提付款后超过这个时长顾客还没来取货，订单标红色「超时」，进入工作台「超时订单」并语音提醒。只是提醒，不改订单状态。">?</i></span><span class="ant-input-group-wrapper unit"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">付款后</span><input class="ant-input" id="toPickup" type="number" min="1" step="1"><span class="ant-input-group-addon">小时未取货</span></span></span></div></div>
+        <div class="type-row" data-type="express"><div class="type-name"><button class="ant-switch" id="enExpress" data-name="快递" type="button" role="switch" aria-checked="false" aria-label="快递"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>快递</div><div class="type-value"><span style="display:inline-flex;align-items:center;flex:none;white-space:nowrap">超时提醒<i class="info" data-tip="快递付款后超过这个时长还没发货，订单标红色「超时」，进入工作台「超时订单」并语音提醒。只是提醒，不改订单状态。">?</i></span><span class="ant-input-group-wrapper unit"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">付款后</span><input class="ant-input" id="toExpress" type="number" min="1" step="1"><span class="ant-input-group-addon">小时未发货</span></span></span></div></div>
+      </div></div>
+
+      <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">门店信息</div></div></div><div class="ant-card-body">
+        <div class="ant-form ant-form-vertical store-grid">
+          <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="storeName">门店名称</label></div><input class="ant-input" id="storeName" maxlength="30"></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="storeAddress">门店地址</label></div><input class="ant-input" id="storeAddress" maxlength="80"></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="storeLat">纬度</label></div><input class="ant-input" id="storeLat" type="number" step="0.000001" placeholder="如 28.195800"></div>
+          <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="storeLng">经度</label></div><input class="ant-input" id="storeLng" type="number" step="0.000001" placeholder="如 113.010600"></div>
+        </div>
+      </div></div>
+
+      <div class="ant-card" id="takeawayCard"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">外卖配送区域</div></div></div><div class="ant-card-body">
+        <div class="area-layout">
+          <div class="map-box" id="mapBox"><svg id="areaMap" viewBox="0 0 900 480" role="img" aria-label="配送区域地图"></svg><div class="map-tip" id="mapTip" hidden></div></div>
+          <div><div class="area-panel" id="areaPanel"></div></div>
+        </div>
+      </div></div>
+
+      <div class="ant-card" id="expressCard"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">快递起送条件</div></div></div><div class="ant-card-body">
+        <div class="rule-row"><div class="type-name"><button class="ant-switch" id="quantityEnabled" type="button" role="switch" aria-checked="false" aria-label="按件数起送"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>按件数起送</div><span class="ant-input-group-wrapper unit"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">满</span><input class="ant-input" id="quantity" type="number" min="1" step="1"><span class="ant-input-group-addon">件</span></span></span></div>
+        <div class="rule-row"><div class="type-name"><button class="ant-switch" id="amountEnabled" type="button" role="switch" aria-checked="false" aria-label="按金额起送"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>按金额起送</div><span class="ant-input-group-wrapper unit"><span class="ant-input-wrapper ant-input-group"><span class="ant-input-group-addon">满</span><input class="ant-input" id="amount" type="number" min="0.01" step="0.01"><span class="ant-input-group-addon">元</span></span></span></div>
+      </div></div>
+    </div>
+  </main>
+</div>
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/delivery.js"></script>
+<script>
+// 配送配置：接单状态（立即生效）、配送方式开关和超时提醒、门店信息、外卖配送区域（地图多边形）、快递起送条件，一个保存按钮统一保存
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt;
+  // Ant Design 开关（button.ant-switch）：用 checked 读写状态，点击切换并依次触发 input、change，沿用原复选框的逻辑
+  document.querySelectorAll('button.ant-switch').forEach(b => {
+    Object.defineProperty(b, 'checked', { get: () => b.classList.contains('ant-switch-checked'), set: v => { b.classList.toggle('ant-switch-checked', !!v); b.setAttribute('aria-checked', String(!!v)); } });
+    b.addEventListener('click', () => { b.checked = !b.checked; b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })); });
+  });
+  // 从表单取值，统一给保存和预览用
+  function draft() {
+    return {
+      storeName: $('storeName').value.trim(), storeAddress: $('storeAddress').value.trim(),
+      storeLocation: { lat: Number($('storeLat').value), lng: Number($('storeLng').value) },
+      areaMode: 'polygon', areas: structuredClone(areas), radius: c0.radius,
+      quantityEnabled: $('quantityEnabled').checked, quantity: Number($('quantity').value),
+      amountEnabled: $('amountEnabled').checked, amount: Number($('amount').value),
+      enabled: { takeaway: $('enTakeaway').checked, pickup: $('enPickup').checked, express: $('enExpress').checked },
+      timeouts: { takeaway: Number($('toTakeaway').value), pickup: Number($('toPickup').value), express: Number($('toExpress').value) },
+      autoDone: Number($('autoDone').value)
+    };
+  }
+  function fill(c) {
+    $('storeName').value = c.storeName; $('storeAddress').value = c.storeAddress;
+    $('storeLat').value = c.storeLocation ? c.storeLocation.lat : ''; $('storeLng').value = c.storeLocation ? c.storeLocation.lng : '';
+    areas = structuredClone(c.areas); current = 0;
+    $('quantityEnabled').checked = c.quantityEnabled; $('quantity').value = c.quantity;
+    $('amountEnabled').checked = c.amountEnabled; $('amount').value = c.amount;
+    $('enTakeaway').checked = c.enabled.takeaway; $('enPickup').checked = c.enabled.pickup; $('enExpress').checked = c.enabled.express;
+    $('autoDone').value = c.autoDone; $('toTakeaway').value = c.timeouts.takeaway; $('toPickup').value = c.timeouts.pickup; $('toExpress').value = c.timeouts.express;
+    sync();
+  }
+  function sync() {
+    const d = draft();
+    $('quantity').disabled = !d.quantityEnabled; $('amount').disabled = !d.amountEnabled;
+    // 关闭的配送方式：超时设置和对应模块变灰
+    document.querySelectorAll('.type-row[data-type]').forEach(row => row.classList.toggle('off', !d.enabled[row.dataset.type]));
+    $('takeawayCard').classList.toggle('off', !d.enabled.takeaway); $('expressCard').classList.toggle('off', !d.enabled.express);
+    drawMap();
+  }
+  // 配送区域：示意地图以门店为中心，1 像素约 0.00012°；真实后台换成腾讯地图的多边形绘制/编辑工具，交互一致
+  // 新增区域：点地图逐个加点，点第一个点或「完成」闭合；编辑：拖动顶点调整，拖动边中间的小点插入顶点，双击顶点删除
+  let areas = [], current = 0, drawing = null, cursor = null, drag = null;
+  const c0 = Delivery.read(), W = 900, H = 480;
+  const K = 0.00012, center = () => ({ lat: Number($('storeLat').value) || 28.1958, lng: Number($('storeLng').value) || 113.0106 });
+  const toXY = p => { const c = center(); return [W / 2 + (p.lng - c.lng) / K, H / 2 - (p.lat - c.lat) / K]; };
+  const toLL = (x, y) => { const c = center(); return { lat: +(c.lat - (y - H / 2) * K).toFixed(6), lng: +(c.lng + (x - W / 2) * K).toFixed(6) }; };
+  const svgPoint = e => { const r = $('areaMap').getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  function drawMap() {
+    const grid = [...Array(19)].map((_, i) => `<line x1="${i * 50}" y1="0" x2="${i * 50}" y2="${H}" stroke="#f0e6da"/>`).join('') + [...Array(10)].map((_, i) => `<line x1="0" y1="${i * 50}" x2="${W}" y2="${i * 50}" stroke="#f0e6da"/>`).join('');
+    const river = `<path d="M110 0 C170 120 120 300 180 ${H}" stroke="#e5d8c9" stroke-width="34" fill="none"/><text x="60" y="24" fill="#89746e" font-size="13">湘江（示意）</text>`;
+    const shapes = areas.map((area, i) => {
+      const on = i === current && !drawing, pts = area.map(toXY);
+      let html = `<polygon class="area-shape" data-area="${i}" points="${pts.map(p => p.join(',')).join(' ')}" fill="rgba(129,24,57,${on ? .2 : .08})" stroke="#811839" stroke-width="${on ? 2 : 1}"/>`;
+      if (on) {
+        html += pts.map((p, j) => { const q = pts[(j + 1) % pts.length]; return `<circle class="mid" data-mid="${j}" cx="${(p[0] + q[0]) / 2}" cy="${(p[1] + q[1]) / 2}" r="4" fill="#fff" stroke="#811839" stroke-opacity=".6"/>`; }).join('');
+        html += pts.map((p, j) => `<circle class="vertex" data-vertex="${j}" cx="${p[0]}" cy="${p[1]}" r="6" fill="#811839" stroke="#fff" stroke-width="2"/>`).join('');
+      }
+      return html;
+    }).join('');
+    let draft = '';
+    if (drawing) {
+      const pts = drawing.map(toXY), line = cursor ? pts.concat([cursor]) : pts;
+      if (line.length > 1) draft += `<polyline points="${line.map(p => p.join(',')).join(' ')}" fill="rgba(129,24,57,.1)" stroke="#811839" stroke-width="2" stroke-dasharray="6 4"/>`;
+      draft += pts.map((p, j) => `<circle cx="${p[0]}" cy="${p[1]}" r="${j === 0 && pts.length >= 3 ? 8 : 5}" fill="${j === 0 ? '#fff' : '#811839'}" stroke="#811839" stroke-width="2"/>`).join('');
+    }
+    const [sx, sy] = toXY(center());
+    $('areaMap').innerHTML = grid + river + shapes + draft + `<circle cx="${sx}" cy="${sy}" r="8" fill="#811839" stroke="#fff" stroke-width="3"/><text x="${sx + 12}" y="${sy - 10}" fill="#392d2c" font-size="13" font-weight="600">门店</text>`;
+    $('mapBox').classList.toggle('drawing', !!drawing);
+    $('mapTip').hidden = !drawing;
+    $('mapTip').textContent = !drawing ? '' : drawing.length < 3 ? `点击地图添加顶点（已添加 ${drawing.length} 个，至少 3 个）` : '继续添加顶点，点击第一个点或「完成」闭合区域';
+    $('areaPanel').innerHTML = drawing
+      ? `<div class="area-item on"><i></i><b>区域 ${areas.length + 1}</b><small>绘制中 · ${drawing.length} 个点</small></div><div class="draw-bar"><button class="ant-btn ant-btn-primary" data-act="finish" type="button" ${drawing.length < 3 ? 'disabled' : ''}>完成</button><button class="ant-btn" data-act="undo" type="button" ${drawing.length ? '' : 'disabled'}>撤销</button><button class="ant-btn" data-act="cancel" type="button">取消</button></div>`
+      : (areas.map((a, i) => `<div class="area-item ${i === current ? 'on' : ''}" data-pick="${i}"><i></i><b>区域 ${i + 1}</b><small>${a.length} 个点</small><button class="ant-btn ant-btn-link danger" data-del="${i}" type="button">删除</button></div>`).join('') || '<div class="area-empty">还没有配送区域</div>')
+        + `<button class="ant-btn ant-btn-dashed ant-btn-block" data-act="new" type="button">${A.icon('plus')}<span>新增区域</span></button>`;
+  }
+  function finish() { if (drawing.length < 3) return; areas.push(drawing); current = areas.length - 1; drawing = null; cursor = null; drawMap(); }
+  $('areaPanel').onclick = e => {
+    const act = e.target.closest('[data-act]')?.dataset.act, del = e.target.closest('[data-del]'), pick = e.target.closest('[data-pick]');
+    if (act === 'new') { drawing = []; cursor = null; return drawMap(); }
+    if (act === 'finish') return finish();
+    if (act === 'undo') { drawing.pop(); return drawMap(); }
+    if (act === 'cancel') { drawing = null; cursor = null; return drawMap(); }
+    if (del) { const i = Number(del.dataset.del); return A.confirm({ title: '删除区域', content: `确认删除区域 ${i + 1}？`, okText: '删除', danger: true, onOk: () => { areas.splice(i, 1); current = Math.max(0, Math.min(current, areas.length - 1)); drawMap(); } }); }
+    if (pick) { current = Number(pick.dataset.pick); drawMap(); }
+  };
+  const map = $('areaMap');
+  map.addEventListener('pointerdown', e => {
+    if (drawing) return;
+    const v = e.target.closest('[data-vertex]'), m = e.target.closest('[data-mid]');
+    if (m) { const j = Number(m.dataset.mid); areas[current].splice(j + 1, 0, toLL(...svgPoint(e))); drag = j + 1; }
+    else if (v) drag = Number(v.dataset.vertex);
+    else return;
+    map.setPointerCapture(e.pointerId); e.preventDefault(); drawMap();
+  });
+  map.addEventListener('pointermove', e => {
+    if (drawing) { cursor = svgPoint(e); return drawMap(); }
+    if (drag === null) return;
+    areas[current][drag] = toLL(...svgPoint(e)); drawMap();
+  });
+  map.addEventListener('pointerup', () => { drag = null; });
+  map.addEventListener('pointerleave', () => { if (drawing) { cursor = null; drawMap(); } });
+  map.addEventListener('click', e => {
+    if (drawing) {
+      const [x, y] = svgPoint(e), first = drawing[0] && toXY(drawing[0]);
+      if (first && drawing.length >= 3 && Math.hypot(x - first[0], y - first[1]) < 12) return finish();
+      drawing.push(toLL(x, y)); return drawMap();
+    }
+    const shape = e.target.closest('[data-area]');
+    if (shape) { current = Number(shape.dataset.area); drawMap(); }
+  });
+  map.addEventListener('dblclick', e => {
+    const v = e.target.closest('[data-vertex]'); if (!v || drawing) return;
+    if (areas[current].length <= 3) return A.message('区域至少需要 3 个点', 'warning');
+    areas[current].splice(Number(v.dataset.vertex), 1); drawMap();
+  });
+  document.addEventListener('keydown', e => { if (!drawing) return; if (e.key === 'Escape') { drawing = null; cursor = null; drawMap(); } if (e.key === 'Enter') finish(); });
+  document.querySelector('.config-stack').addEventListener('input', sync);
+  $('saveBtn').onclick = () => {
+    const d = draft();
+    if (!d.storeName || !d.storeAddress) return A.message('请填写门店名称和地址', 'warning');
+    if (drawing) return A.message('请先完成正在绘制的区域', 'warning');
+    if (!d.areas.length) return A.message('请至少添加一块配送区域', 'warning');
+    if (!(Math.abs(d.storeLocation.lat) <= 90 && $('storeLat').value !== '') || !(Math.abs(d.storeLocation.lng) <= 180 && $('storeLng').value !== '')) return A.message('请填写正确的经纬度', 'warning');
+    try { Delivery.save(d); A.message('已保存'); } catch (e) { A.message(e.message.replace('请先定位门店位置', '请填写门店经纬度'), 'error'); }
+  };
+  // 取消：放弃未保存的修改，恢复到上次保存的配置
+  $('cancelBtn').onclick = () => { drawing = null; cursor = null; fill(Delivery.read()); A.message('已取消修改', 'info'); };
+  // 配送方式开关：开启、关闭都先二次确认（保存后生效），至少保留一种；点击时先恢复原状，确认后才切换
+  ['enTakeaway', 'enPickup', 'enExpress'].forEach(id => $(id).addEventListener('change', e => {
+    const input = e.currentTarget, name = input.dataset.name, next = input.checked;
+    input.checked = !next; sync();
+    if (!next && [$('enTakeaway'), $('enPickup'), $('enExpress')].filter(x => x.checked).length <= 1) return A.message('至少开启一种配送方式', 'warning');
+    A.confirm({ title: (next ? '开启' : '关闭') + name, content: next ? `开启后，顾客在小程序下单时可以选择「${name}」。点右上角「保存」后生效。` : `关闭后，顾客在小程序下单时不能再选择「${name}」，已经下的订单不受影响。点右上角「保存」后生效。`, okText: next ? '确认开启' : '确认关闭', danger: !next, onOk: () => { input.checked = next; sync(); } });
+  }));
+  // 快递起送条件开关：切换前二次确认（保存后生效）
+  ['quantityEnabled', 'amountEnabled'].forEach(id => $(id).addEventListener('change', e => {
+    const input = e.currentTarget, name = input.getAttribute('aria-label'), next = input.checked;
+    input.checked = !next; sync();
+    A.confirm({ title: (next ? '开启' : '关闭') + name, content: next ? `开启后快递订单需满足该条件才能下单，保存后生效。` : `关闭后快递订单不再受该条件限制，保存后生效。`, okText: next ? '确认开启' : '确认关闭', danger: !next, onOk: () => { input.checked = next; sync(); } });
+  }));
+  // 暂停接单：立即生效（不用点保存），开关前二次确认；开启后小程序结算页不能提交订单，工作台顶部提示
+  const PAUSE = 'xw-store-paused', syncPause = () => { const on = localStorage.getItem(PAUSE) === '1'; $('pauseSwitch').checked = on; $('pauseText').textContent = on ? '已暂停，小程序不能提交新订单' : '正常接单'; $('pauseText').className = 'status-dot ' + (on ? 'warn' : 'ok'); };
+  $('pauseSwitch').addEventListener('change', e => {
+    e.stopPropagation(); const next = $('pauseSwitch').checked; syncPause();
+    A.confirm({ title: next ? '暂停接单' : '恢复接单', content: next ? '暂停后小程序不能提交新订单，已有订单不受影响。立即生效。' : '恢复后小程序可正常下单。立即生效。', okText: next ? '确认暂停' : '确认恢复', danger: next, onOk: () => { localStorage.setItem(PAUSE, next ? '1' : '0'); syncPause(); A.message(next ? '已暂停接单' : '已恢复接单'); } });
+  });
+  syncPause();
+  fill(Delivery.read());
+})();
+</script>
+</body>
+</html>

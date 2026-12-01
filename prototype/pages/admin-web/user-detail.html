@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户详情 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 左边用户资料，右边订单数据卡片（点击跳订单列表筛选） */
+    .detail-cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+    .profile{overflow:hidden}
+    .profile-top{padding:28px 24px 20px;text-align:center;background:linear-gradient(180deg,var(--ant-primary-2),rgba(255,253,249,0))}
+    .profile-top .ant-avatar{width:72px;height:72px;line-height:72px;font-size:28px;font-weight:500;background:#fff;color:var(--ant-primary-color);box-shadow:0 2px 8px rgba(129,24,57,.15)}
+    .profile-top h2{margin:12px 0 6px;font-size:20px;line-height:28px;font-weight:500;color:var(--xw-text)}
+    .profile .ant-alert{margin:0 24px 12px;border-radius:12px;font-size:12px}
+    .profile .ant-descriptions{padding:4px 24px 8px}
+    .xw-admin .ant-descriptions-row>td{padding:10px 0;border-bottom:1px solid var(--xw-split)}.xw-admin .ant-descriptions-row:last-child>td{border-bottom:0}
+    .xw-admin .ant-descriptions-item-label{color:var(--xw-text-2)}.xw-admin .ant-descriptions-item-content{justify-content:flex-end;text-align:right}
+    .ban-row{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--xw-split)}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .xw-admin a.stat-card{display:block;color:var(--xw-text);transition:box-shadow .15s,border-color .15s}
+    .xw-admin a.stat-card:hover{border-color:var(--ant-primary-3);box-shadow:0 8px 24px rgba(129,24,57,.12)}
+    .stat-card .label{display:flex;justify-content:space-between}.stat-card .label em{font-style:normal;color:var(--ant-primary-color);font-size:12px;opacity:0;transition:opacity .15s}.stat-card:hover .label em{opacity:1}
+    .stat-card .value.money{color:var(--ant-primary-color)}.stat-card .value.small{font-size:18px}
+    .xw-admin .ant-avatar-string{transform:translateX(-50%)}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head"><div class="page-head-left"><button class="ant-btn back-btn" id="backBtn" type="button" aria-label="返回用户列表"></button><h1 class="page-title">用户详情</h1></div></div>
+    <div class="detail-cols">
+      <section class="glass-card profile" id="profile"></section>
+      <div class="stats" id="stats"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/order-samples.js"></script><script src="../../assets/user-samples.js"></script>
+<script>
+// 用户详情：左边资料（头像、昵称、手机号、注册和登录时间、封禁开关），右边订单数据，点卡片跳订单列表按该用户筛选
+(() => {
+  const $ = id => document.getElementById(id), U = XWUsers, A = XWAnt, esc = A.esc, money = XWOrders.money;
+  const TAG = { normal: 'ant-tag-green', banned: 'ant-tag-red', cooling: 'ant-tag-orange', canceled: '' };
+  let id = new URLSearchParams(location.search).get('id') || 'U1000754';
+  $('backBtn').innerHTML = A.icon('left');
+  const row = (label, value) => `<tr class="ant-descriptions-row"><td class="ant-descriptions-item" colspan="1"><div class="ant-descriptions-item-container"><span class="ant-descriptions-item-label">${label}</span><span class="ant-descriptions-item-content">${value}</span></div></td></tr>`;
+  function render() {
+    const u = U.get(id) || U.list()[0], s = U.stats(u.id), canceled = u.status === 'canceled', on = u.status === 'normal', orders = 'order-list.html?userId=' + u.id;
+    const notice = u.status === 'cooling' ? `${u.cancelAppliedAt} 申请注销，${u.cancelAt} 自动注销；期间用户登录可撤销。` : canceled ? `${u.canceledAt} 已注销，资料已清除，订单保留。` : '';
+    const ban = ['normal', 'banned'].includes(u.status) ? `<div class="ban-row"><span>账号启用</span><button class="ant-switch${on ? ' ant-switch-checked' : ''}" id="banToggle" type="button" role="switch" aria-checked="${on}" aria-label="账号启用"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button></div>` : '';
+    $('profile').innerHTML = `<div class="profile-top"><span class="ant-avatar ant-avatar-circle"><span class="ant-avatar-string">${canceled ? '—' : esc(u.name.slice(0, 1))}</span></span><h2>${esc(u.name)}</h2><span class="ant-tag ${TAG[u.status]}">${U.STATUS[u.status]}</span></div>`
+      + (notice ? `<div class="ant-alert ant-alert-warning"><div class="ant-alert-content"><div class="ant-alert-message">${notice}</div></div></div>` : '')
+      + `<div class="ant-descriptions"><div class="ant-descriptions-view"><table><tbody>${row('用户 ID', u.id) + row('手机号', u.phone || (canceled ? '已清除' : '未绑定')) + row('注册时间', u.registeredAt) + row('最近登录', u.lastLoginAt)}</tbody></table></div></div>${ban}`;
+    const card = (label, value, href, cls = '') => `<a class="glass-card stat-card" href="${href}"><div class="label">${label}<em>查看订单 ›</em></div><div class="value ${cls}">${value}</div></a>`;
+    $('stats').innerHTML = card('订单数', s.count, orders) + card('消费金额', money(s.spent), orders, 'money') + card('退款金额', money(s.refunded), orders + '&refund=1') + card('最近下单', s.lastOrderAt || '—', orders, 'small');
+  }
+  // 封禁 / 解封：二次确认
+  $('profile').onclick = e => {
+    if (!e.target.closest('#banToggle')) return;
+    const u = U.get(id), banIt = u.status === 'normal';
+    A.confirm({ title: banIt ? '封禁账号' : '解封账号', content: banIt ? `封禁后「${u.name}」将无法登录小程序和下单。` : `解封后「${u.name}」可正常登录和下单。`, okText: banIt ? '确认封禁' : '确认解封', danger: banIt, onOk: () => { U.setBanned(id, banIt); A.message(banIt ? '已封禁' : '已解封'); render(); } });
+  };
+  $('backBtn').onclick = () => (history.length > 1 ? history.back() : (location.href = 'user-list.html'));
+  render();
+  if (typeof registerStates === 'function') registerStates({ '用户': { '当前用户': render, '正常': () => { id = 'U1000754'; render(); }, '已封禁': () => { id = 'U1000902'; render(); }, '注销冷静期': () => { id = 'U1000633'; render(); }, '已注销': () => { id = 'U1000518'; render(); } } });
+})();
+</script>
+</body>
+</html>

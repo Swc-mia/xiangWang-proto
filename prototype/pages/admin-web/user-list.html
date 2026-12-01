@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户列表 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle;white-space:nowrap}
+    .who{display:flex;align-items:center;gap:10px;min-width:0}.who .ant-avatar{flex:none;background:var(--ant-primary-2);color:var(--ant-primary-color);font-weight:500}
+    .who b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{display:block;color:var(--xw-text-3);font-size:12px}
+    .xw-admin .ant-avatar-string{transform:translateX(-50%)}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><h1 class="page-title">用户列表</h1></div>
+    <section class="glass-card list-card">
+      <div class="filter-row inline">
+        <div class="filter-grid">
+          <input class="ant-input" id="idFilter" type="search" placeholder="用户 ID">
+          <input class="ant-input" id="nameFilter" type="search" placeholder="昵称">
+          <input class="ant-input" id="phoneFilter" type="search" inputmode="tel" placeholder="手机号">
+          <div class="ant-picker ant-picker-range wide"><div class="ant-picker-input"><input type="date" id="dateFrom" aria-label="注册开始日期"></div><div class="ant-picker-range-separator"><span class="ant-picker-separator">至</span></div><div class="ant-picker-input"><input type="date" id="dateTo" aria-label="注册结束日期"></div></div>
+          <div class="filter-actions"><button class="ant-btn" id="resetBtn" type="button">重置</button><button class="ant-btn ant-btn-primary" id="searchBtn" type="button">查询</button></div>
+        </div>
+      </div>
+      <div class="ant-tabs ant-tabs-top" id="tabs"><div class="ant-tabs-nav" role="tablist"><div class="ant-tabs-nav-wrap"><div class="ant-tabs-nav-list"></div></div></div></div>
+      <div class="scroll-body ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content">
+        <table style="table-layout:fixed"><colgroup><col><col style="width:130px"><col style="width:80px"><col style="width:96px"><col style="width:96px"><col style="width:150px"><col style="width:150px"><col style="width:100px"><col style="width:90px"></colgroup>
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell">用户</th><th class="ant-table-cell">手机号</th><th class="ant-table-cell num" data-sort="count">订单数</th><th class="ant-table-cell num" data-sort="spent">消费金额</th><th class="ant-table-cell num" data-sort="refunded">退款金额</th><th class="ant-table-cell" data-sort="lastOrderAt">最近下单</th><th class="ant-table-cell" data-sort="lastLoginAt">最近登录</th><th class="ant-table-cell">账号状态</th><th class="ant-table-cell">操作</th></tr></thead>
+          <tbody class="ant-table-tbody" id="rows"></tbody>
+        </table>
+      </div></div></div></div><ul id="pager"></ul>
+    </section>
+  </main>
+</div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/order-samples.js"></script><script src="../../assets/user-samples.js"></script>
+<script>
+// 用户列表：微信小程序注册的顾客；账号状态列为封禁开关（注销冷静期、已注销由用户在小程序操作，只显示状态）
+(() => {
+  const $ = id => document.getElementById(id), U = XWUsers, A = XWAnt, esc = A.esc, money = XWOrders.money;
+  const TAG = { cooling: 'ant-tag-orange', canceled: '' };
+  let tab = '';
+  let sortState = { key: '', dir: '' };
+  function render() {
+    const all = U.list(), kwId = $('idFilter').value.trim(), kwName = $('nameFilter').value.trim(), kwPhone = $('phoneFilter').value.trim(), from = $('dateFrom').value, to = $('dateTo').value;
+    const scoped = all.filter(u => (!kwId || u.id.includes(kwId)) && (!kwName || u.name.includes(kwName)) && (!kwPhone || u.phone.replace(/\*/g, '').includes(kwPhone.slice(-4))) && (!from || u.registeredAt >= from) && (!to || u.registeredAt <= to));
+    // 页签：全部 + 各账号状态，带数量
+    $('tabs').querySelector('.ant-tabs-nav-list').innerHTML = [['', '全部'], ...Object.entries(U.STATUS)].map(([key, label]) => `<div class="ant-tabs-tab${tab === key ? ' ant-tabs-tab-active' : ''}" data-tab="${key}"><div class="ant-tabs-tab-btn" role="tab">${label}<span class="count">${scoped.filter(u => !key || u.status === key).length}</span></div></div>`).join('') + '<div class="ant-tabs-ink-bar ant-tabs-ink-bar-animated"></div>';
+    A.inkBar($('tabs'));
+    // 表头排序：订单数、消费金额、退款金额、最近下单、最近登录（点一次降序、再点升序、第三次取消）
+    const list = A.sortRows(scoped.filter(u => !tab || u.status === tab), sortState, (u, k) => k === 'lastLoginAt' ? u.lastLoginAt : (U.stats(u.id)[k] || ''));
+    A.pager($('pager'), list, page => {
+      $('rows').innerHTML = page.map(u => {
+        const s = U.stats(u.id), canceled = u.status === 'canceled', on = u.status === 'normal';
+        const state = ['normal', 'banned'].includes(u.status) ? `<button class="ant-switch${on ? ' ant-switch-checked' : ''}" data-ban="${u.id}" type="button" role="switch" aria-checked="${on}" aria-label="账号启用"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>` : `<span class="ant-tag ${TAG[u.status]}">${U.STATUS[u.status]}</span>`;
+        return `<tr class="ant-table-row"><td class="ant-table-cell"><div class="who"><span class="ant-avatar ant-avatar-circle" style="width:36px;height:36px;line-height:36px"><span class="ant-avatar-string">${canceled ? '—' : esc(u.name.slice(0, 1))}</span></span><div style="min-width:0"><b>${esc(u.name)}</b><small>${u.id}</small></div></div></td>`
+          + `<td class="ant-table-cell${u.phone ? '' : ' muted'}">${u.phone || (canceled ? '已清除' : '未绑定')}</td><td class="ant-table-cell num">${s.count}</td><td class="ant-table-cell num">${money(s.spent)}</td><td class="ant-table-cell num${s.refunded ? '' : ' muted'}">${money(s.refunded)}</td><td class="ant-table-cell${s.lastOrderAt ? '' : ' muted'}">${s.lastOrderAt || '—'}</td><td class="ant-table-cell">${u.lastLoginAt}</td><td class="ant-table-cell">${state}</td>`
+          + `<td class="ant-table-cell"><a href="user-detail.html?id=${u.id}">查看详情</a></td></tr>`;
+      }).join('') || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="9">没有符合条件的用户</td></tr>';
+    });
+  }
+  $('tabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (!t) return; tab = t.dataset.tab; render(); };
+  // 封禁 / 解封：二次确认
+  $('rows').onclick = e => {
+    const b = e.target.closest('[data-ban]'); if (!b) return;
+    const u = U.get(b.dataset.ban), ban = u.status === 'normal';
+    A.confirm({ title: ban ? '封禁账号' : '解封账号', content: ban ? `封禁后「${u.name}」将无法登录小程序和下单。` : `解封后「${u.name}」可正常登录和下单。`, okText: ban ? '确认封禁' : '确认解封', danger: ban, onOk: () => { U.setBanned(u.id, ban); A.message(ban ? '已封禁' : '已解封'); render(); } });
+  };
+  $('searchBtn').onclick = render;
+  $('resetBtn').onclick = () => { ['idFilter', 'nameFilter', 'phoneFilter', 'dateFrom', 'dateTo'].forEach(id => $(id).value = ''); tab = ''; render(); };
+  ['idFilter', 'nameFilter', 'phoneFilter'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') render(); }));
+  window.addEventListener('resize', () => A.inkBar($('tabs')));
+  sortState = A.sortable(document.querySelector('.ant-table-thead'), st => { sortState = st; render(); });
+  render();
+  if (typeof registerStates === 'function') registerStates({ '账号状态': { '全部': () => { tab = ''; render(); }, '正常': () => { tab = 'normal'; render(); }, '已封禁': () => { tab = 'banned'; render(); }, '注销冷静期': () => { tab = 'cooling'; render(); }, '已注销': () => { tab = 'canceled'; render(); } } });
+})();
+</script>
+</body>
+</html>

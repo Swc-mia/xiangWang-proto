@@ -1,0 +1,46 @@
+/* 原商品详情页“选择商品”弹窗的公共样式。 */
+.product-selector-shade{position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.38);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
+.product-selector-shade.open{opacity:1;visibility:visible;pointer-events:auto}
+#skuSheet.product-selector-sheet{box-sizing:border-box;position:fixed;z-index:10045;inset:auto 0 0;width:min(100%,390px);max-height:82dvh!important;margin:0 auto;padding:18px 16px max(26px,env(safe-area-inset-bottom));border:0;border-radius:14px 14px 0 0;background:var(--xw-surface,#fff);color:var(--xw-text,#1F1D1B);transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow-y:auto!important;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#skuSheet.product-selector-sheet.open{transform:translateY(0);visibility:visible}
+.product-selector-sheet *{box-sizing:border-box}
+.product-selector-sheet .sheet-head{height:32px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.product-selector-sheet .sheet-title{font-size:17px;font-weight:700}
+.product-selector-sheet .sheet-close{width:32px;height:32px;padding:6px;border:0;background:transparent;color:var(--xw-muted,#8A8683)}
+.product-selector-sheet .sheet-close svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none}
+.product-selector-sheet .sku-top{display:flex;align-items:flex-start;gap:14px;padding-bottom:12px!important}
+.product-selector-sheet .sku-visual{width:122px;height:132px;flex:none}
+.product-selector-sheet .sku-media{position:relative;width:100%;height:100%;overflow:hidden;border-radius:6px;background:var(--xw-cream,#EEEEEE) center/cover no-repeat;display:grid;place-items:center}
+.product-selector-sheet .sku-copy{min-width:0;flex:1}
+.product-selector-sheet .sku-copy h2{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.4}
+.product-selector-sheet .sku-price{font-size:22px;font-weight:700;color:var(--xw-primary,#1F1D1B)}
+.product-selector-sheet .sku-original{margin-left:8px;color:var(--xw-muted,#8A8683);text-decoration:line-through;font-size:12px}
+.product-selector-sheet .inline-purchase-options{margin:0;padding:2px 16px 16px;border-top:1px solid var(--xw-border,#EEEEEE);max-height:370px;overflow-y:auto;overscroll-behavior:contain}
+.product-selector-sheet .inline-option-group+.inline-option-group{margin-top:18px}
+.product-selector-sheet .inline-option-label{font-size:13px;font-weight:700;margin-bottom:9px}
+.product-selector-sheet :is(.inline-spec-grid,.inline-size-list){display:flex;gap:8px;flex-wrap:wrap}
+.product-selector-sheet .inline-spec-card{min-width:72px;height:36px;padding:0 12px;border:1px solid var(--xw-border,#EEEEEE);border-radius:4px;background:var(--xw-surface,#fff);color:var(--xw-text,#1F1D1B);display:flex;align-items:center;justify-content:flex-start;font-size:13px;cursor:pointer}
+.product-selector-sheet .inline-spec-card.on,.product-selector-sheet .inline-size.on{border:2px solid var(--xw-primary,#1F1D1B)!important;color:var(--xw-primary,#1F1D1B)!important;background:var(--xw-tint,#fff)!important}
+.product-selector-sheet .inline-size{width:58px;height:36px;padding:0;border:1px solid var(--xw-border,#CCCCCC);border-radius:3px;background:var(--xw-surface,#fff);color:var(--xw-text,#1F1D1B);font-size:12px}
+.product-selector-sheet .inline-color-list{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.product-selector-sheet .inline-color{position:relative;width:28px;height:28px;padding:0;border:1px solid #CCCCCC;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 2px #fff}
+.product-selector-sheet .inline-color.on:after{content:"";position:absolute;inset:-5px;border:2px solid var(--xw-primary,#1F1D1B);border-radius:50%}
+.product-selector-sheet .inline-quantity-row{margin-top:18px}
+.product-selector-sheet .inline-quantity-heading{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.product-selector-sheet .inline-quantity-heading>.inline-option-label{margin-bottom:0}
+.product-selector-sheet .inline-stock{color:var(--xw-muted,#8A8683);font-size:10px}
+.product-selector-sheet .inline-stepper{height:38px;display:inline-grid;grid-template-columns:38px 40px 38px;border:1px solid var(--xw-border,#CCCCCC)}
+.product-selector-sheet .inline-stepper button{padding:0;border:0;background:var(--xw-surface,#fff);font-size:20px;color:var(--xw-text,#1F1D1B)}
+.product-selector-sheet .inline-stepper span{display:grid;place-items:center;border-left:1px solid var(--xw-border,#EEEEEE);border-right:1px solid var(--xw-border,#EEEEEE);font-size:13px}
+#skuSheet.product-selector-sheet>.label,#skuSheet.product-selector-sheet>#specs,#skuSheet.product-selector-sheet .sku-copy>.stepper,#skuSheet.product-selector-sheet .sku-copy>.sheet-inventory-text,.product-selector-sheet [hidden]{display:none!important}
+.product-selector-sheet #confirm{width:100%;height:48px;margin-top:0;border:0;border-radius:6px;background:var(--xw-primary,#1F1D1B)!important;color:var(--xw-surface,#fff)!important;font:700 16px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+@media(prefers-reduced-motion:reduce){#skuSheet.product-selector-sheet,.product-selector-shade{transition:none}}
+.sku-price-rules{margin-top:11px;color:var(--xw-muted);font-size:11px;line-height:1.9;max-height:130px;overflow:auto}.sku-price-rules .active{color:var(--xw-primary);font-weight:700}.sku-subtotal{margin-top:16px;padding-top:12px;border-top:1px solid var(--xw-border);color:var(--xw-primary);font-size:15px;font-weight:700}.product-selector-sheet .inline-spec-card:disabled{opacity:.4;cursor:not-allowed}.product-selector-sheet #confirm:disabled{background:#E6E6E6!important;color:#B8B4B1!important}
+/* 阶梯价凑单提示 */
+.product-selector-sheet .sku-tier-hint{margin-top:14px;padding:8px 10px;border-radius:6px;background:#FDECEA;color:#D9302A;font-size:12px;line-height:1.6}
+.product-selector-sheet .sku-price-rules .active{color:#D9302A}
+
+/* 单 SKU：商品不设规格，选购弹窗只选数量，不显示规格选项 */
+.product-selector-sheet .inline-option-group,.product-selector-sheet>.label,.product-selector-sheet>.specs{display:none!important}
+/* 选购弹窗不显示凑单提示和合计，价格档位已在上方列出 */
+.product-selector-sheet .sku-tier-hint,.product-selector-sheet .sku-subtotal{display:none!important}

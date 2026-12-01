@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="prototype-page" content="admin-system-account-list">
+  <title>账号管理 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .account-name{font-weight:500}.cell-sub{display:block;color:var(--xw-text-3);font-size:12px}
+    .status-control{display:flex;align-items:center;gap:8px;white-space:nowrap}
+    .row-actions{display:flex;align-items:center;gap:12px;white-space:nowrap}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+    .xw-admin .ant-input[readonly]{background:var(--xw-muted);color:var(--xw-text-2)}
+    /* 配送员小程序账号：可搜索的下拉选择 */
+    #accountModal .ant-modal-content{overflow:visible}
+    .user-picker{position:relative}
+    .user-picker .ant-input-affix-wrapper{display:flex;align-items:center;height:32px;padding:0 11px;border:1px solid var(--xw-border);border-radius:8px;background:#fff;cursor:pointer}
+    .user-picker .ant-input-affix-wrapper:hover,.user-picker.open .ant-input-affix-wrapper{border-color:var(--ant-primary-color-hover)}
+    .user-picker.open .ant-input-affix-wrapper{box-shadow:0 0 0 2px var(--ant-primary-color-outline)}
+    .user-picker input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--xw-text)}
+    .user-picker .clear{display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:var(--xw-text-3);color:#fff;font-size:10px;cursor:pointer}
+    .user-drop{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;max-height:260px;padding:4px;overflow-y:auto;border-radius:10px;background:#fff;box-shadow:0 6px 16px rgba(57,45,44,.14)}
+    .user-drop .opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+    .user-drop .opt:hover,.user-drop .opt.active{background:var(--ant-primary-1)}
+    .user-drop .opt.disabled{cursor:not-allowed;opacity:.5}
+    .user-drop .opt b{display:block;font-weight:500}.user-drop .opt small{display:block;color:var(--xw-text-3);font-size:12px}
+    .user-drop .opt .main{flex:1;min-width:0}.user-drop .opt .side{color:var(--xw-text-3);font-size:12px}
+    .user-drop .empty{padding:14px;color:var(--xw-text-3);text-align:center}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><h1 class="page-title">账号管理</h1><div class="page-extra"><button class="ant-btn ant-btn-primary ant-btn-round" id="addAccount" type="button">新增账号</button></div></div>
+    <section class="glass-card list-card">
+      <div class="filter-row inline">
+        <div class="filter-grid" id="filters">
+          <input class="ant-input" id="loginQuery" placeholder="登录账号">
+          <input class="ant-input" id="nameQuery" placeholder="员工姓名">
+          <input class="ant-input" id="phoneQuery" placeholder="手机号" inputmode="numeric">
+          <input class="ant-input" id="emailQuery" placeholder="电子邮箱">
+          <select class="ant-input" id="roleQuery"><option value="">全部角色</option><option>超级管理员</option><option>商品运营</option><option>店长</option><option>客服</option></select>
+          <div class="ant-picker ant-picker-range wide"><div class="ant-picker-input"><input type="date" id="dateFrom" aria-label="创建开始日期"></div><div class="ant-picker-range-separator"><span class="ant-picker-separator">至</span></div><div class="ant-picker-input"><input type="date" id="dateTo" aria-label="创建结束日期"></div></div>
+          <div class="filter-actions"><button class="ant-btn" id="resetBtn" type="button">重置</button><button class="ant-btn ant-btn-primary" id="searchBtn" type="button">查询</button></div>
+        </div>
+      </div>
+      <div class="ant-tabs ant-tabs-top" id="tabs"><div class="ant-tabs-nav" role="tablist"><div class="ant-tabs-nav-wrap"><div class="ant-tabs-nav-list"></div></div></div></div>
+      <div class="scroll-body ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content">
+        <table style="table-layout:fixed"><colgroup><col style="width:120px"><col style="width:100px"><col style="width:130px"><col><col style="width:110px"><col style="width:168px"><col style="width:110px"><col style="width:100px"></colgroup>
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell">登录账号</th><th class="ant-table-cell">员工姓名</th><th class="ant-table-cell">手机号</th><th class="ant-table-cell">电子邮箱</th><th class="ant-table-cell">角色名</th><th class="ant-table-cell"><span style="display:inline-flex;align-items:center">配送员<i class="info" data-tip="选择这名店员自己的小程序账号（可按昵称、手机号搜索，只列已授权手机号的用户）。选了就是配送员：用这个小程序账号打开小程序，「我的」页会出现「店员配送」，可查看外卖订单、导航、拨号并确认送达。不选就不是配送员。">?</i></span></th><th class="ant-table-cell" data-sort="createdAt">创建时间</th><th class="ant-table-cell">状态</th><th class="ant-table-cell">操作</th></tr></thead>
+          <tbody class="ant-table-tbody" id="accountRows"></tbody>
+        </table>
+      </div></div></div></div><ul id="pager"></ul>
+    </section>
+  </main>
+</div>
+
+<div class="ant-modal-root" id="accountModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:720px;max-width:calc(100vw - 48px)"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="accountModalTitle">新增账号</div></div>
+  <div class="ant-modal-body">
+    <form class="ant-form ant-form-vertical" id="accountForm">
+      <div class="form-grid">
+        <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="accountLogin">登录账号</label></div><input class="ant-input" id="accountLogin" placeholder="请输入登录账号" maxlength="30" required></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="accountName">员工姓名</label></div><input class="ant-input" id="accountName" placeholder="请输入员工姓名" maxlength="30" required></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label for="accountPhone">手机号</label></div><input class="ant-input" id="accountPhone" placeholder="请输入手机号（选填）" inputmode="numeric" pattern="1[0-9]{10}"></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label for="accountEmail">电子邮箱</label></div><input class="ant-input" id="accountEmail" type="email" placeholder="请输入电子邮箱（选填）"></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="accountRole">角色名</label></div><select class="ant-input" id="accountRole" required><option value="">请选择角色</option><option>超级管理员</option><option>商品运营</option><option>店长</option><option>客服</option></select></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="accountPassword" id="accountPasswordLabel">密码</label></div><input class="ant-input" id="accountPassword" type="password" placeholder="至少 8 位，需包含字母和数字" minlength="8" required></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label style="display:inline-flex;align-items:center" for="deliveryInput">配送员小程序账号<i class="info" data-tip="选择这名店员自己的小程序账号（可按昵称、手机号搜索，只列已授权手机号的用户）。选了就是配送员：用这个小程序账号打开小程序，「我的」页会出现「店员配送」，可查看外卖订单、导航、拨号并确认送达。不选就不是配送员。">?</i></label></div><div class="user-picker" id="deliveryPicker"><span class="ant-input-affix-wrapper"><input id="deliveryInput" autocomplete="off" placeholder="不是配送员可不选；搜索昵称 / 手机号"><button class="clear" id="deliveryClear" type="button" aria-label="清除" hidden>✕</button></span><div class="user-drop" id="deliveryDrop" hidden></div></div></div>
+        <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required">启用状态</label></div><div class="status-control" style="height:32px"><button class="ant-switch ant-switch-checked" id="accountEnabledSwitch" type="button" role="switch" aria-checked="true" aria-label="启用状态"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button><span id="accountEnabledText">启用</span></div></div>
+      </div>
+    </form>
+  </div>
+  <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" id="confirmAccount" type="button">确认新增</button></div>
+</div></div></div></div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/user-samples.js"></script>
+<script>
+// 账号管理：后台员工账号；状态开关启用 / 禁用（二次确认），超级管理员不能禁用；编辑可改资料、角色，密码选填（不填不修改，登录账号不可改），有业务操作记录的账号不能删除
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt, esc = A.esc;
+  const accounts = [
+    { login: 'admin', name: '管理员', phone: '13800000001', email: 'admin@euhorychiirian.com', role: '超级管理员', createdAt: '2025-12-01 09:00', enabled: true, business: true, self: true },
+    { login: 'zhouyu', name: '周雨', phone: '13800000016', email: 'zhouyu@euhorychiirian.com', role: '商品运营', createdAt: '2026-02-18 14:26', enabled: true, business: true },
+    { login: 'chenmo', name: '陈默', phone: '13800000027', email: 'chenmo@euhorychiirian.com', role: '店长', createdAt: '2026-06-07 11:08', enabled: true, business: false, deliveryUser: 'U1000421' },
+    { login: 'linxi', name: '林溪', phone: '13800000035', email: 'linxi@euhorychiirian.com', role: '客服', createdAt: '2026-07-12 16:40', enabled: false, business: false }
+  ];
+  const SUPER = '超级管理员';
+  const switchHtml = (on, attr, locked) => `<button class="ant-switch${on ? ' ant-switch-checked' : ''}${locked ? ' ant-switch-disabled' : ''}" ${attr} type="button" role="switch" aria-checked="${on}" aria-label="启用状态"${locked ? ` disabled title="${SUPER}不能禁用"` : ''}><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>`;
+  let activeStatus = 'all', editing = null, formEnabled = true, formDelivery = '';
+  // 可选的小程序用户：正常状态且已授权手机号的用户（手机号唯一，用来识别）；一个小程序账号只能关联一个后台账号
+  const miniUsers = XWUsers.list().filter(u => u.status === 'normal' && u.phone), userById = id => miniUsers.find(u => u.id === id);
+
+  let sortState = { key: '', dir: '' };
+  function render() {
+    const login = $('loginQuery').value.trim().toLowerCase(), name = $('nameQuery').value.trim().toLowerCase(), phone = $('phoneQuery').value.trim(), email = $('emailQuery').value.trim().toLowerCase(), role = $('roleQuery').value, from = $('dateFrom').value, to = $('dateTo').value;
+    // 页签：全部 / 已启用 / 已禁用（已禁用带数量）
+    const tabs = [['all', '全部'], ['enabled', '已启用'], ['disabled', '已禁用']];
+    $('tabs').querySelector('.ant-tabs-nav-list').innerHTML = tabs.map(([k, v]) => `<div class="ant-tabs-tab${activeStatus === k ? ' ant-tabs-tab-active' : ''}" data-status="${k}"><div class="ant-tabs-tab-btn" role="tab">${v}${k === 'disabled' ? `<span class="count">${accounts.filter(a => !a.enabled).length}</span>` : ''}</div></div>`).join('') + '<div class="ant-tabs-ink-bar ant-tabs-ink-bar-animated"></div>';
+    A.inkBar($('tabs'));
+    // 创建时间可点击排序
+    const list = A.sortRows(accounts.filter(a => (activeStatus === 'all' || (activeStatus === 'enabled') === a.enabled) && (!login || a.login.includes(login)) && (!name || a.name.toLowerCase().includes(name)) && (!phone || a.phone.includes(phone)) && (!email || a.email.includes(email)) && (!role || a.role === role) && (!from || a.createdAt >= from) && (!to || a.createdAt <= to)), sortState, (a, k) => a[k]);
+    A.pager($('pager'), list, page => {
+      $('accountRows').innerHTML = page.map(a => `<tr class="ant-table-row"><td class="ant-table-cell"><span class="account-name">${esc(a.login)}</span>${a.self ? '<span class="cell-sub">当前账号</span>' : ''}</td><td class="ant-table-cell">${esc(a.name)}</td><td class="ant-table-cell">${esc(a.phone) || '—'}</td><td class="ant-table-cell">${esc(a.email) || '—'}</td>`
+        + `<td class="ant-table-cell"><span class="ant-tag ${a.role === '超级管理员' ? 'ant-tag-orange' : 'ant-tag-magenta'}">${esc(a.role)}</span></td><td class="ant-table-cell">${userById(a.deliveryUser) ? `<span class="status-dot ok">${esc(userById(a.deliveryUser).name)}</span><span class="cell-sub">${esc(userById(a.deliveryUser).phone)}</span>` : '<span class="muted">—</span>'}</td><td class="ant-table-cell">${a.createdAt}</td>`
+        + `<td class="ant-table-cell"><div class="status-control">${switchHtml(a.enabled, `data-toggle="${esc(a.login)}"`, a.role === SUPER)}<span>${a.enabled ? '启用' : '禁用'}</span></div></td>`
+        + `<td class="ant-table-cell"><div class="row-actions"><a data-edit="${esc(a.login)}">编辑</a><a class="ant-btn-link danger" data-delete="${esc(a.login)}">删除</a></div></td></tr>`).join('')
+        || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="9">没有符合当前条件的管理账号</td></tr>';
+    });
+  }
+  // 配送员小程序账号：选中后输入框显示「昵称（手机号）」，可清除
+  const userLabel = u => `${u.name}（${u.phone}）`;
+  function setFormDelivery(id) {
+    formDelivery = id || ''; const u = userById(formDelivery);
+    $('deliveryInput').value = u ? userLabel(u) : ''; $('deliveryClear').hidden = !u;
+  }
+  function setFormEnabled(value) {
+    formEnabled = value;
+    $('accountEnabledSwitch').classList.toggle('ant-switch-checked', value); $('accountEnabledSwitch').setAttribute('aria-checked', String(value));
+    $('accountEnabledText').textContent = value ? '启用' : '禁用';
+  }
+  // 角色为超级管理员时：固定启用，开关置灰不可改
+  function lockSuperEnabled() {
+    const locked = $('accountRole').value === SUPER, sw = $('accountEnabledSwitch');
+    if (locked) setFormEnabled(true);
+    sw.disabled = locked; sw.classList.toggle('ant-switch-disabled', locked);
+    locked ? sw.title = `${SUPER}不能禁用` : sw.removeAttribute('title');
+  }
+  // 新增 / 编辑共用弹窗：编辑时登录账号只读，密码选填（不填不修改）；新增时密码必填
+  function openForm(a) {
+    editing = a || null; $('accountForm').reset();
+    $('accountModalTitle').textContent = a ? '编辑账号' : '新增账号';
+    $('accountLogin').readOnly = !!a;
+    if (a) { $('accountLogin').value = a.login; $('accountName').value = a.name; $('accountPhone').value = a.phone; $('accountEmail').value = a.email; $('accountRole').value = a.role; }
+    $('accountPassword').required = !a; $('accountPasswordLabel').classList.toggle('ant-form-item-required', !a);
+    $('accountPassword').placeholder = a ? '不填则不修改密码' : '至少 8 位，需包含字母和数字';
+    $('confirmAccount').textContent = a ? '保存修改' : '确认新增';
+    setFormEnabled(a ? a.enabled : true); setFormDelivery(a ? a.deliveryUser : ''); lockSuperEnabled();
+    A.openModal('accountModal');
+  }
+
+  $('accountRows').onclick = e => {
+    const edit = e.target.closest('[data-edit]'), del = e.target.closest('[data-delete]'), tog = e.target.closest('[data-toggle]');
+    const find = el => accounts.find(a => a.login === (el.dataset.edit || el.dataset.delete || el.dataset.toggle));
+    if (edit) return openForm(find(edit));
+    if (del) {
+      const a = find(del);
+      if (a.business) return A.message('该员工已有业务操作记录，不能删除', 'warning');
+      return A.confirm({ title: '删除管理账号', content: `删除后该员工将无法登录管理后台，确认删除 ${a.name}（${a.login}）？`, okText: '确认删除', danger: true, onOk: () => { accounts.splice(accounts.indexOf(a), 1); render(); A.message('管理账号已删除'); } });
+    }
+    if (tog) {
+      const a = find(tog), enabled = !a.enabled;
+      if (a.role === SUPER) return;
+      A.confirm({ title: enabled ? '启用账号' : '禁用账号', content: enabled ? '启用后该账号可正常登录后台。' : '禁用后该账号将无法登录后台。', okText: enabled ? '确认启用' : '确认禁用', danger: !enabled, onOk: () => { a.enabled = enabled; render(); A.message(enabled ? '管理账号已启用' : '管理账号已禁用'); } });
+    }
+  };
+  $('tabs').onclick = e => { const t = e.target.closest('[data-status]'); if (!t) return; activeStatus = t.dataset.status; render(); };
+  $('searchBtn').onclick = render;
+  $('resetBtn').onclick = () => { $('filters').querySelectorAll('input, select').forEach(x => x.value = ''); render(); };
+  $('addAccount').onclick = () => openForm(null);
+  // 弹窗里的启用开关：切换前二次确认，取消则保持原状
+  $('accountEnabledSwitch').onclick = () => {
+    if ($('accountRole').value === SUPER) return;
+    const enabled = !formEnabled;
+    A.confirm({ title: enabled ? '启用账号' : '禁用账号', content: enabled ? '启用后该账号可正常登录后台，保存后生效。' : '禁用后该账号将无法登录后台，保存后生效。', okText: enabled ? '确认启用' : '确认禁用', danger: !enabled, onOk: () => setFormEnabled(enabled) });
+  };
+  // 配送员小程序账号下拉：按昵称、手机号搜索；已被其他后台账号关联的置灰；↑↓ 选择、回车确认、Esc 收起
+  (() => {
+    const picker = $('deliveryPicker'), input = $('deliveryInput'), drop = $('deliveryDrop');
+    let items = [], active = 0;
+    const taken = u => accounts.some(a => a !== editing && a.deliveryUser === u.id);
+    const draw = () => {
+      const q = input.value.trim().toLowerCase(), cur = userById(formDelivery);
+      items = miniUsers.filter(u => !q || (cur && input.value === userLabel(cur)) || [u.name, u.phone].some(v => (v || '').toLowerCase().includes(q)));
+      active = Math.min(active, Math.max(0, items.length - 1));
+      drop.innerHTML = items.map((u, i) => `<div class="opt${i === active ? ' active' : ''}${taken(u) ? ' disabled' : ''}" data-i="${i}"><span class="xw-avatar">${esc(u.name.slice(0, 1))}</span><span class="main"><b>${esc(u.name)}</b><small>${esc(u.phone)}</small></span>${taken(u) ? '<span class="side">已关联其他账号</span>' : ''}</div>`).join('') || '<div class="empty">没有匹配的小程序用户</div>';
+      drop.hidden = false; picker.classList.add('open');
+    };
+    const close = () => { drop.hidden = true; picker.classList.remove('open'); setFormDelivery(formDelivery); };
+    const pick = u => { if (!u || taken(u)) return; formDelivery = u.id; drop.hidden = true; picker.classList.remove('open'); setFormDelivery(u.id); input.blur(); };
+    input.addEventListener('focus', () => { input.select(); active = Math.max(0, miniUsers.findIndex(u => u.id === formDelivery)); draw(); });
+    input.addEventListener('input', () => { active = 0; draw(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') return close();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length); draw(); }
+      if (e.key === 'Enter') { e.preventDefault(); pick(items[active]); }
+    });
+    drop.addEventListener('mousedown', e => e.preventDefault());
+    drop.addEventListener('click', e => { const o = e.target.closest('[data-i]'); if (o) pick(items[Number(o.dataset.i)]); });
+    document.addEventListener('mousedown', e => { if (!picker.contains(e.target) && !drop.hidden) close(); });
+    $('deliveryClear').onclick = e => { e.stopPropagation(); setFormDelivery(''); };
+  })();
+  $('accountRole').onchange = lockSuperEnabled;
+  $('confirmAccount').onclick = () => {
+    const form = $('accountForm'), password = $('accountPassword').value;
+    if (!form.checkValidity()) return form.reportValidity();
+    if (password && !/^(?=.*[A-Za-z])(?=.*[0-9]).{8,}$/.test(password)) return A.message('密码至少 8 位，需包含字母和数字', 'warning');
+    const login = $('accountLogin').value.trim().toLowerCase(), name = $('accountName').value.trim(), phone = $('accountPhone').value.trim(), email = $('accountEmail').value.trim().toLowerCase(), role = $('accountRole').value;
+    if (!editing && accounts.some(a => a.login === login)) return A.message('登录账号已存在', 'warning');
+    if (editing) { Object.assign(editing, { name, phone, email, role, enabled: formEnabled, deliveryUser: formDelivery }); A.closeModal('accountModal'); render(); return A.message(password ? '账号资料与密码已更新' : '账号资料已更新'); }
+    accounts.push({ login, name, phone, email, role, createdAt: '2026-08-17 10:00', enabled: formEnabled, deliveryUser: formDelivery, business: false });
+    A.closeModal('accountModal'); render(); A.message('管理账号已新增');
+  };
+  window.addEventListener('resize', () => A.inkBar($('tabs')));
+  sortState = A.sortable(document.querySelector('.ant-table-thead'), st => { sortState = st; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

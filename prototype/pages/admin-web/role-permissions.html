@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>角色权限 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    .xw-admin .ant-table-tbody>tr>td{vertical-align:middle}
+    .role-name{font-weight:500}.role-name+.ant-tag{margin-left:6px}
+    .perm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .perm-list{border:1px solid var(--xw-border);border-radius:12px}
+    .perm-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 14px}.perm-row+.perm-row{border-top:1px solid var(--xw-split)}
+    .perm-row>b{font-weight:500}.perm-row>div{display:flex;flex-wrap:wrap;gap:8px 20px}
+    .xw-admin .ant-checkbox-wrapper+.ant-checkbox-wrapper{margin-left:0}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main xw-scroll-page">
+    <div class="page-head"><h1 class="page-title">角色权限</h1><div class="page-extra"><button class="ant-btn ant-btn-primary ant-btn-round" id="addRole" type="button">新增角色</button></div></div>
+    <section class="glass-card list-card">
+      <div class="filter-row inline">
+        <div class="filter-grid">
+          <input class="ant-input" id="nameFilter" type="search" placeholder="角色名">
+          <select class="ant-input" id="statusFilter"><option value="">全部状态</option><option value="on">启用</option><option value="off">停用</option></select>
+          <div class="filter-actions"><button class="ant-btn" id="resetBtn" type="button">重置</button><button class="ant-btn ant-btn-primary" id="searchBtn" type="button">查询</button></div>
+        </div>
+      </div>
+      <div class="scroll-body ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content">
+        <table style="table-layout:fixed"><colgroup><col style="width:16%"><col><col style="width:100px"><col style="width:12%"><col style="width:90px"><col style="width:160px"><col style="width:90px"></colgroup>
+          <thead class="ant-table-thead"><tr><th class="ant-table-cell">角色名</th><th class="ant-table-cell">角色说明</th><th class="ant-table-cell" data-sort="accounts">账号数量</th><th class="ant-table-cell">页面权限</th><th class="ant-table-cell">状态</th><th class="ant-table-cell" data-sort="createdAt">创建时间</th><th class="ant-table-cell">操作</th></tr></thead>
+          <tbody class="ant-table-tbody" id="rows"></tbody>
+        </table>
+      </div></div></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="ant-modal-root" id="roleModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:640px;max-width:calc(100vw - 48px)"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="roleTitle">新增角色</div></div>
+  <div class="ant-modal-body"><div class="ant-form ant-form-vertical">
+    <div class="ant-form-item"><div class="ant-form-item-label"><label class="ant-form-item-required" for="roleName">角色名</label></div><input class="ant-input" id="roleName" maxlength="20" placeholder="请输入角色名"></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label for="roleDesc">角色说明</label></div><input class="ant-input" id="roleDesc" maxlength="50" placeholder="选填"></div>
+    <div class="ant-form-item" style="margin-bottom:0">
+      <div class="perm-head"><div class="ant-form-item-label" style="padding:0"><label class="ant-form-item-required">页面权限</label></div><label class="ant-checkbox-wrapper"><span class="ant-checkbox"><input type="checkbox" class="ant-checkbox-input" id="checkAll"><span class="ant-checkbox-inner"></span></span><span>全选</span></label></div>
+      <div class="perm-list" id="permList"></div>
+    </div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" type="button" data-close>取消</button><button class="ant-btn ant-btn-primary" id="saveRole" type="button">保存</button></div>
+</div></div></div></div>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script>
+<script>
+// 角色权限：按菜单页面授权；状态为开关（停用后该角色的账号无法登录后台），编辑可改名称、说明和页面权限；超级管理员固定拥有全部权限
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt, esc = A.esc, KEY = 'xw-roles-v3';
+  // 与左侧菜单一致
+  const PAGES = [
+    ['工作台', [['workbench.html', '工作台']]],
+    ['商品管理', [['product-data.html', '品类管理'], ['product-list.html', '商品列表'], ['shipping-config.html', '配送配置']]],
+    ['订单', [['order-list.html', '订单']]],
+    ['用户', [['user-list.html', '用户']]],
+    ['数据中心', [['analytics-overview.html', '经营概览'], ['product-analysis.html', '商品分析'], ['user-analysis.html', '用户分析']]],
+    ['系统管理', [['system-config.html', '系统配置'], ['account-list.html', '账号管理'], ['role-permissions.html', '角色权限']]]
+  ];
+  const ALL = PAGES.flatMap(g => g[1].map(p => p[0]));
+  const DEFAULT = [
+    { id: 'super', name: '超级管理员', desc: '拥有全部页面权限', accounts: 1, pages: ALL, on: true, createdAt: '2026-06-01 09:00', locked: true },
+    { id: 'manager', name: '店长', desc: '负责商品、订单、配送和用户', accounts: 2, pages: ['workbench.html', 'product-data.html', 'product-list.html', 'shipping-config.html', 'order-list.html', 'user-list.html', 'analytics-overview.html', 'product-analysis.html', 'user-analysis.html'], on: true, createdAt: '2026-06-01 09:30' },
+    { id: 'operator', name: '商品运营', desc: '负责商品上下架和品类', accounts: 1, pages: ['workbench.html', 'product-data.html', 'product-list.html', 'product-analysis.html'], on: true, createdAt: '2026-07-12 14:20' },
+    { id: 'service', name: '客服', desc: '查询订单、登记退款、查看用户', accounts: 3, pages: ['order-list.html', 'user-list.html'], on: false, createdAt: '2026-08-05 10:36' }
+  ];
+  let roles = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEFAULT); } catch (e) { return structuredClone(DEFAULT); } })(), editing = null;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(roles)); } catch (e) {} };
+  const now = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  let sortState = { key: '', dir: '' };
+  function render() {
+    const kw = $('nameFilter').value.trim(), st = $('statusFilter').value;
+    // 账号数量、创建时间可点击排序
+    const rows = A.sortRows(roles.filter(r => (!kw || r.name.includes(kw)) && (!st || (st === 'on') === r.on)), sortState, (r, k) => r[k]);
+    $('rows').innerHTML = rows.map(r => `<tr class="ant-table-row"><td class="ant-table-cell"><span class="role-name">${esc(r.name)}</span>${r.locked ? '<span class="ant-tag ant-tag-magenta">内置</span>' : ''}</td><td class="ant-table-cell${r.desc ? '' : ' muted'}">${esc(r.desc) || '—'}</td><td class="ant-table-cell">${r.accounts}</td><td class="ant-table-cell">${r.pages.length === ALL.length ? '全部页面' : r.pages.length + ' 个页面'}</td>`
+      + `<td class="ant-table-cell"><button class="ant-switch${r.on ? ' ant-switch-checked' : ''}${r.locked ? ' ant-switch-disabled' : ''}" data-toggle="${r.id}" type="button" role="switch" aria-checked="${r.on}" aria-label="角色启用" ${r.locked ? 'disabled title="内置角色不可停用"' : ''}><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button></td><td class="ant-table-cell">${r.createdAt}</td>`
+      + `<td class="ant-table-cell"><a data-edit="${r.id}">${r.locked ? '查看' : '编辑'}</a></td></tr>`).join('') || '<tr class="ant-table-placeholder"><td class="ant-table-cell" colspan="7">没有符合条件的角色</td></tr>';
+  }
+  // 复选框：按 input 状态同步 Ant Design 的选中、半选、禁用样式
+  const paint = input => {
+    const box = input.parentElement, wrap = box.parentElement;
+    box.classList.toggle('ant-checkbox-checked', input.checked); box.classList.toggle('ant-checkbox-indeterminate', input.indeterminate);
+    box.classList.toggle('ant-checkbox-disabled', input.disabled); wrap.classList.toggle('ant-checkbox-wrapper-disabled', input.disabled);
+  };
+  const checkbox = (value, label, checked) => `<label class="ant-checkbox-wrapper"><span class="ant-checkbox"><input type="checkbox" class="ant-checkbox-input" value="${value}" ${checked ? 'checked' : ''}><span class="ant-checkbox-inner"></span></span><span>${label}</span></label>`;
+  function openModal(role) {
+    editing = role;
+    const locked = !!(role && role.locked), picked = role ? role.pages : [];
+    $('roleTitle').textContent = !role ? '新增角色' : locked ? '查看角色' : '编辑角色';
+    $('roleName').value = role ? role.name : ''; $('roleDesc').value = role ? role.desc : '';
+    $('permList').innerHTML = PAGES.map(([group, pages]) => `<div class="perm-row"><b>${group}</b><div>${pages.map(([file, label]) => checkbox(file, label, picked.includes(file))).join('')}</div></div>`).join('');
+    document.querySelectorAll('#roleModal input').forEach(i => i.disabled = locked);
+    $('saveRole').hidden = locked; syncAll();
+    A.openModal('roleModal');
+  }
+  const picks = () => [...$('permList').querySelectorAll('input:checked')].map(i => i.value);
+  function syncAll() {
+    const n = picks().length; $('checkAll').checked = n === ALL.length; $('checkAll').indeterminate = n > 0 && n < ALL.length;
+    document.querySelectorAll('#roleModal .ant-checkbox-input').forEach(paint);
+  }
+  $('permList').onchange = syncAll;
+  $('checkAll').onchange = () => { $('permList').querySelectorAll('input').forEach(i => i.checked = $('checkAll').checked); syncAll(); };
+  $('addRole').onclick = () => openModal(null);
+  $('saveRole').onclick = () => {
+    const name = $('roleName').value.trim(), desc = $('roleDesc').value.trim(), pages = picks();
+    if (!name) return A.message('请输入角色名', 'warning');
+    if (roles.some(r => r.name === name && r !== editing)) return A.message('角色名已存在', 'warning');
+    if (!pages.length) return A.message('请至少选择一个页面', 'warning');
+    if (editing) Object.assign(editing, { name, desc, pages });
+    else roles.push({ id: 'r' + Date.now(), name, desc, accounts: 0, pages, on: true, createdAt: now() });
+    save(); A.closeModal('roleModal'); A.message(editing ? '角色已保存' : '角色已新增'); render();
+  };
+  // 编辑 / 查看；启用停用开关二次确认
+  $('rows').onclick = e => {
+    const edit = e.target.closest('[data-edit]'), tog = e.target.closest('[data-toggle]');
+    if (edit) return openModal(roles.find(r => r.id === edit.dataset.edit));
+    if (!tog || tog.disabled) return;
+    const r = roles.find(x => x.id === tog.dataset.toggle), next = !r.on;
+    A.confirm({ title: next ? '启用角色' : '停用角色', content: next ? `启用后「${r.name}」的账号可正常登录后台。` : `停用后「${r.name}」的 ${r.accounts} 个账号将无法登录后台。`, okText: next ? '确认启用' : '确认停用', danger: !next, onOk: () => { r.on = next; save(); A.message(next ? '已启用' : '已停用'); render(); } });
+  };
+  $('searchBtn').onclick = render;
+  $('resetBtn').onclick = () => { $('nameFilter').value = ''; $('statusFilter').value = ''; render(); };
+  $('nameFilter').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
+  sortState = A.sortable(document.querySelector('.ant-table-thead'), st => { sortState = st; render(); });
+  render();
+  if (typeof registerStates === 'function') registerStates({ '弹窗': { '关闭': () => A.closeModal('roleModal'), '新增角色': () => openModal(null), '编辑角色': () => openModal(roles.find(r => r.id === 'manager')) } });
+})();
+</script>
+</body>
+</html>

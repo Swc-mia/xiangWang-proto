@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>商品新增/编辑 · 湘旺槟榔管理后台</title>
+  <link rel="stylesheet" href="../../assets/vendor/antd-4.24.16.variable.min.css">
+  <link rel="stylesheet" href="../../assets/xw-antd.css">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/wang-mark.svg">
+  <style>
+    /* 表单：每行三列 */
+    .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+    .xw-admin .ant-card-extra{padding:0}
+    .xw-admin .ant-form-item-extra{margin-top:4px;color:var(--xw-text-3);font-size:12px}
+    .card-tip{margin-left:8px;color:var(--xw-text-3);font-size:12px;font-weight:400}
+    /* 必填校验：出错才显示提示 */
+    .xw-admin .ant-form-item .ant-form-item-explain{display:none;margin-top:4px}
+    .xw-admin .ant-form-item-has-error .ant-form-item-explain{display:block}
+    .xw-admin .ant-form-item-has-error .ant-input,.xw-admin .ant-form-item-has-error .multi-trigger{border-color:var(--ant-error-color)}
+    .ant-form-item-explain-error{color:var(--ant-error-color);font-size:12px}
+    .shipping-hint{margin:6px 0 0;color:var(--xw-text-2);font-size:12px;line-height:1.6}
+    /* 品类单选（admin-category-picker 生成 .multi 结构）：仿 Ant Design 下拉框 */
+    .multi{position:relative}
+    .multi-trigger{width:100%;height:32px;padding:0 28px 0 11px;border:1px solid var(--xw-border);border-radius:8px;background:#fff;color:var(--xw-text);font:inherit;text-align:left;cursor:pointer;position:relative;transition:border-color .2s}
+    .multi-trigger span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .multi-trigger::after{content:"";position:absolute;right:12px;top:11px;width:6px;height:6px;border-right:1px solid var(--xw-text-3);border-bottom:1px solid var(--xw-text-3);transform:rotate(45deg)}
+    .multi-trigger:hover,.multi.open .multi-trigger{border-color:var(--ant-primary-color-hover)}
+    .multi.open .multi-trigger{box-shadow:0 0 0 2px var(--ant-primary-color-outline)}
+    .multi-menu{display:none;position:absolute;z-index:20;left:0;right:0;top:36px;padding:4px;border-radius:8px;background:#fff;box-shadow:0 6px 16px rgba(31,29,27,.12)}
+    .multi.open .multi-menu{display:block}
+    .multi-option{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:6px;cursor:pointer}
+    .multi-option:hover{background:var(--ant-primary-1)}
+    .multi-option input{accent-color:var(--ant-primary-color);margin:0}
+    /* 商品媒体：Ant Design 照片墙 */
+    .media-group+.media-group{margin-top:24px}
+    .media-group-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+    .media-group-head h3{margin:0;font-size:14px;font-weight:500;color:var(--xw-text)}
+    .media-group-head h3 em{color:var(--ant-error-color);font-style:normal}
+    .media-group-head span{color:var(--xw-text-3);font-size:12px}
+    .media-list{display:flex;flex-wrap:wrap;gap:12px}
+    .media-list .contents{display:contents}
+    .media-list::before,.media-list::after{display:none}
+    .ant-card-body>.ant-form{margin-bottom:-16px}
+    .xw-admin .media-list .ant-upload-list-picture-card-container,.xw-admin .media-list .ant-upload.ant-upload-select-picture-card{margin:0}
+    .xw-admin .media-list .portrait{height:156px}
+    .xw-admin .ant-upload-list-picture-card .ant-upload-list-item{border-color:var(--xw-border);border-radius:8px;background:#fff}
+    .xw-admin .ant-upload-list-item-info::before{border-radius:4px}
+    .xw-admin .ant-upload-list-picture-card .ant-upload-list-item-thumbnail img{object-fit:cover}
+    .ant-upload-list-item-actions{display:flex;gap:4px}
+    .xw-admin .ant-upload-list-item-actions .ant-btn{color:rgba(255,255,255,.9);background:transparent;border:0}
+    .xw-admin .ant-upload-list-item-actions .ant-btn:hover{color:#fff;background:rgba(255,255,255,.15)}
+    .media-kind-label{position:absolute;left:8px;bottom:8px;z-index:2;padding:0 6px;border-radius:4px;background:var(--ant-primary-color);color:#fff;font-size:12px;line-height:20px}
+    .xw-admin .ant-upload.ant-upload-select-picture-card{border-color:var(--xw-border);border-radius:8px;background:var(--xw-subtle)}
+    .xw-admin .ant-upload.ant-upload-select-picture-card:hover{border-color:var(--ant-primary-color)}
+    .ant-upload-select-picture-card>.ant-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--xw-text-2)}
+    .ant-upload-select-picture-card .anticon{font-size:16px}.upload-text{margin-top:6px;font-size:12px}
+    /* SKU 表格 */
+    #skuTable th:first-child,#skuTable td.sku-combo{display:none}
+    .xw-admin #skuTable .ant-table-tbody>tr>td{vertical-align:middle}
+    #skuTable .ant-input{width:100%}
+    #skuTable .sku-code-invalid{border-color:var(--ant-error-color)}
+    #skuTable .stock-warning{border-color:var(--ant-warning-color);color:var(--ant-warning-color)}
+    .sku-sales{font-variant-numeric:tabular-nums}
+    .sku-tier-summary{display:block;margin-top:2px;color:var(--xw-text-3);font-size:12px;line-height:18px;white-space:normal}
+    .sku-tier-cell a{cursor:pointer}
+    /* 阶梯价弹窗 */
+    .tier-base-price{margin:0;font-size:15px;font-weight:500;color:var(--ant-primary-color)}
+    .tier-rule-tip{margin:6px 0 16px;color:var(--xw-text-2);font-size:12px;line-height:1.7}
+    .tier-edit-head,.tier-edit-row{display:grid;grid-template-columns:1fr 1fr 40px;gap:12px;align-items:center;margin-bottom:12px}
+    .tier-edit-head{color:var(--xw-text-2);font-size:12px}
+    .tier-edit-row a{cursor:pointer}
+    .tier-error{min-height:20px;margin-top:8px}
+    #addPriceTier{display:flex;align-items:center;justify-content:center;gap:6px}
+    .batch-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+    .preview-body{display:grid;place-items:center;max-height:70vh;overflow:auto}
+    .preview-body img,.preview-body video{max-width:100%;max-height:68vh;border-radius:8px}
+  </style>
+</head>
+<body class="xw-admin">
+<div class="xw-layout">
+  <aside id="xwSider"></aside>
+  <main class="xw-main">
+    <div class="page-head sticky-actions">
+      <div class="page-head-left"><button class="ant-btn back-btn" id="backBtn" type="button" aria-label="返回商品列表"></button><h1 class="page-title" id="pageTitle">编辑商品</h1></div>
+      <div class="page-extra"><select id="pageEditLanguage" hidden><option value="zh">中文</option></select><button class="ant-btn ant-btn-dangerous ant-btn-round" id="deleteProduct" type="button">删除</button><button class="ant-btn ant-btn-primary ant-btn-round" id="saveBtn" type="submit" form="productForm">保存修改</button></div>
+    </div>
+    <form id="productForm" novalidate>
+      <div class="stack">
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">基础信息</div></div></div><div class="ant-card-body">
+          <div class="ant-form ant-form-vertical"><div class="form-grid">
+            <div class="ant-form-item localized-field" data-product-locale="zh" data-required><div class="ant-form-item-label"><label class="ant-form-item-required" for="nameInput">商品名称</label></div><input class="ant-input" id="nameInput" placeholder="请输入中文（简体）商品名称"><div class="ant-form-item-explain"><div class="ant-form-item-explain-error">请输入中文（简体）商品名称</div></div></div>
+            <div class="ant-form-item localized-field" data-product-locale="en" data-required hidden><div class="ant-form-item-label"><label class="ant-form-item-required" for="nameEnInput">商品名称</label></div><input class="ant-input" id="nameEnInput" placeholder="请输入 English 商品名称"><div class="ant-form-item-explain"><div class="ant-form-item-explain-error">请输入 English 商品名称</div></div></div>
+            <input type="hidden" id="codeInput">
+            <div class="ant-form-item" data-required><div class="ant-form-item-label"><label class="ant-form-item-required">商品品类</label></div><select id="categoryInput" hidden><option value="">请选择商品品类</option></select><div id="categoryPicker"></div><div class="ant-form-item-explain"><div class="ant-form-item-explain-error">请选择商品品类</div></div></div>
+            <div class="ant-form-item" data-required><div class="ant-form-item-label"><label class="ant-form-item-required" for="saleStatus">商品状态</label></div><select class="ant-input" id="saleStatus"><option value="online">上架</option><option value="offline">下架</option></select></div>
+          </div></div>
+        </div></div>
+
+        <!-- 配送方式：全店统一配置，编辑页不显示 -->
+        <div class="ant-card" hidden aria-hidden="true"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">配送方式</div></div></div><div class="ant-card-body">
+          <div class="form-grid">
+            <div><div class="text-2">支持方式</div><div>外卖 · 自提 · 快递</div><p class="shipping-hint">收货地址在地图上选点且在门店配送范围内可选外卖；超出范围或没有地图选点时只能快递或自提。三种方式都不收运费。</p></div>
+            <div><div class="text-2">全店配送规则</div><div id="shippingRuleSummary"></div><p class="shipping-hint">快递起送条件按整笔订单所有商品合计计算，配送范围和起送条件前往<a href="shipping-config.html">配送配置</a>统一设置。</p></div>
+          </div>
+        </div></div>
+
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">限购设置</div></div></div><div class="ant-card-body">
+          <div class="ant-form ant-form-vertical"><div class="form-grid">
+            <div class="ant-form-item"><div class="ant-form-item-label"><label for="orderLimit">单笔购买上限</label></div><input class="ant-input" id="orderLimit" type="number" min="1" placeholder="不填写表示不限制"></div>
+            <div class="ant-form-item"><div class="ant-form-item-label"><label for="userLimit">每人累计购买上限</label></div><input class="ant-input" id="userLimit" type="number" min="1" placeholder="不填写表示不限制"></div>
+          </div></div>
+        </div></div>
+
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">商品媒体</div></div></div><div class="ant-card-body">
+          <section class="media-group">
+            <div class="media-group-head"><h3>商品图片 <em>*</em></h3><span>JPG、PNG、WebP，单张不超过 5MB；第 1 张为主图，最多 10 张。建议 1:1 正方形、不小于 800×800 px，纯白或浅灰（#F7F7F7）底，商品居中、四周留白；图片底部约 1/4 可能被「剩 N 包」库存提示压住，不要放文字</span></div>
+            <div class="ant-upload-list ant-upload-list-picture-card media-list"><div class="contents" id="mainGallery"></div><div class="contents" id="gallery"></div></div>
+          </section>
+          <section class="media-group">
+            <div class="media-group-head"><h3>商品详情 <em>*</em></h3><span>JPG、PNG、WebP，单张不超过 5MB；最多 20 张，按顺序竖向拼接展示。建议宽 1125 px（不小于 750 px），高度不限</span></div>
+            <div class="ant-upload-list ant-upload-list-picture-card media-list" id="detailGallery"></div>
+          </section>
+          <input id="fileInput" type="file" accept="image/*" hidden>
+        </div></div>
+
+        <!-- 规格属性：单 SKU 商品不显示，逻辑保留 -->
+        <div class="ant-card" hidden aria-hidden="true"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">规格属性</div><div class="ant-card-extra"><button class="ant-btn ant-btn-sm" id="addAttribute" type="button">新增属性</button></div></div></div><div class="ant-card-body"><div id="attributeList"></div></div></div>
+
+        <div class="ant-card"><div class="ant-card-head"><div class="ant-card-head-wrapper"><div class="ant-card-head-title">SKU 设置</div><div class="ant-card-extra"><button class="ant-btn ant-btn-sm" id="batchSet" type="button">批量设置</button></div></div></div><div class="ant-card-body">
+          <div class="ant-table-wrapper"><div class="ant-table"><div class="ant-table-container"><div class="ant-table-content" id="skuTable"></div></div></div></div>
+        </div></div>
+      </div>
+    </form>
+  </main>
+</div>
+
+<div class="ant-modal-root" id="attributeModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:440px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="attributeModalTitle">新增规格属性</div></div>
+  <div class="ant-modal-body"><select id="attributeEditLanguage" hidden><option value="zh">中文</option></select><div class="ant-form ant-form-vertical">
+    <div class="ant-form-item localized-field" data-product-locale="zh"><div class="ant-form-item-label"><label class="ant-form-item-required" for="newAttrName">属性名称</label></div><input class="ant-input" id="newAttrName" placeholder="请输入中文（简体）属性名称"></div>
+    <div class="ant-form-item localized-field" data-product-locale="en" hidden><div class="ant-form-item-label"><label class="ant-form-item-required" for="newAttrNameEn">属性名称</label></div><input class="ant-input" id="newAttrNameEn" placeholder="请输入 English 属性名称"></div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" data-close type="button">取消</button><button class="ant-btn ant-btn-primary" id="confirmAttribute" type="button">确认新增</button></div>
+</div></div></div></div>
+
+<div class="ant-modal-root" id="valueModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:440px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="valueModalTitle">新增属性值</div></div>
+  <div class="ant-modal-body"><select id="valueEditLanguage" hidden><option value="zh">中文</option></select><div class="ant-form ant-form-vertical">
+    <div class="ant-form-item localized-field" data-product-locale="zh" id="valueNameZhField"><div class="ant-form-item-label"><label class="ant-form-item-required" id="valueNameZhLabel" for="newValueName">属性值</label></div><input class="ant-input" id="newValueName" placeholder="请输入中文（简体）属性值"></div>
+    <div class="ant-form-item localized-field" data-product-locale="en" id="valueNameEnField" hidden><div class="ant-form-item-label"><label class="ant-form-item-required" id="valueNameEnLabel" for="newValueNameEn">属性值</label></div><input class="ant-input" id="newValueNameEn" placeholder="请输入 English 属性值"></div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" data-close type="button">取消</button><button class="ant-btn ant-btn-primary" id="confirmValue" type="button">确认添加</button></div>
+</div></div></div></div>
+
+<div class="ant-modal-root" id="batchModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:480px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title">批量设置 SKU</div></div>
+  <div class="ant-modal-body"><div class="ant-form ant-form-vertical batch-grid">
+    <div class="ant-form-item"><div class="ant-form-item-label"><label for="batchPrice">售价</label></div><input class="ant-input" id="batchPrice" type="number" min="0" placeholder="¥"></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label for="batchOriginal">原价</label></div><input class="ant-input" id="batchOriginal" type="number" min="0" placeholder="¥"></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label for="batchStock">库存</label></div><input class="ant-input" id="batchStock" type="number" min="0"></div>
+    <div class="ant-form-item"><div class="ant-form-item-label"><label for="batchAlert">库存预警值</label></div><input class="ant-input" id="batchAlert" type="number" min="0"></div>
+  </div></div>
+  <div class="ant-modal-footer"><button class="ant-btn" data-close type="button">取消</button><button class="ant-btn ant-btn-primary" id="confirmBatch" type="button">应用到全部 SKU</button></div>
+</div></div></div></div>
+
+<div class="ant-modal-root" id="tierPriceModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:560px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭阶梯价"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="tierPriceTitle">设置阶梯价</div></div>
+  <div class="ant-modal-body">
+    <p class="tier-base-price" id="tierBasePrice"></p>
+    <p class="tier-rule-tip">起购数量由你填写。达到该数量后，此 SKU 的全部数量按对应单价计价。</p>
+    <div class="tier-edit-head"><span>起购数量（件）</span><span>单价（元）</span><span></span></div>
+    <div id="tierPriceRows"></div>
+    <button class="ant-btn ant-btn-dashed ant-btn-block" id="addPriceTier" type="button">添加阶梯</button>
+    <div class="ant-form-item-explain-error tier-error" id="tierPriceError" role="alert"></div>
+  </div>
+  <div class="ant-modal-footer"><button class="ant-btn" data-close type="button">取消</button><button class="ant-btn ant-btn-primary" id="applyPriceTiers" type="button">确定</button></div>
+</div></div></div></div>
+
+<div class="ant-modal-root" id="previewModal" hidden><div class="ant-modal-mask"></div><div class="ant-modal-wrap ant-modal-centered"><div class="ant-modal" style="width:720px"><div class="ant-modal-content">
+  <button class="ant-modal-close" type="button" aria-label="关闭"><span class="ant-modal-close-x"></span></button>
+  <div class="ant-modal-header"><div class="ant-modal-title" id="previewTitle">媒体预览</div></div>
+  <div class="ant-modal-body"><div class="preview-body" id="previewBody"></div></div>
+</div></div></div></div>
+<input id="skuFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+<script src="../../assets/common.js"></script><script src="../../assets/vendor/antd-icons.js"></script><script src="../../assets/xw-admin-shell.js"></script><script src="../../assets/sku-pricing.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/product-categories.js"></script><script src="../../assets/admin-category-picker.js"></script>
+<script>
+// 商品新增 / 编辑：单 SKU 商品，不显示规格属性、SKU 图片、配送方式；SKU 行可设置阶梯价；保存、删除、SKU 启停都先二次确认
+(() => {
+  const $ = id => document.getElementById(id), A = XWAnt;
+  const toastMsg = (text, type) => A.message(text, type);
+  const { nameInput, nameEnInput, codeInput, categoryInput, saleStatus, orderLimit, userLimit, mainGallery, gallery, detailGallery, fileInput, skuFileInput, attributeList, skuTable, productForm, saveBtn, deleteProduct, pageTitle, pageEditLanguage, attributeEditLanguage, valueEditLanguage, newAttrName, newAttrNameEn, newValueName, newValueNameEn, attributeModalTitle, valueModalTitle, confirmAttribute, confirmValue, batchSet, confirmBatch, batchPrice, batchOriginal, batchStock, batchAlert, previewTitle, previewBody, shippingRuleSummary } = Object.fromEntries([...document.querySelectorAll('[id]')].map(el => [el.id, el]));
+  $('backBtn').innerHTML = A.icon('left');
+  $('addPriceTier').insertAdjacentHTML('afterbegin', A.icon('plus'));
+  const categorySelect = AdminCategoryPicker.mount($('categoryPicker'), { enabledOnly: true, placeholder: '请选择商品品类', onChange: values => { categoryInput.value = values[0] || ''; } });
+  let mode = 'edit', saleState = 'offline', attributes = [], activeAttr = -1, activeValue = -1, attributeEditIndex = -1, activeSku = -1, uploadTarget = '', editLanguage = 'zh', detailLanguage = 'zh', mediaStore = {}, skuImages = [], skuCodes = [], skuSales = [];
+  // 阶梯价草稿：按 SKU（规格文字）暂存，重绘 SKU 表时带回
+  let drafts = new Map(), restoring = false, editingRow = null, tierDraft = [];
+  const EXISTING_PRODUCT_CODES = ['SP202608210018', 'SP202608190026', 'SP202608170011', 'SP202608160009'];
+  const EXISTING_SKU_CODES = ['SKU900101', 'SKU900102', 'SKU880031', 'SKU770026'];
+  const editAttributes = [{ name: '规格', nameEn: 'Specification', display: 'text', values: [{ name: '30g', nameEn: '30g' }, { name: '50g', nameEn: '50g' }] }, { name: '包装', nameEn: 'Package', display: 'text', values: [{ name: '单包', nameEn: 'Single Pack' }, { name: '整盒', nameEn: 'Box' }] }];
+  const switchHtml = (on, cls, label) => `<button class="ant-switch${on ? ' ant-switch-checked' : ''} ${cls}" type="button" role="switch" aria-checked="${on}" aria-label="${label}"><div class="ant-switch-handle"></div><span class="ant-switch-inner"></span></button>`;
+
+  function openPreview(src, type = 'image', title = '媒体预览') { previewTitle.textContent = title; previewBody.innerHTML = type === 'video' ? `<video src="${src}" controls autoplay></video>` : `<img src="${src}" alt="${title}">`; A.openModal('previewModal'); }
+  document.addEventListener('click', event => { const target = event.target.closest('.preview-action'); if (target) openPreview(target.dataset.previewSrc, target.dataset.previewType || 'image', target.dataset.previewTitle || '媒体预览'); });
+  function catalogOptions() { categoryInput.innerHTML = '<option value="">请选择商品品类</option>' + ProductCategories.list().map(item => '<option value="' + ProductCategories.escape(item.id) + '">' + ProductCategories.escape(item.name) + '</option>').join(''); }
+
+  // 语言：当前只编辑中文，英文字段保留但隐藏
+  const localeLabel = () => '';
+  const localizedText = item => (editLanguage === 'en' ? item?.nameEn : item?.name) || (editLanguage === 'en' ? item?.name : item?.nameEn) || '未填写';
+  const translationMissing = item => !(editLanguage === 'en' ? item?.nameEn : item?.name);
+  const localizedHtml = item => localizedText(item) + (translationMissing(item) ? `<span class="ant-tag ant-tag-warning" style="margin-left:6px">待补充 ${localeLabel()}</span>` : '');
+  function syncLocalizedFields() { pageEditLanguage.value = editLanguage; attributeEditLanguage.value = editLanguage; valueEditLanguage.value = editLanguage; document.querySelectorAll('[data-product-locale]').forEach(field => field.hidden = field.dataset.productLocale !== editLanguage); }
+  function syncSkuLanguage() { const combos = combinations(attributes); document.querySelectorAll('.sku-combo').forEach((cell, index) => { if (combos[index]) cell.textContent = combos[index].map(localizedText).join(' / '); }); }
+  function setEditLanguage(language) { language = 'zh'; editLanguage = 'zh'; syncLocalizedFields(); setDetailLanguage(language); if (attributes.length) renderAttributes(false); }
+  pageEditLanguage.onchange = () => setEditLanguage(pageEditLanguage.value); attributeEditLanguage.onchange = () => setEditLanguage(attributeEditLanguage.value); valueEditLanguage.onchange = () => setEditLanguage(valueEditLanguage.value);
+
+  // 规格属性（单 SKU 下卡片隐藏，逻辑保留）
+  function renderAttributes(refreshSku = true) {
+    attributeList.innerHTML = attributes.map((attr, index) => `<div class="attribute"><div class="attribute-head"><b>${localizedHtml(attr)}</b> <a class="edit-attr" data-index="${index}">${translationMissing(attr) ? '补充翻译' : '编辑属性'}</a>${attr.fixed ? '' : ` <a class="ant-btn-link danger delete-attr" data-index="${index}">删除</a>`}</div><div class="attribute-values">${attr.values.map((v, i) => `<span class="ant-tag">${localizedHtml(v)} <a class="value-edit" data-attr="${index}" data-value="${i}">${translationMissing(v) ? '补充翻译' : '编辑'}</a> <a class="value-remove" data-attr="${index}" data-value="${i}">删除</a></span>`).join('')}<a class="add-value" data-index="${index}">添加属性值</a></div></div>`).join('') || '<div class="muted">暂无规格属性，请新增属性</div>';
+    document.querySelectorAll('.edit-attr').forEach(btn => btn.onclick = () => openAttribute(+btn.dataset.index));
+    document.querySelectorAll('.delete-attr').forEach(btn => btn.onclick = () => A.confirm({ title: '删除规格属性', content: '删除规格属性后，对应的已有 SKU 将一并删除。确认删除吗？', okText: '确认删除', danger: true, onOk: () => { attributes.splice(+btn.dataset.index, 1); renderAttributes(); } }));
+    document.querySelectorAll('.value-edit').forEach(btn => btn.onclick = () => openValue(+btn.dataset.attr, +btn.dataset.value));
+    document.querySelectorAll('.value-remove').forEach(btn => btn.onclick = () => A.confirm({ title: '删除规格值', content: '删除规格值后，包含该规格值的已有 SKU 将一并删除。确认删除吗？', okText: '确认删除', danger: true, onOk: () => { attributes[+btn.dataset.attr].values.splice(+btn.dataset.value, 1); renderAttributes(); } }));
+    document.querySelectorAll('.add-value').forEach(btn => btn.onclick = () => openValue(+btn.dataset.index));
+    if (refreshSku) renderSku(); else syncSkuLanguage();
+  }
+  function openValue(index, valueIndex = -1) { activeAttr = index; activeValue = valueIndex; const attr = attributes[index], value = attr.values[valueIndex]; valueModalTitle.textContent = (value ? '编辑' : '添加') + localizedText(attr) + '属性值'; confirmValue.textContent = value ? '保存修改' : '确认添加'; newValueName.value = value?.name || ''; newValueNameEn.value = value?.nameEn || ''; syncLocalizedFields(); A.openModal('valueModal'); }
+  confirmValue.onclick = () => { const name = newValueName.value.trim(), nameEn = newValueNameEn.value.trim(), attr = attributes[activeAttr]; if (!name) return toastMsg('请填写属性值', 'warning'); if (attr.values.some((value, index) => index !== activeValue && value.name === name)) return toastMsg('该属性值已添加', 'warning'); const next = { name, nameEn }; if (activeValue >= 0) attr.values[activeValue] = next; else attr.values.push(next); A.closeModal('valueModal'); renderAttributes(); toastMsg(activeValue >= 0 ? '属性值已更新' : '属性值已添加'); };
+  function openAttribute(index = -1) { attributeEditIndex = index; const attr = attributes[index]; attributeModalTitle.textContent = attr ? '编辑规格属性' : '新增规格属性'; confirmAttribute.textContent = attr ? '保存修改' : '确认新增'; newAttrName.value = attr?.name || ''; newAttrNameEn.value = attr?.nameEn || ''; syncLocalizedFields(); A.openModal('attributeModal'); }
+  $('addAttribute').onclick = () => openAttribute();
+  confirmAttribute.onclick = () => { const name = newAttrName.value.trim(), nameEn = newAttrNameEn.value.trim(), currentName = editLanguage === 'en' ? nameEn : name; if (!currentName) return toastMsg(`请填写${localeLabel()}属性名称`, 'warning'); if (attributes.some((x, index) => index !== attributeEditIndex && (editLanguage === 'en' ? x.nameEn : x.name)?.toLowerCase() === currentName.toLowerCase())) return toastMsg('该属性已存在', 'warning'); if (attributeEditIndex >= 0) Object.assign(attributes[attributeEditIndex], { name, nameEn }); else attributes.push({ name, nameEn, display: 'text', values: [] }); A.closeModal('attributeModal'); renderAttributes(); toastMsg(attributeEditIndex >= 0 ? '属性已更新' : '属性已新增'); };
+  function combinations(groups) { if (!groups.length || groups.some(x => !x.values.length)) return []; return groups.reduce((all, group) => all.flatMap(combo => group.values.map(value => [...combo, { attribute: localizedText(group), ...value }])), [[]]); }
+
+  // SKU：库存不高于预警值时标橙；SKU 编号必填、唯一
+  function syncStockWarnings() { skuTable.querySelectorAll('tbody tr').forEach(row => { const stock = row.querySelector('.sku-stock'), alert = row.querySelector('.sku-alert'); stock?.classList.toggle('stock-warning', !stock.disabled && Number(stock.value) <= Number(alert.value)); }); }
+  function syncSkuCodes() { document.querySelectorAll('.sku-code').forEach(input => { skuCodes[+input.dataset.sku] = input.value.trim().toUpperCase(); }); }
+  function validateSkuCodes(showToast = false) {
+    syncSkuCodes();
+    const inputs = [...document.querySelectorAll('.sku-code')], counts = new Map();
+    inputs.forEach(input => { const value = input.value.trim().toUpperCase(); counts.set(value, (counts.get(value) || 0) + 1); });
+    let valid = true, first = null;
+    inputs.forEach(input => { const value = input.value.trim().toUpperCase(), invalid = !value || counts.get(value) > 1 || EXISTING_SKU_CODES.includes(value); input.classList.toggle('sku-code-invalid', invalid); input.title = !value ? '请输入 SKU 编号' : counts.get(value) > 1 ? 'SKU 编号重复' : EXISTING_SKU_CODES.includes(value) ? 'SKU 编号已存在' : ''; if (invalid && !first) first = input; valid = valid && !invalid; });
+    if (!valid && showToast) { first?.focus(); toastMsg('请填写唯一的 SKU 编号', 'warning'); }
+    return valid;
+  }
+  // 阶梯价：读一行 SKU、暂存全部行、刷新行内摘要
+  function record(row) { const spec = row.querySelector('.sku-combo').textContent; return { code: row.querySelector('.sku-code').value.trim(), spec, basePrice: Number(row.querySelector('.sku-price').value), original: Number(row.querySelector('.sku-original').value), stock: Number(row.querySelector('.sku-stock').value), alert: Number(row.querySelector('.sku-alert').value), enabled: row.querySelector('.sku-enabled').classList.contains('ant-switch-checked'), priceTiers: drafts.get(spec)?.priceTiers || [] }; }
+  function capture() { document.querySelectorAll('#skuTable tbody tr').forEach(row => drafts.set(row.querySelector('.sku-combo').textContent, record(row))); }
+  function summary(row) { const tiers = drafts.get(row.querySelector('.sku-combo').textContent)?.priceTiers || []; row.querySelector('.edit-price-tiers').textContent = tiers.length ? '编辑阶梯价' : '设置阶梯价'; row.querySelector('.sku-tier-summary').textContent = tiers.length ? tiers.map(t => '满' + t.minQty + '件 ' + SkuPricing.money(t.price) + '/件').join('；') : '未设置'; }
+  function renderSku() {
+    if (!restoring) capture();
+    // 单 SKU：一个商品就是一个 SKU，没有规格组合，也不单独传 SKU 图片（用商品图片）
+    const code = skuCodes[0] ?? (mode === 'edit' ? 'SKU0001' : ''), sales = skuSales[0] ?? 128; skuCodes[0] = code; skuSales[0] = sales; batchSet.hidden = true;
+    const th = (label, width) => `<th class="ant-table-cell"${width ? ` style="width:${width}px"` : ''}>${label}</th>`;
+    skuTable.innerHTML = `<table style="table-layout:fixed;min-width:960px"><thead class="ant-table-thead"><tr>${th('SKU')}${th('SKU 编号', 170)}${th('售价', 120)}${th('原价', 120)}${th('阶梯价')}${th('库存', 110)}${th('预警值', 110)}${th('销售量', 90)}${th('启用', 80)}</tr></thead>`
+      + `<tbody class="ant-table-tbody"><tr class="ant-table-row" data-sku="0"><td class="ant-table-cell sku-combo">单规格</td><td class="ant-table-cell"><input class="ant-input sku-code" data-sku="0" maxlength="40" value="${code}" placeholder="请输入 SKU 编号"></td>`
+      + `<td class="ant-table-cell"><input class="ant-input sku-price" type="number" min="0" value="${mode === 'edit' ? 10 : ''}"></td><td class="ant-table-cell"><input class="ant-input sku-original" type="number" min="0" value="${mode === 'edit' ? 15 : ''}"></td>`
+      + `<td class="ant-table-cell sku-tier-cell"><a class="edit-price-tiers"></a><small class="sku-tier-summary"></small></td>`
+      + `<td class="ant-table-cell"><input class="ant-input sku-stock" type="number" min="0" value="${mode === 'edit' ? 8 : ''}"></td><td class="ant-table-cell"><input class="ant-input sku-alert" type="number" min="0" value="10"></td>`
+      + `<td class="ant-table-cell"><span class="sku-sales">${mode === 'edit' ? sales : 0}</span></td><td class="ant-table-cell">${switchHtml(true, 'sku-enabled', 'SKU 启用状态')}</td></tr></tbody></table>`;
+    // 带回暂存的 SKU 数据；没有暂存时按商品目录带出基础单价
+    skuTable.querySelectorAll('tbody tr').forEach(row => {
+      const saved = drafts.get(row.querySelector('.sku-combo').textContent), meta = SkuPricing.productByCode(codeInput.value);
+      if (saved) { row.querySelector('.sku-code').value = saved.code; row.querySelector('.sku-price').value = saved.basePrice; row.querySelector('.sku-original').value = saved.original ?? saved.basePrice; row.querySelector('.sku-stock').value = saved.stock; row.querySelector('.sku-alert').value = saved.alert ?? 10; const sw = row.querySelector('.sku-enabled'), on = saved.enabled !== false; sw.classList.toggle('ant-switch-checked', on); sw.setAttribute('aria-checked', String(on)); }
+      else if (meta) row.querySelector('.sku-price').value = meta.price;
+      row.querySelector('.edit-price-tiers').onclick = () => openTiers(row);
+      summary(row);
+    });
+    document.querySelectorAll('.sku-enabled').forEach(btn => btn.onclick = () => { const next = !btn.classList.contains('ant-switch-checked'); A.confirm({ title: next ? '启用 SKU' : '停用 SKU', content: next ? '启用后顾客可以购买该商品。' : '停用后顾客将无法购买该商品。', okText: next ? '确认启用' : '确认停用', danger: !next, onOk: () => { btn.classList.toggle('ant-switch-checked', next); btn.setAttribute('aria-checked', String(next)); } }); });
+    document.querySelectorAll('.sku-code').forEach(input => { input.oninput = () => { input.value = input.value.toUpperCase(); syncSkuCodes(); validateSkuCodes(); }; input.onblur = () => validateSkuCodes(true); });
+    syncStockWarnings();
+  }
+  // 阶梯价弹窗：起购数量 ≥ 2、不重复，单价最多两位小数
+  function renderTierRows() {
+    $('tierPriceRows').innerHTML = tierDraft.map((tier, index) => `<div class="tier-edit-row"><input class="ant-input tier-min-qty" type="number" min="2" step="1" placeholder="填写起购数量" value="${tier.minQty}" data-tier="${index}" data-key="minQty" aria-label="起购数量"><input class="ant-input tier-unit-price" type="number" min="0" step=".01" placeholder="对应单价" value="${tier.price}" data-tier="${index}" data-key="price" aria-label="阶梯单价"><a class="ant-btn-link danger" data-remove-tier="${index}">删除</a></div>`).join('');
+  }
+  $('tierPriceRows').addEventListener('input', e => { const i = e.target.dataset.tier; if (i !== undefined) tierDraft[i][e.target.dataset.key] = e.target.value; });
+  $('tierPriceRows').addEventListener('click', e => { const r = e.target.closest('[data-remove-tier]'); if (r) { tierDraft.splice(+r.dataset.removeTier, 1); renderTierRows(); } });
+  function openTiers(row) { capture(); editingRow = row; const item = record(row); tierDraft = structuredClone(item.priceTiers); if (!tierDraft.length) tierDraft.push({ minQty: '', price: '' }); $('tierPriceTitle').textContent = '阶梯价 · ' + (item.code || item.spec); $('tierBasePrice').textContent = '基础单价：' + SkuPricing.money(item.basePrice); $('tierPriceError').textContent = ''; renderTierRows(); A.openModal('tierPriceModal'); }
+  $('addPriceTier').onclick = () => { tierDraft.push({ minQty: '', price: '' }); renderTierRows(); };
+  $('applyPriceTiers').onclick = () => { try { if (tierDraft.some(t => t.minQty === '' || t.price === '')) throw new Error('请填写每档起购数量和单价'); const value = record(editingRow); value.priceTiers = SkuPricing.tiers(tierDraft); drafts.set(value.spec, value); summary(editingRow); A.closeModal('tierPriceModal'); } catch (error) { $('tierPriceError').textContent = error.message; } };
+  function validatePricing() { for (const row of document.querySelectorAll('#skuTable tbody tr')) { if (row.querySelector('.sku-price').value === '') throw new Error('请填写基础单价'); const item = record(row); SkuPricing.cents(item.basePrice); SkuPricing.tiers(item.priceTiers); if (!Number.isInteger(item.stock) || item.stock < 0) throw new Error('库存需为非负整数'); } capture(); }
+
+  batchSet.onclick = () => { [batchPrice, batchOriginal, batchStock, batchAlert].forEach(input => input.value = ''); A.openModal('batchModal'); };
+  confirmBatch.onclick = () => {
+    const fields = [['.sku-price', batchPrice], ['.sku-original', batchOriginal], ['.sku-stock', batchStock], ['.sku-alert', batchAlert]];
+    for (const [selector, input] of fields) { if (input.value === '') continue; const value = Number(input.value); if (!Number.isFinite(value) || value < 0 || (['.sku-stock', '.sku-alert'].includes(selector) && !Number.isInteger(value))) { input.focus(); return toastMsg('请输入有效的价格或非负整数库存', 'warning'); } }
+    fields.forEach(([selector, input]) => { if (input.value !== '') document.querySelectorAll(selector).forEach(field => field.value = input.value); });
+    syncStockWarnings(); A.closeModal('batchModal'); toastMsg('已批量更新全部 SKU');
+  };
+  skuTable.addEventListener('input', event => { if (event.target.matches('.sku-stock,.sku-alert')) syncStockWarnings(); });
+  skuFileInput.onchange = () => { const file = skuFileInput.files[0]; if (!file || activeSku < 0) return; skuImages[activeSku] = URL.createObjectURL(file); const button = document.querySelector(`.sku-image-change[data-sku="${activeSku}"]`)?.previousElementSibling; if (button) { button.dataset.previewSrc = skuImages[activeSku]; button.querySelector('img').src = skuImages[activeSku]; } skuFileInput.value = ''; toastMsg('SKU 图片已更换'); };
+  saleStatus.onchange = () => { saleState = saleStatus.value; saveBtn.textContent = mode === 'create' ? (saleState === 'online' ? '保存并上架' : '保存商品') : '保存修改'; };
+  function setSale(status) { saleState = status; saleStatus.value = status; }
+
+  // 商品媒体：主图 + 商品图片（共 10 张）、商品详情图（最多 20 张）；悬停可预览、删除
+  function mediaItem(src, title, shape, removeAttrs, label) {
+    return `<div class="ant-upload-list-picture-card-container ${shape}"><div class="ant-upload-list-item ant-upload-list-item-done ant-upload-list-item-list-type-picture-card"><div class="ant-upload-list-item-info"><span class="ant-upload-span"><span class="ant-upload-list-item-thumbnail"><img class="ant-upload-list-item-image" src="${src}" alt="${title}"></span></span></div>`
+      + `<span class="ant-upload-list-item-actions"><button class="ant-btn ant-btn-sm ant-btn-icon-only preview-action" data-preview-src="${src}" data-preview-title="${title}" type="button" title="预览">${A.icon('search')}</button><button class="ant-btn ant-btn-sm ant-btn-icon-only media-remove" ${removeAttrs} type="button" aria-label="删除${title}" title="删除">${A.icon('delete')}</button></span>`
+      + (label ? `<span class="media-kind-label">${label}</span>` : '') + '</div></div>';
+  }
+  const addButton = (target, label, shape) => `<div class="ant-upload ant-upload-select ant-upload-select-picture-card ${shape}"><span class="ant-upload upload-action" role="button" tabindex="0" data-upload="${target}">${A.icon('plus')}<div class="upload-text">${label}</div></span></div>`;
+  function renderImageMedia() {
+    const languageLabel = detailLanguage === 'zh' ? '中文' : '英文';
+    mainGallery.innerHTML = mediaStore.main ? mediaItem(mediaStore.main, '商品主图', '', 'data-remove="main"', '主图') : addButton('main', '添加主图', '');
+    gallery.innerHTML = mediaStore.gallery.map((src, index) => mediaItem(src, '商品图片 ' + (index + 1), '', `data-remove="gallery" data-index="${index}"`)).join('') + addButton('gallery', '添加图片', '');
+    detailGallery.innerHTML = mediaStore.detail[detailLanguage].map((src, index) => mediaItem(src, `${languageLabel}版商品详情 ${index + 1}`, 'portrait', `data-remove="detail" data-index="${index}"`)).join('') + addButton('detail', '添加图片', 'portrait');
+    document.querySelectorAll('.media-remove').forEach(btn => btn.onclick = () => { if (btn.dataset.remove === 'main') mediaStore.main = ''; else if (btn.dataset.remove === 'gallery') mediaStore.gallery.splice(+btn.dataset.index, 1); else if (btn.dataset.remove === 'detail') mediaStore.detail[detailLanguage].splice(+btn.dataset.index, 1); renderImageMedia(); });
+    bindUploadActions();
+  }
+  function setDetailLanguage(language) { detailLanguage = 'zh'; renderImageMedia(); }
+  function renderMedia(create) { const sample = '../../assets/euhory-login-hero.jpg'; mediaStore = create ? { main: '', gallery: [], detail: { zh: [], en: [] } } : { main: sample, gallery: [sample, sample], detail: { zh: [sample, sample], en: [sample] } }; skuImages = []; setDetailLanguage('zh'); }
+  function bindUploadActions() { document.querySelectorAll('.upload-action').forEach(btn => btn.onclick = () => { uploadTarget = btn.dataset.upload; fileInput.accept = 'image/jpeg,image/png,image/webp'; fileInput.click(); }); }
+  fileInput.onchange = () => {
+    const file = fileInput.files[0]; if (!file) return;
+    // 单张图片：JPG、PNG、WebP，不超过 5MB（商品图片、商品详情图相同）
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { fileInput.value = ''; return XWAnt.message('请选择 5MB 以内的 JPG、PNG 或 WebP 图片', 'warning'); }
+    const url = URL.createObjectURL(file);
+    if (uploadTarget === 'main') { mediaStore.main = url; renderImageMedia(); }
+    else if (uploadTarget === 'detail') { if (mediaStore.detail[detailLanguage].length >= 20) return toastMsg('最多上传20张商品详情图', 'warning'); mediaStore.detail[detailLanguage].push(url); renderImageMedia(); }
+    else if (uploadTarget === 'gallery') { if (mediaStore.gallery.length >= 9) return toastMsg('商品图片最多上传 10 张', 'warning'); mediaStore.gallery.push(url); renderImageMedia(); }
+    toastMsg(uploadTarget === 'detail' ? `${detailLanguage === 'zh' ? '中文' : '英文'}版商品详情图片已添加` : '媒体文件已添加'); fileInput.value = '';
+  };
+  function syncDeliverySummary() { shippingRuleSummary.textContent = Delivery.summary(); }
+  syncDeliverySummary(); window.addEventListener('focus', syncDeliverySummary); window.addEventListener('storage', syncDeliverySummary);
+
+  // 切换新增 / 编辑；编辑时按地址栏 ?id= 带出已保存的商品和 SKU（含阶梯价）
+  function setMode(next) {
+    restoring = true; drafts = new Map();
+    mode = next; const create = mode === 'create';
+    pageTitle.textContent = create ? '新增商品' : '编辑商品'; deleteProduct.hidden = create;
+    codeInput.value = create ? '' : 'SP202608200031'; nameInput.value = create ? '' : '口味王槟榔 · 经典装'; nameEnInput.value = create ? '' : 'Areca Nut Classic Pack';
+    catalogOptions(); categoryInput.value = create ? '' : 'kouweiwang'; categorySelect.set(categoryInput.value);
+    orderLimit.value = create ? '' : 5; userLimit.value = create ? '' : 20;
+    skuImages = []; skuCodes = []; skuSales = [];
+    attributes = create ? [{ name: '规格', nameEn: 'Specification', display: 'text', values: [] }] : structuredClone(editAttributes);
+    setSale(create ? 'offline' : 'online'); saveBtn.textContent = create ? '保存商品' : '保存修改';
+    renderAttributes(); renderMedia(create);
+    document.querySelectorAll('[data-required]').forEach(x => x.classList.remove('ant-form-item-has-error'));
+    if (!create) {
+      const code = new URLSearchParams(location.search).get('id') || 'SP202608200031', saved = SkuPricing.store()[code], meta = SkuPricing.productByCode(code);
+      codeInput.value = code;
+      if (meta) { nameInput.value = meta.name; categoryInput.value = meta.category; categorySelect.set(meta.category); }
+      if (saved) { nameInput.value = saved.name; categoryInput.value = saved.category; categorySelect.set(saved.category); orderLimit.value = saved.limit; attributes = structuredClone(saved.attributes); drafts = new Map(saved.skus.map(sku => [sku.spec, sku])); setSale(saved.saleState || 'online'); }
+    }
+    renderAttributes(); restoring = false;
+  }
+  // 单 SKU 模式不设商品编号（SPU），以 SKU 编号为准
+  function codeIsUnique() { return true; }
+  codeInput.onblur = codeIsUnique;
+  function validate() {
+    let first = null;
+    document.querySelectorAll('[data-required]').forEach(field => {
+      if (field.hidden) { field.classList.remove('ant-form-item-has-error'); return; }
+      const control = field.querySelector('input,select,textarea'), invalid = !control.value.trim();
+      field.classList.toggle('ant-form-item-has-error', invalid);
+      if (invalid && !first) first = control === categoryInput ? document.querySelector('#categoryPicker .multi-trigger') : control;
+    });
+    if (!codeIsUnique()) { codeInput.focus(); toastMsg('商品编号必须唯一', 'warning'); return false; }
+    if (!mediaStore.main) { toastMsg('请上传商品图片', 'warning'); return false; }
+    if (!mediaStore.detail[detailLanguage].length) { toastMsg(`请上传${detailLanguage === 'zh' ? '中文' : '英文'}商品详情`, 'warning'); return false; }
+    if (!validateSkuCodes(true)) return false;
+    if (!document.querySelector('.sku-enabled.ant-switch-checked')) { toastMsg('至少需要启用一个 SKU', 'warning'); return false; }
+    if (first) { first.focus(); toastMsg('请完成必填信息', 'warning'); return false; }
+    return true;
+  }
+  productForm.addEventListener('input', e => { if (e.target !== codeInput) e.target.closest('[data-required]')?.classList.remove('ant-form-item-has-error'); });
+  // 保存：先校验价格和必填，再二次确认；确认时写入商品与 SKU（含阶梯价）
+  productForm.onsubmit = e => {
+    e.preventDefault();
+    try { validatePricing(); } catch (error) { return toastMsg(error.message, 'warning'); }
+    if (!validate()) return;
+    const create = mode === 'create';
+    A.confirm({ title: create ? '确认保存商品' : '确认保存修改', content: (create ? '确认创建并保存当前商品吗？' : '确认保存当前商品的全部修改吗？') + '保存后，商品信息和 SKU 配置将立即更新。', okText: create ? '确认保存' : '确认保存修改', onOk: () => {
+      try { validatePricing(); SkuPricing.saveProduct({ code: codeInput.value.trim(), name: nameInput.value.trim(), category: categoryInput.value, attributes: structuredClone(attributes), limit: Number(orderLimit.value) || Number.MAX_SAFE_INTEGER, saleState, skus: [...document.querySelectorAll('#skuTable tbody tr')].map(record) }); } catch (error) { toastMsg(error.message, 'error'); return; }
+      toastMsg(create ? '商品已创建，操作已记录' : '商品修改已保存，操作已记录'); setTimeout(() => location.href = 'product-list.html', 900);
+    } });
+  };
+  $('backBtn').onclick = () => location.href = 'product-list.html';
+  deleteProduct.onclick = () => A.confirm({ title: '确认删除商品', content: '确认删除当前商品吗？删除后不可恢复，历史订单仍保留商品快照。', okText: '确认删除', danger: true, onOk: () => { toastMsg('商品已删除，操作已记录'); setTimeout(() => location.href = 'product-list.html', 900); } });
+
+  const queryMode = new URLSearchParams(location.search).get('mode');
+  setMode(queryMode === 'create' ? 'create' : 'edit'); setEditLanguage('zh');
+  const layout = () => document.querySelector('.xw-layout');
+  if (typeof registerStates === 'function') registerStates({ '页面状态': queryMode === 'create' ? { '新增': () => setMode('create'), '编辑': () => setMode('edit') } : { '编辑': () => setMode('edit'), '新增': () => setMode('create') }, '菜单状态': { '展开': () => layout().classList.remove('collapsed'), '收起': () => layout().classList.add('collapsed') } });
+})();
+</script>
+</body>
+</html>

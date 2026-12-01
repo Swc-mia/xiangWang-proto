@@ -1,0 +1,1 @@
+window.PROTO_TOKENS = { color: { primary: '#D9302A', cream: '#F2F2F2', background: '#F5F5F5', surface: '#FFFFFF', text: '#1F1D1B', muted: '#8A8683', border: '#EEEEEE' }, radius: { sm: '4px', md: '6px', lg: '8px' } };

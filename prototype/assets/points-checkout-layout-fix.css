@@ -1,0 +1,11 @@
+body[data-h5-source-id] .success {
+  height: calc(844px - var(--h5-shell, 72px) - 48px) !important;
+  min-height: 0 !important;
+  padding: 140px 24px 88px !important;
+}
+
+body[data-h5-source-id] .success-actions {
+  left: 24px !important;
+  right: 24px !important;
+  bottom: 16px !important;
+}
