@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN" class="xiangwang-brand" data-brand-surface="viewer"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>湘旺槟榔</title><link rel="stylesheet" href="assets/viewer/viewer.css"><style data-proto-end-switch> .export-meta{align-items:center} #endSwitch{display:none;flex:0 0 auto;max-width:180px;height:30px;border:0;border-radius:6px;background:#fff;padding:0 22px 0 0;color:#1d2129;font:700 14px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;outline:none;cursor:pointer} #endSwitch.show{display:block} #endSwitch:hover{background:#f5f7fb} #endSwitch:focus{box-shadow:0 0 0 2px rgba(129,24,57,.16)}</style><link rel="stylesheet" href="assets/brand.css"><link rel="icon" type="image/svg+xml" href="assets/brand/wang-mark.svg"></head>
+<body><div class="top"><div class="export-meta" style="align-items:center"><img class="xw-viewer-mark" src="assets/brand/wang-mark.svg" alt=""><span class="xw-viewer-name">湘旺槟榔</span><select class="end-switch" id="endSwitch" aria-label="切换端"></select><b id="title"></b><span class="meta-dot"></span><span class="muted" id="count"></span></div><div class="viewer-state-controls" id="stateControls"></div><button class="notes-control" id="showNotes" type="button" hidden>说明</button><button class="open-btn" id="openWin" type="button">新窗口打开</button></div>
+<div class="main" id="main"><aside class="side"><div class="side-head"><span class="panel-title">画布</span><button class="panel-toggle" type="button" data-toggle-panel="side">‹</button></div><div class="search"><input id="q" type="search" placeholder="搜索页面/文件夹"></div><div id="tree"></div></aside><div class="col-handle side-handle" data-toggle-panel="side"><span>›</span><span class="vt">画布</span></div><main class="center" id="center"><div class="stage" id="stage"><iframe id="fr"></iframe></div></main><aside class="page-notes" id="pageNotes" aria-label="页面说明" hidden><header><h2>首页说明</h2><button id="closeNotes" type="button" aria-label="收起说明">收起 ›</button></header><div class="page-notes-body" id="pageNotesBody"></div></aside></div>
+<script>window.PROTO_PROJECT = {
+  "format": "html-prototype-project",
+  "version": 1,
+  "name": "湘旺槟榔",
+  "apps": [
+    {
+      "key": "xiangwang-miniapp",
+      "name": "小程序",
+      "canvasType": "mobile",
+      "canvasBg": "#F5F5F5",
+      "pages": "pages/xiangwang-miniapp/",
+      "tree": "trees/xiangwang-miniapp.js",
+      "startFile": "home.html"
+    },
+    {
+      "key": "admin-web",
+      "name": "管理后台",
+      "canvasType": "web",
+      "canvasBg": "#EEF0F3",
+      "pages": "pages/admin-web/",
+      "tree": "trees/admin-web.js",
+      "startFile": "workbench.html"
+    }
+  ]
+}; window.PROTO_TREES = {};</script>
+  <script src="trees/xiangwang-miniapp.js"></script>
+  <script>window.PROTO_TREES["xiangwang-miniapp"] = window.PROTO_TREE;</script>
+  <script src="trees/admin-web.js"></script>
+  <script>window.PROTO_TREES["admin-web"] = window.PROTO_TREE;</script>
+<script>
+(function(){
+  var apps=window.PROTO_PROJECT.apps||[],requested=new URLSearchParams(location.search).get('end');
+  var app=apps.find(function(item){return item.key===requested;})||apps[0]||{};
+  var tree=JSON.parse(JSON.stringify(window.PROTO_TREES[app.key]||[]));
+  (function prefix(groups){function pagePath(page){var file=String(page.file||'');if(file.indexOf('pages/')===0)file=file.slice(6);if(file.indexOf(app.key+'/')===0)file=file.slice(app.key.length+1);page.file=app.key+'/'+file;prefix(page.groups||page.children||[]);}(groups||[]).forEach(function(group){if(group&&group.file){pagePath(group);return;}(group.pages||[]).forEach(pagePath);prefix(group.groups||group.children||[]);});})(tree);
+  window.PROTO_TREE=tree;
+  window.PROTO_PACKAGE={app:{name:app.name||window.PROTO_PROJECT.name,canvasType:app.canvasType||'mobile',canvasBg:app.canvasBg||'#EEF0F3'},startFile:app.key+'/'+(app.startFile||'')};
+  window.PROTO_ACTIVE_APP=app;
+})();
+</script>
+<script data-proto-end-switch>(function(){var apps=(window.PROTO_PROJECT&&window.PROTO_PROJECT.apps)||[],requested=new URLSearchParams(location.search).get('end'),active=apps.find(function(app){return app.key===requested;})||apps[0];function init(){var select=document.getElementById('endSwitch')||document.createElement('select'),meta=document.querySelector('.export-meta'),top=meta||document.querySelector('.top,.topbar'),title=document.getElementById('title');if(!top)return;select.id='endSwitch';select.classList.add('end-switch');select.setAttribute('aria-label','切换端');select.innerHTML='';apps.forEach(function(app){var option=document.createElement('option');option.value=app.key;option.textContent=app.name;select.appendChild(option);});select.value=active&&active.key||apps[0]&&apps[0].key||'';select.classList.toggle('show',apps.length>1);if(title)title.style.display=apps.length>1?'none':'';select.onchange=function(){var url=new URL(location.href);url.searchParams.set('end',select.value);location.href=url.href;};if(meta)meta.insertBefore(select,title||meta.firstChild);else{var anchor=top.querySelector('.viewer-state-controls,.open-btn');top.insertBefore(select,anchor||null);}}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();})();</script><script src="annotations/home.js"></script><script src="annotations/notes-xiangwang-miniapp.js"></script><script src="annotations/notes-admin-web.js"></script><script src="annotations/notes-ui-spec.js"></script><script src="assets/viewer/viewer.js"></script>
+</body></html>
