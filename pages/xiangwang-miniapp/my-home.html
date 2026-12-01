@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../../assets/components/miniapp-shell.css"><link rel="stylesheet" href="../../assets/vendor/vant-4.10.2.css"><link rel="stylesheet" href="../../assets/brand.css"><link rel="stylesheet" href="../../assets/xw-vant.css"><link rel="icon" href="../../assets/brand/wang-mark.svg">
 <style data-page-styles>
 *{box-sizing:border-box}html,body{margin:0;font-family:var(--van-base-font);color:var(--xw-text);background:var(--xw-page)}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
-.my-page{min-height:100dvh;background:radial-gradient(90% 70% at 0% 0%,rgba(217,48,42,.10) 0%,rgba(217,48,42,0) 65%) top/100% 340px no-repeat,radial-gradient(80% 70% at 100% 0%,rgba(197,154,85,.30) 0%,rgba(197,154,85,0) 72%) top/100% 340px no-repeat,linear-gradient(180deg,#FFFFFF 0%,#F5F5F5 340px) top/100% 340px no-repeat,#F5F5F5!important}
+.my-page{min-height:100dvh;background:radial-gradient(90% 70% at 0% 0%,rgba(217,48,42,.10) 0%,rgba(217,48,42,0) 65%) top/100% 100% no-repeat,radial-gradient(80% 70% at 100% 0%,rgba(197,154,85,.30) 0%,rgba(197,154,85,0) 72%) top/100% 100% no-repeat,linear-gradient(180deg,#FFFFFF 0%,#F5F5F5 100%) top/100% 100% no-repeat,#F5F5F5!important}
 .i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 顶部：浅红氛围 + 大 Logo 水印 */
 .my-hero{position:relative;padding:0 16px 18px;overflow:hidden}
@@ -67,7 +67,7 @@
 </svg>
 <main class="xw-page my-page">
 <section class="my-hero">
-  <div class="my-hero__bar"><a class="my-setting" href="settings.html" aria-label="设置"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></a><button class="my-capsule" id="personalMenu" type="button" aria-label="小程序菜单" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="1.7"/></svg></span><i aria-hidden="true"></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/></svg></span></button></div>
+  <div class="my-hero__bar"><button class="my-capsule" id="personalMenu" type="button" aria-label="小程序菜单" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="1.7"/></svg></span><i aria-hidden="true"></i><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="currentColor"/></svg></span></button></div>
   <button class="my-profile" id="profileEntry" type="button" aria-label="编辑个人资料"><img id="profileAvatar" src="../../assets/brand/avatar-default.svg" alt="头像"><span class="my-profile__copy"><strong><span id="profileNickname">用户2068</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></strong><small id="profileHint"></small></span></button>
 </section>
 <div class="my-body">
@@ -86,6 +86,7 @@
     <a href="favorites.html" data-account-link><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>我的收藏<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
     <a href="shipping-address.html" data-account-link><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>我的地址<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
     <a href="customer-service.html"><svg class="i" aria-hidden="true"><use href="#i-service"/></svg>联系客服<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+    <a href="settings.html"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>设置<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
   </nav>
   <section class="my-story" aria-labelledby="storyTitle"><h2 id="storyTitle">品牌故事</h2><a class="my-story__cover" href="about-us.html" aria-label="了解湘旺槟榔品牌故事"><img id="brandStoryCover" src="../../assets/brand/brand-wide.svg" alt="湘旺槟榔品牌故事封面"></a></section>
   <footer class="my-foot">湘旺槟榔 · XIANGWANG</footer>
