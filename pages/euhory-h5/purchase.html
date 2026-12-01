@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>商品分类 · 湘旺槟榔</title>
-  <script src="../../assets/domestic-address.js"></script><script src="../../assets/delivery.js"></script>
+  <script src="../../assets/domestic-address.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/site-config.js"></script>
   <script src="../../assets/components/euhory-shell.js"></script>
   <script src="../../assets/components/product-selector.js"></script>
   <link rel="stylesheet" href="../../assets/components/euhory-shell.css">
@@ -56,10 +56,10 @@ const products=[
   {id:'xw-sharing',category:'xiangwang',name:'湘旺槟榔 · 分享装',price:30,original:35,image:'areca-sharing.svg'}
 ];
 const byId=id=>document.getElementById(id),escape=ProductCategories.escape,params=new URLSearchParams(location.search);
-const search=byId('productSearch'),rail=byId('categoryRail'),grid=byId('products'),panel=byId('productPanel');
+const search=byId('productSearch'),rail=byId('categoryRail'),grid=byId('products'),panel=byId('productPanel'),recommendIds=new Set(SiteConfig.read().recommend);
 // 价格排序：点一次从低到高，再点从高到低，第三次恢复默认顺序
 let priceOrder=params.get('view')==='price-asc'?'asc':params.get('view')==='price-desc'?'desc':'';
-let selectedCategory=ProductCategories.active().some(item=>item.id===params.get('category'))?params.get('category'):'';
+let selectedCategory=(params.get('category')==='recommend'||ProductCategories.active().some(item=>item.id===params.get('category')))?params.get('category'):'';
 search.value=params.get('q')||'';
 if(params.get('view')==='search-results'&&!search.value)search.value='槟榔';
 if(params.get('view')==='search-empty')search.value='不存在的商品';
@@ -69,15 +69,15 @@ function render(){
   const categories=ProductCategories.active(),ids=new Set(categories.map(item=>item.id));
   if(selectedCategory&&!ids.has(selectedCategory))selectedCategory='';
   const focusedCategory=rail.contains(document.activeElement)?document.activeElement.dataset.category:null;
-  rail.innerHTML=[{id:'',name:'全部'},...categories].map(item=>'<button class="van-sidebar-item'+(selectedCategory===item.id?' van-sidebar-item--select':'')+'" data-category="'+escape(item.id)+'" type="button" aria-pressed="'+String(selectedCategory===item.id)+'">'+escape(item.name)+'</button>').join('');
+  rail.innerHTML=[{id:'',name:'全部'},{id:'recommend',name:'推荐商品'},...categories].map(item=>'<button class="van-sidebar-item'+(selectedCategory===item.id?' van-sidebar-item--select':'')+'" data-category="'+escape(item.id)+'" type="button" aria-pressed="'+String(selectedCategory===item.id)+'">'+escape(item.name)+'</button>').join('');
   if(focusedCategory!==null)[...rail.querySelectorAll('button')].find(button=>button.dataset.category===focusedCategory)?.focus({preventScroll:true});
   const query=search.value.trim().toLowerCase();
   const unitPrice=item=>SkuPricing.quote(item,1).unitPrice;
-  const rows=products.filter(item=>ids.has(item.category)&&(!selectedCategory||selectedCategory===item.category)&&(!query||(item.name+ProductCategories.label(item.category)).toLowerCase().includes(query)));
+  const rows=products.filter(item=>ids.has(item.category)&&(!selectedCategory||(selectedCategory==='recommend'?recommendIds.has(item.id):selectedCategory===item.category))&&(!query||(item.name+ProductCategories.label(item.category)).toLowerCase().includes(query)));
   if(priceOrder)rows.sort((a,b)=>priceOrder==='asc'?unitPrice(a)-unitPrice(b):unitPrice(b)-unitPrice(a));
   const sort=byId('priceSort');sort.dataset.order=priceOrder;sort.classList.toggle('on',Boolean(priceOrder));sort.setAttribute('aria-label','按价格排序：'+(priceOrder==='asc'?'从低到高':priceOrder==='desc'?'从高到低':'默认顺序'));
   grid.innerHTML=rows.map(item=>'<button class="product" type="button" data-product="'+item.id+'" aria-haspopup="dialog" aria-label="选购'+escape(item.name)+'"><span class="xw-media" style="position:relative;display:block;flex:none;border-radius:8px;overflow:hidden"><img class="product-media" src="../../assets/brand/'+item.image+'" alt="'+escape(item.name)+'包装示意">'+SkuPricing.stockBadge(SkuPricing.productById(item.id)||item)+'</span><span class="product-body"><span class="product-name">'+escape(item.name)+'</span><span class="product-bottom"><span class="price-row"><span class="xw-price">'+SkuPricing.money(SkuPricing.quote(item,1).unitPrice)+'</span><del class="xw-price-origin">¥'+item.original+'</del></span><span class="product-action van-button van-button--primary van-button--mini van-button--round"><span class="van-button__content"><span class="van-button__text">选购</span></span></span></span></span></button>').join('');
-  byId('categoryTitle').textContent=selectedCategory?ProductCategories.label(selectedCategory):'全部商品';
+  byId('categoryTitle').textContent=selectedCategory==='recommend'?'推荐商品':selectedCategory?ProductCategories.label(selectedCategory):'全部商品';
   byId('empty').hidden=rows.length>0;grid.hidden=!rows.length;
 }
 function showAll(){selectedCategory='';search.value='';render();panel.scrollTop=0}

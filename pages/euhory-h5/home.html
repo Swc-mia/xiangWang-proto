@@ -60,7 +60,7 @@
       <div class="banner-dots" aria-label="切换 Banner"><button type="button" data-slide="0" aria-label="第1张 Banner" aria-current="true"></button><button type="button" data-slide="1" aria-label="第2张 Banner" aria-current="false"></button><button type="button" data-slide="2" aria-label="第3张 Banner" aria-current="false"></button></div>
     </section>
     <button class="announcement" id="announcement" type="button" aria-haspopup="dialog"><span class="announcement-label"><i class="van-icon van-icon-volume-o" aria-hidden="true"></i><b>公告</b></span><span class="announcement-window" id="announcementWindow"><span class="announcement-track" id="announcementTrack"><span id="announcementText">新品与店铺活动将通过本公告发布，敬请关注湘旺槟榔最新动态。</span><span id="announcementRepeat" aria-hidden="true" hidden></span></span></span><i class="announcement-arrow van-icon van-icon-arrow" aria-hidden="true"></i></button>
-    <section class="recommendations" aria-labelledby="recommendTitle"><div class="section-heading"><div><h2 class="xw-section-title" id="recommendTitle">推荐商品</h2><small>RECOMMENDED</small></div><a class="xw-text-button xw-text-button--muted" href="purchase.html">全部商品<i class="van-icon van-icon-arrow" aria-hidden="true"></i></a></div><div class="recommend-grid" id="recommendGrid"></div></section>
+    <section class="recommendations" aria-labelledby="recommendTitle"><div class="section-heading"><div><h2 class="xw-section-title" id="recommendTitle">推荐商品</h2><small>RECOMMENDED</small></div><a class="xw-text-button xw-text-button--muted" href="purchase.html?category=recommend">全部商品<i class="van-icon van-icon-arrow" aria-hidden="true"></i></a></div><div class="recommend-grid" id="recommendGrid"></div></section>
     <section class="brand-story" aria-labelledby="storyTitle"><div class="section-heading"><h2 class="xw-section-title" id="storyTitle">品牌故事</h2></div><a class="story-cover" href="about-us.html" aria-label="了解湘旺槟榔品牌故事"><img id="brandStoryCover" src="../../assets/brand/brand-wide.svg" alt="湘旺槟榔品牌故事封面"></a></section>
     <footer class="home-footer">湘旺槟榔 · XIANGWANG</footer>
   </main>
@@ -82,6 +82,7 @@
       // 推荐商品：后台「系统配置 → 推荐商品」选择并排序，按顺序展示；没有推荐商品时不显示这一栏
       const products = SiteConfig.read().recommend.filter(id => SkuPricing.catalog.some(p => p.id === id)).map(id => SkuPricing.productById(id));
       const grid = document.getElementById('recommendGrid');
+      document.getElementById('recommendTitle').style.cursor = 'pointer'; document.getElementById('recommendTitle').onclick = () => { location.href = 'purchase.html?category=recommend'; };
       document.querySelector('.recommendations').hidden = !products.length;
       grid.innerHTML = products.map(p => `<button class="product-card" type="button" data-product="${p.id}" aria-haspopup="dialog" aria-label="选购${p.name}"><span class="product-image"><img src="../../assets/brand/${p.image}" alt="${p.name}包装示意">${SkuPricing.stockBadge(p)}</span><span class="product-copy"><strong>${p.name}</strong><span class="product-bottom"><span class="xw-price">${SkuPricing.money(SkuPricing.quote(p,1).unitPrice)}</span><span class="product-add" aria-hidden="true"><i class="van-icon van-icon-plus"></i></span></span></span></button>`).join('');
       let toastTimer;
